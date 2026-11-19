@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.eclipsesource.v8.JavaCallback;
-import com.eclipsesource.v8.JavaVoidCallback;
 import com.eclipsesource.v8.V8;
 import com.eclipsesource.v8.V8Array;
 import com.eclipsesource.v8.V8Object;
@@ -127,17 +126,13 @@ public class J2V8 implements JavascriptEngine<V8> {
 
 	@Override
 	public void setResultHandler(ResultHandler resultHandler) {
-		getEngine().registerJavaMethod(new JavaVoidCallback() {
-			@Override
-			public void invoke(V8Object receiver, V8Array parameters) {
-				resultHandler.setResult(parameters.getString(0));
-			}
-		}, "result");
-		getEngine().registerJavaMethod(new JavaVoidCallback() {
-			@Override
-			public void invoke(V8Object receiver, V8Array parameters) {
-				resultHandler.setError(parameters.getString(0));
-			}
-		}, "error");
+		getEngine().registerJavaMethod(
+				(receiver, parameters) -> {
+					resultHandler.setResult(parameters.getString(0));
+				}, "result");
+		getEngine().registerJavaMethod(
+				(receiver, parameters) -> {
+					resultHandler.setError(parameters.getString(0));
+				}, "error");
 	}
 }
