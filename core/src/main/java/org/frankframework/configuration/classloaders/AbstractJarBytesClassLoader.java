@@ -1,5 +1,5 @@
 /*
-   Copyright 2016 Nationale-Nederlanden, 2020-2025 WeAreFrank!
+   Copyright 2016 Nationale-Nederlanden, 2020-2026 WeAreFrank!
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -49,9 +49,11 @@ public abstract class AbstractJarBytesClassLoader extends AbstractBytesClassLoad
 					// If the name ends with a slash, assume it's a folder.
 					boolean isFolder = fileName.endsWith("/");
 
-					if(isFolder || fileName.startsWith("META-INF/")) { // Ignore all folders and files in META-INF
+					if(fileName.startsWith("META-INF/")) { // Ignore all folders and files in META-INF
 						log.debug("ignoring {} [{}]", ( isFolder ? "folder" : "file" ), fileName);
 						continue;
+					} else if (isFolder) {
+						resources.put(fileName, new byte[0]);
 					}
 
 					// By default, the basePath is the configuration name.

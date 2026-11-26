@@ -31,12 +31,12 @@ import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.cglib.core.ReflectUtils;
-import org.springframework.core.SmartClassLoader;
+
+import lombok.Getter;
+import lombok.Setter;
 
 import org.frankframework.configuration.ApplicationWarnings;
 import org.frankframework.configuration.ClassLoaderException;
-import org.frankframework.configuration.IbisContext;
-import org.frankframework.configuration.IbisManager;
 import org.frankframework.configuration.util.ConfigurationUtils;
 import org.frankframework.util.AppConstants;
 import org.frankframework.util.ClassUtils;
@@ -44,27 +44,27 @@ import org.frankframework.util.LogUtil;
 import org.frankframework.util.StreamUtil;
 
 /**
- * Abstract base class for IBIS Configuration ClassLoaders.
+ * Abstract base class for Frank!Framework Configuration ClassLoaders.
  *
  * Appends a BasePath to every resource when set. This allows the use of sub config's in src/main/resources
  * When a file with prepended BasePath cannot be found it will traverse through it's classpath to find it.
  *
  * @author Niels Meijer
  */
-public abstract class AbstractClassLoader extends ClassLoader implements IConfigurationClassLoader, SmartClassLoader {
+public abstract class AbstractClassLoader extends ClassLoader implements IConfigurationClassLoader {
 
-	private IbisContext ibisContext = null;
-	private String configurationName = null;
+	private @Setter @Getter String configurationName = null;
 	private String configurationFile = ConfigurationUtils.DEFAULT_CONFIGURATION_FILE;
 
 	protected Logger log = LogUtil.getLogger(this);
-	private ReportLevel reportLevel = ReportLevel.ERROR;
+	private @Getter @NonNull ReportLevel reportLevel = ReportLevel.ERROR;
 
 	private final String instanceName = AppConstants.getInstance().getProperty("instance.name");
 	private String basePath = null;
 
-	private boolean allowCustomClasses = AppConstants.getInstance().getBoolean("configurations.allowCustomClasses", false);
+	private @Setter @Getter boolean allowCustomClasses = AppConstants.getInstance().getBoolean("configurations.allowCustomClasses", false);
 	private final Set<String> loadedCustomClasses = new HashSet<>();
+	private @Getter boolean destroyed = false;
 
 	protected AbstractClassLoader() {
 		this(Thread.currentThread().getContextClassLoader());
@@ -75,9 +75,7 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 	}
 
 	@Override
-	public void configure(IbisContext ibisContext, String configurationName) throws ClassLoaderException {
-		this.ibisContext = ibisContext;
-		this.configurationName = configurationName;
+	public void afterPropertiesSet() throws ClassLoaderException {
 
 		if (StringUtils.isEmpty(configurationFile)) {
 			throw new ClassLoaderException("unable to determine configurationFile");
@@ -127,13 +125,8 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 		return basePath;
 	}
 
-	@Override
-	public String getConfigurationName() {
-		return configurationName;
-	}
-
 	/**
-	 * The configurationFile should only ever be found in the current classloader and never in it's parent
+	 * The configurationFile should only ever be found in the current classloader and never in its parent
 	 */
 	public String getConfigurationFile() {
 		return configurationFile;
@@ -142,16 +135,8 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 		this.configurationFile = configurationFile;
 	}
 
-	/**
-	 * Only for internal use within ClassLoaders
-	 * Retrieve the IbisContext from the ClassLoader which is set when the {@link IConfigurationClassLoader#configure(IbisContext, String) configure} method is called
-	 */
-	protected IbisManager getIbisManager() {
-		return ibisContext.getIbisManager();
-	}
-
 	@Override
-	public void setReportLevel(String level) {
+	public void setReportLevel(@NonNull String level) {
 		try {
 			this.reportLevel = ReportLevel.valueOf(level.toUpperCase());
 		}
@@ -160,25 +145,12 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 		}
 	}
 
-	@Override
-	public @NonNull ReportLevel getReportLevel() {
-		return reportLevel;
-	}
-
-	public void setAllowCustomClasses(boolean allow) {
-		allowCustomClasses = allow;
-	}
-
-	protected boolean getAllowCustomClasses() {
-		return allowCustomClasses;
-	}
-
 	/**
 	 * Override this method and make it final so nobody can overwrite it.
 	 * Implementations of this class should use {@link AbstractClassLoader#getLocalResource(String)}
 	 */
 	@Override
-	public final @Nullable URL getResource(String name) {
+	public final @Nullable URL getResource(@Nullable String name) {
 		if (name == null || name.startsWith("/")) { // Resources retrieved from ClassLoaders should never start with a leading slash
 			log.warn(new IllegalStateException("resources retrieved from ClassLoaders should not use an absolute path ["+name+"]")); // Use an exception so we can 'trace the stack'
 			return null;
@@ -198,7 +170,7 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 	 * @param name of the file to search for in the current local classpath
 	 * @return the URL of the file if found in the ClassLoader or <code>null</code> when the file cannot be found
 	 */
-	protected abstract @Nullable URL getLocalResource(@Nullable String name);
+	protected abstract @Nullable URL getLocalResource(@NonNull String name);
 
 	/**
 	 * In case of the {@link #getResources(String)} we only want the local paths and not the parent path
@@ -218,14 +190,12 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 		}
 
 		url = getLocalResource(normalizedFilename);
-		if (log.isTraceEnabled())
-			log.trace("[{}] {} local resource [{}]", getConfigurationName(), url == null ? "failed to retrieve" : "retrieved", normalizedFilename);
+		if (log.isTraceEnabled()) log.trace("[{}] {} local resource [{}]", getConfigurationName(), url == null ? "failed to retrieve" : "retrieved", normalizedFilename);
 
 		// URL without basepath cannot be found, follow parent hierarchy
 		if (url == null && useParent) {
 			url = getParent().getResource(name);
-			if(log.isTraceEnabled())
-				log.trace("[{}] {} resource [{}] from parent", getConfigurationName(), url == null ? "failed to retrieve" : "retrieved", name);
+			if (log.isTraceEnabled()) log.trace("[{}] {} resource [{}] from parent", getConfigurationName(), url == null ? "failed to retrieve" : "retrieved", name);
 		}
 
 		return url;
@@ -272,13 +242,13 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 		Throwable throwable;
 		try {
 			return super.loadClass(name, resolve); // First try to load the class natively
-		} catch (ClassNotFoundException | NoClassDefFoundError t) { // Catch NoClassDefFoundError and ClassNotFoundExceptions
+		} catch (ReflectiveOperationException | LinkageError t) { // Covers NoClassDefFoundError and ClassNotFoundExceptions and broader related exceptions
 			throwable = t;
 		}
 
 		try {
 			return defineClass(name, resolve);
-		} catch (ClassNotFoundException e) {
+		} catch (ReflectiveOperationException | LinkageError e) {
 			e.addSuppressed(throwable);
 			throw e;
 		}
@@ -286,7 +256,8 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 
 	/**
 	 * <p>
-	 * Fixes <code>--add-opens=java.base/java.lang=ALL-UNNAMED</code> problem when loading classes dynamically when CGLIB is enabled.
+	 * Partially fixes <code>--add-opens=java.base/java.lang=ALL-UNNAMED</code> problem when loading classes dynamically when CGLIB is enabled.
+	 * Full solution will require the base classloaders to also implement this interface, which they currently don't.
 	 * See <a href="https://github.com/spring-projects/spring-framework/issues/26403">spring github</a> for more background information.
 	 * </p>
 	 *
@@ -308,7 +279,7 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 	 * Introspector#findCustomizerClass attempts to lookup classes with the 'Customizer' postfix.
 	 */
 	private @NonNull Class<?> defineClass(String name, boolean resolve) throws ClassNotFoundException {
-		if (getAllowCustomClasses()) {
+		if (isAllowCustomClasses()) {
 			synchronized (getClassLoadingLock(name)) {
 				String path = name.replace(".", "/").concat(".class");
 				log.trace("attempting to load custom class [{}] path [{}]", name, path);
@@ -320,15 +291,15 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 					try {
 						byte[] bytes = StreamUtil.streamToBytes(url.openStream());
 						ProtectionDomain protectionDomain = ReflectUtils.getProtectionDomain(this.getClass());
-						Class<?> clazz = publicDefineClass(name, bytes, protectionDomain);
+						Class<?> definedClass = publicDefineClass(name, bytes, protectionDomain);
 
 						if (resolve) {
-							resolveClass(clazz);
+							resolveClass(definedClass);
 						}
 
 						loadedCustomClasses.add(name);
 
-						return clazz;
+						return definedClass;
 					} catch (Exception e) {
 						throw new ClassNotFoundException("failed to load class ["+path+"] in classloader ["+this+"]", e);
 					}
@@ -340,17 +311,11 @@ public abstract class AbstractClassLoader extends ClassLoader implements IConfig
 	}
 
 	@Override
-	public void reload() throws ClassLoaderException {
-		log.debug("reloading classloader [{}]", getConfigurationName());
-
-		AppConstants.removeInstance(this);
-	}
-
-	@Override
 	public void destroy() {
 		log.debug("removing classloader [{}]", this);
 
 		AppConstants.removeInstance(this);
+		destroyed = true;
 		ClassLoadingLeakDetector.destroyed(this);
 	}
 

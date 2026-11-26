@@ -103,7 +103,7 @@ public class CamelListener implements IPushingListener<Message>, ReceiverAware<M
 	}
 
 	public Message processMessage(Message message, PipeLineSession session) throws ListenerException {
-		return receiver.processRequest(this, new MessageWrapper<Message>(message, session.getMessageId(), null), session);
+		return handler.processRequest(this, new MessageWrapper<Message>(message, session.getMessageId(), null), session);
 	}
 
 	@Override

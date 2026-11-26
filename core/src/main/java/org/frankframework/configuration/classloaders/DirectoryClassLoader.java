@@ -1,5 +1,5 @@
 /*
-   Copyright 2016-2019 Nationale-Nederlanden, 2020-2025 WeAreFrank!
+   Copyright 2016-2019 Nationale-Nederlanden, 2020-2026 WeAreFrank!
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -21,20 +21,23 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Path;
 
+import org.jspecify.annotations.NonNull;
+
+import lombok.Getter;
+
 import org.frankframework.configuration.ClassLoaderException;
-import org.frankframework.configuration.IbisContext;
 import org.frankframework.configuration.util.ConfigurationUtils;
 
 public class DirectoryClassLoader extends AbstractClassLoader {
-	private File directory = null;
+	private @Getter File directory = null;
 
 	public DirectoryClassLoader(ClassLoader parent) {
 		super(parent);
 	}
 
 	@Override
-	public void configure(IbisContext ibisContext, String configurationName) throws ClassLoaderException {
-		super.configure(ibisContext, configurationName);
+	public void afterPropertiesSet() throws ClassLoaderException {
+		super.afterPropertiesSet();
 
 		if (directory == null) {
 			try {
@@ -45,7 +48,7 @@ public class DirectoryClassLoader extends AbstractClassLoader {
 			}
 		}
 
-		if(getBasePath() != null) { // Append BasePath, because legacy
+		if (getBasePath() != null) { // Append BasePath, because legacy
 			log.debug("appending basepath [{}] to directory [{}]", getBasePath(), directory);
 			directory = new File(directory, getBasePath()); // Append BasePath, because legacy
 		}
@@ -60,7 +63,7 @@ public class DirectoryClassLoader extends AbstractClassLoader {
 	 * Classes should be placed on the classpath (eg. src/main/resources).
 	 */
 	@Override
-	protected boolean getAllowCustomClasses() {
+	public boolean isAllowCustomClasses() {
 		return false;
 	}
 
@@ -70,21 +73,23 @@ public class DirectoryClassLoader extends AbstractClassLoader {
 	 */
 	public void setDirectory(String directory) throws ClassLoaderException {
 		File dir = new File(directory);
-		if(!dir.isDirectory())
+		if (!dir.isDirectory())
 			throw new ClassLoaderException("directory ["+directory+"] not found");
 
 		this.directory = dir;
 	}
 
-	public File getDirectory() {
-		return this.directory;
-	}
-
 	@Override
-	public URL getLocalResource(String name) {
+	public URL getLocalResource(@NonNull String name) {
 		String decoded = name.replace("%20", " ");
 		File file = new File(directory, decoded);
 		if (file.exists()) {
+			// Only return a URL for a directory, else directories may be treated as a file.
+			// This keeps all ClassLoader behave uniformly.
+			if (file.isDirectory() && !name.endsWith("/")) {
+				return null;
+			}
+
 			try {
 				return file.toURI().toURL();
 			} catch (MalformedURLException e) {
