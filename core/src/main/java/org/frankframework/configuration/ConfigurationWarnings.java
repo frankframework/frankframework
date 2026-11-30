@@ -15,6 +15,10 @@ limitations under the License.
 */
 package org.frankframework.configuration;
 
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
@@ -22,9 +26,12 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationContext;
 import org.springframework.lang.Contract;
 
+import lombok.Getter;
+
 import org.frankframework.core.Adapter;
 import org.frankframework.core.HasApplicationContext;
 import org.frankframework.core.NameAware;
+import org.frankframework.util.AppConstants;
 import org.frankframework.util.ClassUtils;
 
 /**
@@ -32,6 +39,11 @@ import org.frankframework.util.ClassUtils;
  * See {@link ClassUtils#nameOf(Object)}.
  */
 public class ConfigurationWarnings extends AbstractApplicationWarnings {
+
+	private static final @NonNull Set<SuppressKeys> enforcedConfigWarnings = AppConstants.getInstance().getListProperty("warnings.enforce")
+			.stream()
+			.map(SuppressKeys::valueOfIgnoreCase)
+			.collect(Collectors.toSet());
 
 	/**
 	 * Add a ConfigurationWarning.
@@ -114,6 +126,8 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 		return applicationContext.getBean("configurationWarnings", ConfigurationWarnings.class);
 	}
 
+	private final @Getter @NonNull Set<SuppressKeys> foundEnforcedConfigWarnings = EnumSet.noneOf(SuppressKeys.class);
+
 	private boolean doIsSuppressed(@NonNull SuppressKeys key, @Nullable String adapterName) {
 		return isSuppressed(key) || adapterName != null && getAppConstants().getBoolean(key.getKey() + "." + adapterName, false); // or warning is suppressed for this adapter only.
 	}
@@ -136,21 +150,27 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 	}
 
 	public void add(@Nullable Object source, @NonNull Logger log, String message, @NonNull SuppressKeys suppressionKey, @Nullable String adapterName) {
-		if(!doIsSuppressed(suppressionKey, adapterName)) {
-			// provide suppression hint as info
-			String hint = null;
-			if(log.isInfoEnabled()) {
-				if(adapterName != null) {
-					hint = ". This warning can be suppressed by setting the property '"+suppressionKey.getKey()+"."+adapterName+"=true'";
-					if(suppressionKey.isAllowGlobalSuppression()) {
-						hint += ", or globally by setting the property '"+suppressionKey.getKey()+"=true'";
-					}
-				} else if(suppressionKey.isAllowGlobalSuppression()) {
-					hint = ". This warning can be suppressed globally by setting the property '"+suppressionKey.getKey()+"=true'";
-				}
-			}
-
-			doAdd(source, log, message, hint);
+		if (doIsSuppressed(suppressionKey, adapterName)) {
+			return;
 		}
+
+		if (enforcedConfigWarnings.contains(suppressionKey)) {
+			foundEnforcedConfigWarnings.add(suppressionKey);
+		}
+
+		// provide suppression hint as info
+		String hint = null;
+		if(log.isInfoEnabled()) {
+			if(adapterName != null) {
+				hint = ". This warning can be suppressed by setting the property '"+suppressionKey.getKey()+"."+adapterName+"=true'";
+				if(suppressionKey.isAllowGlobalSuppression()) {
+					hint += ", or globally by setting the property '"+suppressionKey.getKey()+"=true'";
+				}
+			} else if(suppressionKey.isAllowGlobalSuppression()) {
+				hint = ". This warning can be suppressed globally by setting the property '"+suppressionKey.getKey()+"=true'";
+			}
+		}
+
+		doAdd(source, log, message, hint);
 	}
 }

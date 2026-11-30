@@ -15,6 +15,8 @@
  */
 package org.frankframework.configuration;
 
+import org.jspecify.annotations.NonNull;
+
 import lombok.Getter;
 
 /**
@@ -42,6 +44,7 @@ public enum SuppressKeys {
 	FILESYSTEM_ROOT_CONTAINMENT("warnings.suppress.filesystem.rootContainment", true),
 	;
 
+	private static final int KEY_PREFIX_LEN = "warnings.suppres".length();
 	private final @Getter String key;
 	private final @Getter boolean allowGlobalSuppression;
 
@@ -52,5 +55,26 @@ public enum SuppressKeys {
 	SuppressKeys(String key, boolean allowGlobalSuppression) {
 		this.key = key;
 		this.allowGlobalSuppression = allowGlobalSuppression;
+	}
+
+	/**
+	 * Find SuppressKey for key. Matches case-insensitive on name and suppress-key, and tries a full match on the key, and
+	 * a partial match on the key minus the common prefix.
+	 *
+	 * @return The {@link SuppressKeys} instance matching the {@code key}
+	 * @throws IllegalArgumentException if there was no match. If there was no match, this means the configuration was invalid. Typos in enforced config-keys may
+	 * lead to invalid configurations being accepted.
+	 */
+	public static @NonNull SuppressKeys valueOfIgnoreCase(String key) {
+		for (SuppressKeys suppressKey : SuppressKeys.values()) {
+			if (suppressKey.isMatch(key)) {
+				return suppressKey;
+			}
+		}
+		throw new IllegalArgumentException("[" + key + "] is not a valid suppress key");
+	}
+
+	private boolean isMatch(String otherKey) {
+		return key.equalsIgnoreCase(otherKey) || name().equalsIgnoreCase(otherKey) || key.substring(KEY_PREFIX_LEN).equalsIgnoreCase(otherKey);
 	}
 }
