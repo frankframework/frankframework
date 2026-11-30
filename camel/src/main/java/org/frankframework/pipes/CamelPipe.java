@@ -15,8 +15,6 @@
 */
 package org.frankframework.pipes;
 
-import lombok.Setter;
-
 import org.apache.camel.Exchange;
 
 import org.frankframework.core.ParameterException;
@@ -32,7 +30,7 @@ import org.frankframework.support.FrankConsumer;
 
 
 public class CamelPipe extends AbstractCamelPipe {
-	@Setter private String endpointName;
+	private String endpointName;
 
 	@Override
 	public void configure() throws ConfigurationException {
@@ -75,5 +73,13 @@ public class CamelPipe extends AbstractCamelPipe {
 		} catch (Exception e) {
 			throw new PipeRunException(this, "something went wrong relaying message to Camel", e);
 		}
+	}
+
+	/**
+	 * The name of the Frank endpoint in a Camel route to send messages to.
+	 * Should be the same value as {@link FrankConsumer#key} of which you want to send te messages to.
+	 */
+	public void setEndpointName(String endpointName) {
+		this.endpointName = endpointName;
 	}
 }
