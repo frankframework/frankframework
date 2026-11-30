@@ -16,8 +16,6 @@
 package org.frankframework.pipes;
 
 
-import lombok.Setter;
-
 import org.apache.camel.Exchange;
 
 import org.frankframework.configuration.ConfigurationException;
@@ -30,7 +28,6 @@ import org.jspecify.annotations.NonNull;
 
 
 public class CamelEndpointPipe extends AbstractCamelPipe {
-	@Setter
 	private String endpointUri;
 
 	@Override
@@ -55,5 +52,12 @@ public class CamelEndpointPipe extends AbstractCamelPipe {
 		} catch (Exception e) {
 			throw new PipeRunException(this, "something went wrong relaying message to Camel", e);
 		}
+	}
+
+	/**
+	 * The endpoint in Camel to send messages to.
+	 */
+	public void setEndpointUri(String endpointUri) {
+		this.endpointUri = endpointUri;
 	}
 }
