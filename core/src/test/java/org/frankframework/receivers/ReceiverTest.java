@@ -23,6 +23,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -33,7 +34,6 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.doAnswer;
@@ -202,9 +202,9 @@ public class ReceiverTest {
 		doAnswer(p -> {
 			PipeLineResult plr = new PipeLineResult();
 			plr.setState(exitState);
-			plr.setResult(p.getArgument(2));
+			plr.setResult(p.getArgument(1));
 			return plr;
-		}).when(pl).process(any(), anyString(), any(Message.class), any(PipeLineSession.class));
+		}).when(pl).process(any(), any(Message.class), any(PipeLineSession.class));
 		pl.setFirstPipe("dummy");
 
 		EchoPipe pipe = new EchoPipe();
@@ -221,13 +221,13 @@ public class ReceiverTest {
 		return adapter;
 	}
 
-	public Receiver<Serializable> setupReceiverWithListener(Adapter adapter, IListener<Serializable> listener, ITransactionalStorage errorStorage) {
+	public <M> Receiver<M> setupReceiverWithListener(Adapter adapter, IListener<M> listener, ITransactionalStorage errorStorage) {
 		@SuppressWarnings("unchecked")
-		Receiver<Serializable> receiver = spy(SpringUtils.createBean(adapter, Receiver.class));
+		Receiver<M> receiver = spy(SpringUtils.createBean(adapter, Receiver.class));
 		receiver.setApplicationContext(adapter); // Required because we have to spy the Adapter
 		receiver.setListener(listener);
 		receiver.setName("receiver");
-		DummySender sender = configuration.createBean(DummySender.class);
+		DummySender sender = SpringUtils.createBean(adapter);
 		receiver.setSender(sender);
 		receiver.setErrorStorage(errorStorage);
 		receiver.setNumThreads(2);
@@ -240,7 +240,6 @@ public class ReceiverTest {
 	public MessageStoreListener setupMessageStoreListener() throws Exception {
 		MessageStoreListener listener = spy(new MessageStoreListener());
 		listener.setDataSourceFactory(new DataSourceFactoryMock());
-		listener.setConnectionsArePooled(true);
 		listener.setName("messageStoreListener");
 		listener.setSessionKeys("ANY-KEY");
 		listener.extractSessionKeyList();
@@ -357,7 +356,7 @@ public class ReceiverTest {
 									return String.valueOf(count);
 								});
 						try (PipeLineSession session = new PipeLineSession()) {
-							receiver.processRawMessage(listener, messageWrapper, session, false);
+							receiver.processRawMessage(messageWrapper, session, false);
 							processedNoException.incrementAndGet();
 						} catch (Exception e) {
 							log.warn("Caught exception in Receiver:", e);
@@ -473,7 +472,7 @@ public class ReceiverTest {
 									return String.valueOf(count);
 								});
 						try (PipeLineSession session = new PipeLineSession()) {
-							receiver.processRawMessage(listener, messageWrapper, session, false);
+							receiver.processRawMessage(messageWrapper, session, false);
 							processedNoException.incrementAndGet();
 						} catch (Exception e) {
 							log.warn("Caught exception in Receiver:", e);
@@ -610,7 +609,7 @@ public class ReceiverTest {
 		);
 
 		listener.setMockedDeliveryCount(receiver.getMaxRetries());
-		receiver.updateMessageReceiveCount(messageWrapper);
+		receiver.updateMessageReceiveCount(messageWrapper, false);
 
 		assertAll(
 				() -> assertFalse(receiver.isDeliveryRetryLimitExceededBeforeMessageProcessing(rawMessage, new PipeLineSession(), false)),
@@ -618,7 +617,7 @@ public class ReceiverTest {
 		);
 
 		listener.setMockedDeliveryCount(receiver.getMaxRetries() - 1);
-		receiver.updateMessageReceiveCount(messageWrapper);
+		receiver.updateMessageReceiveCount(messageWrapper, false);
 
 		assertAll(
 				() -> assertFalse(receiver.isDeliveryRetryLimitExceededBeforeMessageProcessing(rawMessage, new PipeLineSession(), false)),
@@ -626,7 +625,7 @@ public class ReceiverTest {
 		);
 
 		listener.setMockedDeliveryCount(receiver.getMaxRetries() + 1);
-		receiver.updateMessageReceiveCount(messageWrapper);
+		receiver.updateMessageReceiveCount(messageWrapper, false);
 
 		assertAll(
 				() -> assertFalse(receiver.isDeliveryRetryLimitExceededBeforeMessageProcessing(rawMessage, new PipeLineSession(), false)),
@@ -634,7 +633,7 @@ public class ReceiverTest {
 		);
 
 		listener.setMockedDeliveryCount(receiver.getMaxRetries() + 2);
-		receiver.updateMessageReceiveCount(messageWrapper);
+		receiver.updateMessageReceiveCount(messageWrapper, false);
 
 		assertAll(
 				() -> assertTrue(receiver.isDeliveryRetryLimitExceededAfterMessageProcessed(messageWrapper)),
@@ -672,7 +671,7 @@ public class ReceiverTest {
 		// Act
 		try (PipeLineSession session = new PipeLineSession()) {
 			session.put(PipeLineSession.MESSAGE_ID_KEY, messageId);
-			receiver.processRawMessage(listener, rawMessageWrapper, session, false);
+			receiver.processRawMessage(rawMessageWrapper, session, false);
 		} catch (Exception e) {
 			// Exception might occur here...
 		}
@@ -705,7 +704,7 @@ public class ReceiverTest {
 		PipeLineResult pipeLineResult = new PipeLineResult();
 		pipeLineResult.setState(ExitState.SUCCESS);
 		pipeLineResult.setResult(testMessage);
-		doReturn(pipeLineResult).when(pipeLine).process(any(), any(), any(), any());
+		doReturn(pipeLineResult).when(pipeLine).process(any(), any(), any());
 
 		NarayanaJtaTransactionManager transactionManager = configuration.createBean();
 		receiver.setTxManager(transactionManager);
@@ -719,7 +718,7 @@ public class ReceiverTest {
 
 		try (PipeLineSession session = new PipeLineSession()) {
 			// Act
-			Message result = receiver.processRequest(listener, rawTestMessageWrapper, session);
+			Message result = listener.getHandler().processRequest(listener, rawTestMessageWrapper, session);
 
 			// Assert
 			assertTrue(result.requiresStream(), "Result message should be a stream");
@@ -754,7 +753,7 @@ public class ReceiverTest {
 		PipeLineResult plr = new PipeLineResult();
 		plr.setState(ExitState.SUCCESS);
 		plr.setResult(new Message(testMessage));
-		doReturn(plr).when(adapter).processMessageWithExceptions(any(), any(), messageCaptor.capture(), sessionCaptor.capture());
+		doReturn(plr).when(adapter).processMessageWithReceiver(any(), messageCaptor.capture(), sessionCaptor.capture());
 
 		// Act
 		receiver.retryMessage("1");
@@ -793,7 +792,7 @@ public class ReceiverTest {
 		PipeLineResult plr = new PipeLineResult();
 		plr.setState(ExitState.SUCCESS);
 		plr.setResult(new Message(testMessage));
-		doReturn(plr).when(adapter).processMessageWithExceptions(any(), any(), messageCaptor.capture(), sessionCaptor.capture());
+		doReturn(plr).when(adapter).processMessageWithReceiver(any(), messageCaptor.capture(), sessionCaptor.capture());
 
 		// Act
 		receiver.retryMessage("1");
@@ -811,6 +810,33 @@ public class ReceiverTest {
 	}
 
 	@Test
+	public void testManualRetryWithErrorStorageCustomListener() throws Exception {
+		// Arrange
+		configuration = buildNarayanaTransactionManagerConfiguration();
+		Adapter adapter = setupAdapter();
+		final String testMessage = "\"<msg attr=\"\"an attribute\"\"/>\",\"ANY-KEY-VALUE\"";
+		ITransactionalStorage errorStorage = setupErrorStorage();
+		MockPushingListenerWithCustomMessageType listener = new MockPushingListenerWithCustomMessageType();
+		Receiver<?> receiver = setupReceiverWithListener(adapter, listener, errorStorage);
+
+		MessageWrapper<Serializable> messageWrapper = new MessageWrapper<>(Message.asMessage(testMessage), "1", "1");
+		doReturn(messageWrapper).when(errorStorage).consumeMessage(eq("1"), any(PipeLineSession.class));
+
+		PipeLineResult plr = new PipeLineResult();
+		plr.setResult(Message.asMessage("dummy"));
+		doReturn(plr).when(adapter).processMessageWithReceiver(any(), any(), any());
+
+		// start adapter
+		configuration.configure();
+
+		// Act
+		assertDoesNotThrow(()-> receiver.retryMessage("1"));
+
+		// Assert
+		configuration.getIbisManager().handleAction(Action.STOPADAPTER, configuration.getName(), adapter.getName(), receiver.getName(), null, true);
+	}
+
+	@Test
 	public void testManualRetryWithErrorStorageThrowsError() throws Exception {
 		// Arrange
 		configuration = buildNarayanaTransactionManagerConfiguration();
@@ -820,7 +846,7 @@ public class ReceiverTest {
 		MessageStoreListener listener = setupMessageStoreListener();
 		Receiver<Serializable> receiver = setupReceiverWithListener(adapter, listener, errorStorage);
 
-		doThrow(new RuntimeException()).when(adapter).processMessageWithExceptions(any(), any(), any(), any());
+		doThrow(new RuntimeException()).when(adapter).processMessageWithReceiver(any(), any(), any());
 		doAnswer((Answer<RawMessageWrapper<?>>) invocation -> {
 			PipeLineSession session = invocation.getArgument(1);
 			session.put(PipeLineSession.MESSAGE_ID_KEY, "1");
@@ -856,7 +882,7 @@ public class ReceiverTest {
 		Receiver<Serializable> receiver = setupReceiverWithListener(adapter, listener, null);
 		IMessageBrowser<String> messageBrowser = mock();
 
-		doThrow(new RuntimeException()).when(adapter).processMessageWithExceptions(any(), any(), any(), any());
+		doThrow(new RuntimeException()).when(adapter).processMessageWithReceiver(any(), any(), any());
 
 		doAnswer(invocation -> invocation.getArgument(0)).when(listener).changeProcessState(any(), any(), any());
 		doAnswer((Answer<RawMessageWrapper<?>>) invocation -> new RawMessageWrapper<>(testMessage, invocation.getArgument(0), null)).when(messageBrowser)
@@ -1180,10 +1206,7 @@ public class ReceiverTest {
 		plr.setResult(result);
 		plr.setState(ExitState.SUCCESS);
 
-		doReturn(plr).when(adapter).processMessageWithExceptions(any(), any(), any(), any());
-
-		NarayanaJtaTransactionManager transactionManager = configuration.createBean();
-		receiver.setTxManager(transactionManager);
+		doReturn(plr).when(adapter).processMessageWithReceiver(any(), any(), any());
 
 		configuration.configure();
 		configuration.start();
@@ -1193,7 +1216,7 @@ public class ReceiverTest {
 		PipeLineSession session = new PipeLineSession();
 
 		// Act
-		Message message = receiver.processRequest(listener, new MessageWrapper<>(new Message("raw"), null, null), session);
+		Message message = listener.getHandler().processRequest(listener, new MessageWrapper<>(new Message("raw"), null, null), session);
 
 		// Assert
 		assertEquals(result, message);
@@ -1245,10 +1268,15 @@ public class ReceiverTest {
 		// Don't actually delay, but should be possible to verify
 		doNothing().when(receiver).suspendReceiverThread(anyLong());
 
-		doThrow(new ListenerException("forced error")).when(adapter).processMessageWithExceptions(any(), startsWith("error-"), any(), any());
-		PipeLineResult successResult = new PipeLineResult();
-		successResult.setState(ExitState.SUCCESS);
-		doReturn(successResult).when(adapter).processMessageWithExceptions(any(), startsWith("success-"), any(), any());
+		doAnswer(i -> {
+			String messageId = i.getArgument(2, PipeLineSession.class).getMessageId();
+			if (messageId.startsWith("error-")) {
+				throw new ListenerException("forced error");
+			}
+			PipeLineResult successResult = new PipeLineResult();
+			successResult.setState(ExitState.SUCCESS);
+			return successResult;
+		}).when(adapter).processMessageWithReceiver(any(), any(), any());
 
 		configuration.configure();
 		configuration.start();
@@ -1256,7 +1284,7 @@ public class ReceiverTest {
 
 		// Act
 		for (int i = 0; i < 20; ++i) {
-			assertThrows(ListenerException.class, () -> receiver.processRequest(listener, new MessageWrapper<>(Message.nullMessage(), MessageUtils.generatePrefixedMessageId("error-"), MessageUtils.generateDefaultMessageId()), new PipeLineSession()));
+			assertThrows(ListenerException.class, () -> listener.getHandler().processRequest(listener, new MessageWrapper<>(Message.nullMessage(), MessageUtils.generatePrefixedMessageId("error-"), MessageUtils.generateDefaultMessageId()), new PipeLineSession()));
 		}
 
 		// Assert
@@ -1274,7 +1302,7 @@ public class ReceiverTest {
 		reset(receiver);
 
 		// Act
-		receiver.processRequest(listener, new MessageWrapper<>(Message.nullMessage(), MessageUtils.generatePrefixedMessageId("success-"), MessageUtils.generateDefaultMessageId()), new PipeLineSession());
+		listener.getHandler().processRequest(listener, new MessageWrapper<>(Message.nullMessage(), MessageUtils.generatePrefixedMessageId("success-"), MessageUtils.generateDefaultMessageId()), new PipeLineSession());
 
 		// Assert
 		// Verify that the backoff-delay has been reset after a successful request
@@ -1284,7 +1312,7 @@ public class ReceiverTest {
 		// Repeat the errors and verify error behaviour occurs again after errors
 		// Act
 		for (int i = 0; i < 20; ++i) {
-			assertThrows(ListenerException.class, () -> receiver.processRequest(listener, new MessageWrapper<>(Message.nullMessage(), MessageUtils.generatePrefixedMessageId("error-"), MessageUtils.generateDefaultMessageId()), new PipeLineSession()));
+			assertThrows(ListenerException.class, () -> listener.getHandler().processRequest(listener, new MessageWrapper<>(Message.nullMessage(), MessageUtils.generatePrefixedMessageId("error-"), MessageUtils.generateDefaultMessageId()), new PipeLineSession()));
 		}
 
 		// Assert
@@ -1342,7 +1370,7 @@ public class ReceiverTest {
 
 		// Act
 		try (PipeLineSession session = new PipeLineSession()) {
-			receiver.processRawMessage(listener, messageWrapper, session, false);
+			receiver.processRawMessage(messageWrapper, session, false);
 		} catch (Exception e) {
 			fail("Caught exception in Receiver:", e);
 		}

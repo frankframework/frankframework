@@ -47,9 +47,10 @@ public abstract class FileSystemActorCustomFileAttributesTest<F, S extends IWrit
 		actor.open();
 
 		// Act
-		result = actor.doAction(input, pvl, session);
+		result = actor.doAction(input, pvl);
 
 		// Assert
+		assertNotNull(result);
 		assertThat(result.asString(), containsString("prop1=\"value1\""));
 		assertThat(result.asString(), containsString("prop2=\"välue2-non-ascii\""));
 		assertThat(result.asString(), not(containsString("prop3=\"value3\"")));
@@ -76,9 +77,10 @@ public abstract class FileSystemActorCustomFileAttributesTest<F, S extends IWrit
 		actor.open();
 
 		// Act
-		result = actor.doAction(input, pvl, session);
+		result = actor.doAction(input, pvl);
 
 		// Assert
+		assertNotNull(result);
 		assertThat(result.asString(), containsString("prop1=\"value1\""));
 		assertThat(result.asString(), containsString("prop2=\"välue2-non-ascii\""));
 		assertThat(result.asString(), not(containsString("prop3=\"value3\"")));
@@ -86,7 +88,7 @@ public abstract class FileSystemActorCustomFileAttributesTest<F, S extends IWrit
 		// Check also message contents
 		actor.setAction(FileSystemActor.FileSystemAction.READ);
 
-		Message result2 = actor.doAction(input, pvl, session);
+		Message result2 = actor.doAction(input, pvl);
 		assertNotNull(result2);
 		assertNotNull(result2.asString());
 		assertEquals("message-data", result2.asString());
@@ -113,13 +115,14 @@ public abstract class FileSystemActorCustomFileAttributesTest<F, S extends IWrit
 		actor.configure(fileSystem, parameters, adapter);
 		actor.open();
 
-		actor.doAction(input, pvl, session);
+		actor.doAction(input, pvl);
 
 		// Act
 		actor.setAction(FileSystemActor.FileSystemAction.INFO);
-		result = actor.doAction(input, pvl, session);
+		result = actor.doAction(input, pvl);
 
 		// Assert
+		assertNotNull(result);
 		assertThat(result.asString(), containsString("prop1=\"value1 with space\""));
 		assertThat(result.asString(), containsString("prop2=\"välüé2-€-nön-äscïï\""));
 		assertThat(result.asString(), containsString("prop3=\"välue3-non-ascii\""));

@@ -13,7 +13,7 @@
 
 	<properties>
 		<j2v8.version>4.6.0</j2v8.version>
-		<graalvm.version>25.3.4.1</graalvm.version>
+		<graalvm.version>25.5.5.0.3</graalvm.version>
 
 		<!-- From version 11, duplicate imported resources cause an exception. -->
 		<saxon.version>10.9</saxon.version>
@@ -52,13 +52,13 @@
 		<dependency>
 			<groupId>org.aspectj</groupId>
 			<artifactId>aspectjweaver</artifactId>
-			<version>1.9.25.1</version>
+			<version>1.9.27</version>
 		</dependency>
 
 		<dependency>
 			<groupId>org.pf4j</groupId>
 			<artifactId>pf4j</artifactId>
-			<version>3.15.1</version>
+			<version>3.16.1</version>
 		</dependency>
 
 		<!-- Logging -->
@@ -276,7 +276,7 @@
 		<dependency>
 			<groupId>org.apache.wss4j</groupId>
 			<artifactId>wss4j-ws-security-dom</artifactId>
-			<version>4.0.1</version>
+			<version>4.0.2</version>
 			<exclusions>
 				<!-- we don't use the caching functionality, prevents a duplicate jar (different groupId) -->
 				<exclusion>
@@ -359,7 +359,7 @@
 		<dependency>
 			<groupId>com.networknt</groupId>
 			<artifactId>json-schema-validator</artifactId>
-			<version>3.0.7</version>
+			<version>3.0.9</version>
 		</dependency>
 		<dependency>
 			<groupId>xalan</groupId>
@@ -395,7 +395,7 @@
 		<dependency>
 			<groupId>org.apache.xmlbeans</groupId>
 			<artifactId>xmlbeans</artifactId>
-			<version>5.4.0</version>
+			<version>5.4.1</version>
 		</dependency>
 		<dependency>
 			<groupId>com.sendgrid</groupId>
@@ -434,7 +434,7 @@
 		<dependency>
 			<groupId>com.nimbusds</groupId>
 			<artifactId>oauth2-oidc-sdk</artifactId>
-			<version>11.38.2</version>
+			<version>11.39</version>
 		</dependency>
 
 		<dependency>
@@ -575,13 +575,13 @@
 		<dependency>
 			<groupId>com.fasterxml.woodstox</groupId>
 			<artifactId>woodstox-core</artifactId>
-			<version>7.2.2</version>
+			<version>7.3.0</version>
 		</dependency>
 		<!-- Explicitly add the StAX2-API to ensure this version is used -->
 		<dependency>
 			<groupId>org.codehaus.woodstox</groupId>
 			<artifactId>stax2-api</artifactId>
-			<version>4.3.0</version>
+			<version>4.3.2</version>
 		</dependency>
 
 		<dependency>
@@ -665,12 +665,12 @@
 		<dependency>
 			<groupId>com.ibm.icu</groupId>
 			<artifactId>icu4j</artifactId>
-			<version>78.3</version>
+			<version>79.1</version>
 		</dependency>
 		<dependency>
 			<groupId>com.ibm.icu</groupId>
 			<artifactId>icu4j-charset</artifactId>
-			<version>78.3</version>
+			<version>79.1</version>
 		</dependency>
 
 		<dependency>
@@ -796,7 +796,7 @@
 		<dependency>
 			<groupId>com.github.dasniko</groupId>
 			<artifactId>testcontainers-keycloak</artifactId>
-			<version>4.3.1</version>
+			<version>4.4.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -848,7 +848,7 @@
 		<dependency>
 			<groupId>com.unboundid</groupId>
 			<artifactId>unboundid-ldapsdk</artifactId>
-			<version>7.0.5</version>
+			<version>7.0.6</version>
 			<scope>test</scope>
 		</dependency>
 

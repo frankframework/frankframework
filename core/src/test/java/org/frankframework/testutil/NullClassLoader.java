@@ -2,8 +2,9 @@ package org.frankframework.testutil;
 
 import java.net.URL;
 
+import org.jspecify.annotations.NonNull;
+
 import org.frankframework.configuration.ClassLoaderException;
-import org.frankframework.configuration.IbisContext;
 import org.frankframework.configuration.classloaders.AbstractClassLoader;
 
 public class NullClassLoader extends AbstractClassLoader {
@@ -17,17 +18,17 @@ public class NullClassLoader extends AbstractClassLoader {
 	}
 
 	@Override
-	public void configure(IbisContext ibisContext, String configurationName) throws ClassLoaderException {
-		if("ConfigWithNullClassLoader".equals(configurationName)) {
+	public void afterPropertiesSet() throws ClassLoaderException {
+		if("ConfigWithNullClassLoader".equals(getConfigurationName())) {
 			setReportLevel("INFO");
 			throw new ClassLoaderException("test-exception");
 		}
 
-		super.configure(ibisContext, configurationName);
+		super.afterPropertiesSet();
 	}
 
 	@Override
-	public URL getLocalResource(String name) {
+	public URL getLocalResource(@NonNull String name) {
 		if("SpringConfigurationContext.xml".equals(name)) {
 			throw new IllegalStateException("unable to instantiate this Spring context!");
 		}

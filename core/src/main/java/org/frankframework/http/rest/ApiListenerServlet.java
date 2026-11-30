@@ -31,6 +31,7 @@ import jakarta.json.JsonObject;
 import jakarta.json.JsonWriter;
 import jakarta.json.JsonWriterFactory;
 import jakarta.json.stream.JsonGenerator;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -361,7 +362,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 				 * If a Last Modified value is present, set the 'Last-Modified' header.
 				 */
 				long lastModDate = TimeProvider.now().toEpochMilli();
-				if(!Message.isEmpty(result)) {
+				if(Message.isNotEmpty(result)) {
 					String lastModified = result.getContext().get(MessageContext.METADATA_MODIFICATIONTIME);
 					if(StringUtils.isNotEmpty(lastModified)) {
 						lastModDate = DateFormatUtils.parseToInstant(lastModified, DateFormatUtils.FULL_GENERIC_FORMATTER).toEpochMilli();
@@ -383,7 +384,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 				 */
 				response.addHeader("Allow", (String) pipelineSession.get("allowedMethods"));
 
-				if (!Message.isEmpty(result) || method == ApiListener.HttpMethod.HEAD) {
+				if (Message.isNotEmpty(result) || method == ApiListener.HttpMethod.HEAD) {
 					MimeType contentType = determineContentType(pipelineSession, listener, result);
 					result.getContext().withMimeType(contentType);
 					response.setContentType(contentType.toString());
@@ -622,7 +623,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 	private void calculateEtags(HttpServletResponse response, ApiListener.HttpMethod method, String uri, ApiListener listener, Message result, String etagCacheKey) {
 		LOG.debug("calculating etags over processed result");
 		String cleanPattern = listener.getCleanPattern();
-		if (!Message.isEmpty(result) && method == ApiListener.HttpMethod.GET && cleanPattern != null) { // If the data has changed, generate a new eTag
+		if (Message.isNotEmpty(result) && method == ApiListener.HttpMethod.GET && cleanPattern != null) { // If the data has changed, generate a new eTag
 			String eTag = MessageUtils.generateMD5Hash(result);
 			if(eTag != null) {
 				LOG.debug("adding/overwriting etag with key[{}] value[{}]", etagCacheKey, eTag);
@@ -674,7 +675,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 				pipelineSession.put(fieldName, entry.getValue());
 			}
 			pipelineSession.put(MultipartUtils.MULTIPART_ATTACHMENTS_SESSION_KEY, parts.multipartXml());
-		} catch (IOException e) {
+		} catch (IOException | MessagingException e) {
 			LOG.warn(() -> "%s Could not read mime multipart request: %s".formatted(createAbortMessage(remoteUser, HttpStatus.BAD_REQUEST.value()), e.getMessage()), e);
 			response.sendError(HttpStatus.BAD_REQUEST.value(), "Could not read mime multipart request");
 			return null;

@@ -72,7 +72,7 @@
 	</scm>
 
 	<properties>
-		<revision>10.3.0-SNAPSHOT</revision>
+		<revision>10.4.0-SNAPSHOT</revision>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<!-- NB: We need to stay on target JDK21 as long as the JBoss / WildFly images we build for our Larva tests do not support JDK25 -->
 		<maven.compiler.target>21</maven.compiler.target>
@@ -89,20 +89,20 @@
 		<junit.excludedTags />
 		<junit.includedTags />
 
-		<jackson.version>2.22.2</jackson.version>
-		<tools.jackson.version>3.2.2</tools.jackson.version>
-		<cxf.version>4.2.3</cxf.version>
-		<spring.version>7.0.9</spring.version>
-		<spring-security.version>7.1.1</spring-security.version>
-		<spring-integration.version>7.1.1</spring-integration.version>
-		<spring.boot.version>4.1.1</spring.boot.version>
-		<tomcat.version>11.0.26</tomcat.version>
-		<tika.version>4.0.0</tika.version>
-		<mcp-sdk.version>2.0.1</mcp-sdk.version>
+		<jackson.version>2.22.4</jackson.version>
+		<tools.jackson.version>3.2.4</tools.jackson.version>
+		<cxf.version>4.2.4</cxf.version>
+		<spring.version>7.0.10</spring.version>
+		<spring-security.version>7.1.2</spring-security.version>
+		<spring-integration.version>7.1.2</spring-integration.version>
+		<spring.boot.version>4.1.2</spring.boot.version>
+		<tomcat.version>11.0.29</tomcat.version>
+		<tika.version>4.2.0</tika.version>
+		<mcp-sdk.version>2.1.0</mcp-sdk.version>
 
 		<narayana.version>7.3.4.Final</narayana.version>
 		<jboss-logging.version>3.6.3.Final</jboss-logging.version>
-		<micrometer.version>1.17.1</micrometer.version>
+		<micrometer.version>1.17.2</micrometer.version>
 		<argLine />
 		<!-- add empty default argLine so Surefire won't fail when JaCoCo isn't present -->
 		<!-- property [iaf.rootdir] is available to get the root of the project, because of the [directory-maven-plugin] -->
@@ -112,27 +112,27 @@
 		<javadoc-plugin.version>3.12.0</javadoc-plugin.version>
 
 		<!-- DB Driver Versions -->
-		<h2.driver.version>2.5.250</h2.driver.version>
-		<db2.driver.version>12.1.5.0</db2.driver.version>
-		<oracle.driver.version>23.26.3.0.0</oracle.driver.version>
+		<h2.driver.version>2.5.252</h2.driver.version>
+		<db2.driver.version>12.1.5.0_special_89304</db2.driver.version>
+		<oracle.driver.version>23.26.4.0.0</oracle.driver.version>
 		<oracle.driver.jdkversion>11</oracle.driver.jdkversion>
-		<mssql.driver.version>13.6.0.jre11</mssql.driver.version>
-		<mysql.driver.version>26.7.0</mysql.driver.version>
-		<mariadb.driver.version>3.5.10</mariadb.driver.version>
-		<postgresql.driver.version>42.7.13</postgresql.driver.version>
-		<mongodb.driver.version>5.11.1</mongodb.driver.version>
+		<mssql.driver.version>13.6.2.jre11</mssql.driver.version>
+		<mysql.driver.version>26.10.0</mysql.driver.version>
+		<mariadb.driver.version>4.0.0</mariadb.driver.version>
+		<postgresql.driver.version>42.7.14</postgresql.driver.version>
+		<mongodb.driver.version>5.14.0</mongodb.driver.version>
 
 		<!-- Other versions for building Docker images and running IAF-Test -->
-		<activemq.driver.version>6.3.2</activemq.driver.version>
+		<activemq.driver.version>6.4.0</activemq.driver.version>
 		<artemis.driver.version>2.44.0</artemis.driver.version>
 
-		<rabbitmq.driver.version>5.35.0</rabbitmq.driver.version>
+		<rabbitmq.driver.version>5.36.0</rabbitmq.driver.version>
 		<rabbitmq.jms.version>3.9.0</rabbitmq.jms.version>
 
 		<aws.java.sdk.version>2.39.2</aws.java.sdk.version>
 
 		<!-- Some test dependency versions -->
-		<mockito.version>5.23.0</mockito.version>
+		<mockito.version>5.24.0</mockito.version>
 		<junit.version>6.1.3</junit.version>
 	</properties>
 
@@ -169,7 +169,7 @@
 			<dependency>
 				<groupId>io.netty</groupId>
 				<artifactId>netty-bom</artifactId>
-				<version>4.2.18.Final</version>
+				<version>4.2.19.Final</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -209,7 +209,7 @@
 			<dependency>
 				<groupId>org.xmlunit</groupId>
 				<artifactId>xmlunit-bom</artifactId>
-				<version>2.13.0</version>
+				<version>2.14.0</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -272,7 +272,7 @@
 			<dependency>
 				<groupId>net.minidev</groupId>
 				<artifactId>json-smart</artifactId>
-				<version>2.6.0</version>
+				<version>2.6.1</version>
 			</dependency>
 			<dependency>
 				<groupId>org.jdom</groupId>
@@ -282,23 +282,23 @@
 			<dependency>
 				<groupId>com.google.protobuf</groupId>
 				<artifactId>protobuf-java</artifactId>
-				<version>4.36.1</version>
+				<version>4.36.2</version>
 			</dependency>
 			<dependency>
 				<groupId>com.google.guava</groupId>
 				<artifactId>guava</artifactId>
-				<version>33.7.1-jre</version>
+				<version>33.8.0-jre</version>
 			</dependency>
 			<dependency>
 				<!-- needed for io.fabric8:kubernetes-client transitive deps -->
 				<groupId>com.squareup.okhttp3</groupId>
 				<artifactId>okhttp</artifactId>
-				<version>4.12.0</version>
+				<version>4.12.1</version>
 			</dependency>
 			<dependency>
 				<groupId>com.nimbusds</groupId>
 				<artifactId>nimbus-jose-jwt</artifactId>
-				<version>10.9.1</version>
+				<version>10.10</version>
 			</dependency>
 			<!-- End Lock transient deps -->
 
@@ -497,7 +497,7 @@
 			<dependency>
 				<groupId>org.slf4j</groupId>
 				<artifactId>slf4j-api</artifactId>
-				<version>2.0.19</version>
+				<version>2.0.20</version>
 			</dependency>
 
 			<!-- the bcpg depends on the other two modules, however to ensure we're using the latest version, explicitly define them here, dependabot will take care of the rest -->
@@ -535,7 +535,7 @@
 			<dependency>
 				<groupId>org.apache.commons</groupId>
 				<artifactId>commons-lang3</artifactId>
-				<version>3.20.0</version>
+				<version>3.22.0</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.commons</groupId>
@@ -545,7 +545,7 @@
 			<dependency>
 				<groupId>commons-codec</groupId>
 				<artifactId>commons-codec</artifactId>
-				<version>1.22.1</version>
+				<version>1.23.0</version>
 			</dependency>
 			<dependency>
 				<groupId>org.apache.commons</groupId>
@@ -783,7 +783,7 @@
 			<dependency>
 				<groupId>com.icegreen</groupId>
 				<artifactId>greenmail-junit5</artifactId>
-				<version>2.1.13</version>
+				<version>2.1.15</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -833,7 +833,7 @@
 	</repositories>
 
 	<build>
-		<defaultGoal>clean verify spotbugs:check checkstyle:check</defaultGoal>
+		<defaultGoal>clean verify spotless:check checkstyle:check</defaultGoal>
 
 		<pluginManagement>
 			<plugins>
@@ -857,12 +857,12 @@
 								<groupId>com.google.errorprone</groupId>
 								<artifactId>error_prone_core</artifactId>
 								<!-- NB: When an ErrorProne update breaks the build, check if NullAway should perhaps be updated at the same time -->
-								<version>2.50.0</version>
+								<version>2.52.0</version>
 							</path>
 							<path>
 								<groupId>com.uber.nullaway</groupId>
 								<artifactId>nullaway</artifactId>
-								<version>0.14.1</version>
+								<version>0.14.3</version>
 							</path>
 							<!-- Because Error Prone needs to be added explicitly we now also need to explicitly add other annotation processors here -->
 							<path>
@@ -922,12 +922,12 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
-					<version>3.5.6</version>
+					<version>3.6.1</version>
 					<configuration>
 						<redirectTestOutputToFile>true</redirectTestOutputToFile>
 						<reuseForks>true</reuseForks>
 						<!-- Because of this mockito agent property, mockito now needs to be a dependency of every single module even when not used in tests in that module -->
-						<argLine>@{argLine} -javaagent:${project.build.directory}/mockito-core.jar -Dfile.encoding=CP-1252 --add-opens java.base/java.io=ALL-UNNAMED -XX:+UnlockExperimentalVMOptions -XX:+EnableJVMCI</argLine>
+						<argLine>@{argLine} -javaagent:${project.build.directory}/mockito-core.jar -Dfile.encoding=CP-1252 --add-opens java.base/java.io=ALL-UNNAMED</argLine>
 					</configuration>
 					<executions>
 						<execution>
@@ -1014,7 +1014,7 @@
 				<plugin>
 					<groupId>com.diffplug.spotless</groupId>
 					<artifactId>spotless-maven-plugin</artifactId>
-					<version>3.10.2</version>
+					<version>3.11.0</version>
 					<configuration>
 						<java>
 							<removeUnusedImports />
@@ -1132,7 +1132,7 @@
 				<plugin>
 					<groupId>org.jacoco</groupId>
 					<artifactId>jacoco-maven-plugin</artifactId>
-					<version>0.8.15</version>
+					<version>0.8.16</version>
 					<executions>
 						<execution>
 							<id>prepare-jacoco</id>
@@ -1231,7 +1231,7 @@
 						<dependency>
 							<groupId>com.puppycrawl.tools</groupId>
 							<artifactId>checkstyle</artifactId>
-							<version>14.1.0</version>
+							<version>14.4.0</version>
 						</dependency>
 					</dependencies>
 					<executions>
@@ -1247,7 +1247,7 @@
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>flatten-maven-plugin</artifactId>
-					<version>1.8.0</version>
+					<version>1.9.0</version>
 					<configuration>
 						<updatePomFile>true</updatePomFile>
 						<flattenMode>resolveCiFriendliesOnly</flattenMode>
@@ -1289,90 +1289,10 @@
 						</licenseMapping>
 					</configuration>
 				</plugin>
-
-				<!-- This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself -->
-				<plugin>
-					<groupId>org.eclipse.m2e</groupId>
-					<artifactId>lifecycle-mapping</artifactId>
-					<version>1.0.0</version>
-					<configuration>
-						<lifecycleMappingMetadata>
-							<pluginExecutions>
-								<pluginExecution>
-									<pluginExecutionFilter>
-										<groupId>org.glassfish.copyright</groupId>
-										<artifactId>glassfish-copyright-maven-plugin</artifactId>
-										<versionRange>[2.4,)</versionRange>
-										<goals>
-											<goal>check</goal>
-											<goal>copyright</goal>
-										</goals>
-									</pluginExecutionFilter>
-									<action>
-										<ignore />
-									</action>
-								</pluginExecution>
-								<pluginExecution>
-									<pluginExecutionFilter>
-										<groupId>com.github.hazendaz.maven</groupId>
-										<artifactId>directory-maven-plugin</artifactId>
-										<versionRange>[1,)</versionRange>
-										<goals>
-											<goal>directory-of</goal>
-										</goals>
-									</pluginExecutionFilter>
-									<action>
-										<ignore />
-									</action>
-								</pluginExecution>
-								<pluginExecution>
-									<pluginExecutionFilter>
-										<groupId>org.apache.maven.plugins</groupId>
-										<artifactId>maven-checkstyle-plugin</artifactId>
-										<versionRange>[3.1.2,)</versionRange>
-										<goals>
-											<goal>check</goal>
-										</goals>
-									</pluginExecutionFilter>
-									<action>
-										<ignore />
-									</action>
-								</pluginExecution>
-								<pluginExecution>
-									<pluginExecutionFilter>
-										<groupId>org.apache.maven.plugins</groupId>
-										<artifactId>maven-enforcer-plugin</artifactId>
-										<versionRange>[3.2.1,)</versionRange>
-										<goals>
-											<goal>enforce</goal>
-										</goals>
-									</pluginExecutionFilter>
-									<action>
-										<ignore />
-									</action>
-								</pluginExecution>
-								<pluginExecution>
-									<pluginExecutionFilter>
-										<groupId>com.diffplug.spotless</groupId>
-										<artifactId>spotless-maven-plugin</artifactId>
-										<versionRange>[2.46.1,)</versionRange>
-										<goals>
-											<goal>check</goal>
-											<goal>apply</goal>
-										</goals>
-									</pluginExecutionFilter>
-									<action>
-										<ignore />
-									</action>
-								</pluginExecution>
-							</pluginExecutions>
-						</lifecycleMappingMetadata>
-					</configuration>
-				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-enforcer-plugin</artifactId>
-					<version>3.6.3</version>
+					<version>3.7.0</version>
 					<executions>
 						<execution>
 							<id>enforce-lib-ban</id>
@@ -1462,7 +1382,7 @@
 							<configuration>
 								<rules>
 									<requireJavaVersion>
-										<version>[21,27)</version>
+										<version>[21,28)</version>
 									</requireJavaVersion>
 								</rules>
 							</configuration>
@@ -1640,7 +1560,7 @@
 					<plugin>
 						<groupId>org.sonatype.central</groupId>
 						<artifactId>central-publishing-maven-plugin</artifactId>
-						<version>0.11.0</version>
+						<version>0.12.0</version>
 						<extensions>true</extensions>
 						<configuration>
 							<!-- Don't release the build directly after it's been published to Central (staging). -->
@@ -1926,6 +1846,99 @@
 			</activation>
 			<build>
 				<directory>${build.dir}</directory>
+			</build>
+		</profile>
+		<profile>
+			<id>only-eclipse</id>
+			<activation>
+				<property>
+					<name>m2e.version</name>
+				</property>
+			</activation>
+			<build>
+				<!-- This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself -->
+				<pluginManagement>
+					<plugins>
+						<plugin>
+							<groupId>org.eclipse.m2e</groupId>
+							<artifactId>lifecycle-mapping</artifactId>
+							<version>1.0.0</version>
+							<configuration>
+								<lifecycleMappingMetadata>
+									<pluginExecutions>
+										<pluginExecution>
+											<pluginExecutionFilter>
+												<groupId>org.glassfish.copyright</groupId>
+												<artifactId>glassfish-copyright-maven-plugin</artifactId>
+												<versionRange>[2.4,)</versionRange>
+												<goals>
+													<goal>check</goal>
+													<goal>copyright</goal>
+												</goals>
+											</pluginExecutionFilter>
+											<action>
+												<ignore />
+											</action>
+										</pluginExecution>
+										<pluginExecution>
+											<pluginExecutionFilter>
+												<groupId>com.github.hazendaz.maven</groupId>
+												<artifactId>directory-maven-plugin</artifactId>
+												<versionRange>[1,)</versionRange>
+												<goals>
+													<goal>directory-of</goal>
+												</goals>
+											</pluginExecutionFilter>
+											<action>
+												<ignore />
+											</action>
+										</pluginExecution>
+										<pluginExecution>
+											<pluginExecutionFilter>
+												<groupId>org.apache.maven.plugins</groupId>
+												<artifactId>maven-checkstyle-plugin</artifactId>
+												<versionRange>[3.1.2,)</versionRange>
+												<goals>
+													<goal>check</goal>
+												</goals>
+											</pluginExecutionFilter>
+											<action>
+												<ignore />
+											</action>
+										</pluginExecution>
+										<pluginExecution>
+											<pluginExecutionFilter>
+												<groupId>org.apache.maven.plugins</groupId>
+												<artifactId>maven-enforcer-plugin</artifactId>
+												<versionRange>[3.2.1,)</versionRange>
+												<goals>
+													<goal>enforce</goal>
+												</goals>
+											</pluginExecutionFilter>
+											<action>
+												<ignore />
+											</action>
+										</pluginExecution>
+										<pluginExecution>
+											<pluginExecutionFilter>
+												<groupId>com.diffplug.spotless</groupId>
+												<artifactId>spotless-maven-plugin</artifactId>
+												<versionRange>[2.46.1,)</versionRange>
+												<goals>
+													<goal>check</goal>
+													<goal>apply</goal>
+												</goals>
+											</pluginExecutionFilter>
+											<action>
+												<ignore />
+											</action>
+										</pluginExecution>
+									</pluginExecutions>
+								</lifecycleMappingMetadata>
+							</configuration>
+						</plugin>
+					</plugins>
+				</pluginManagement>
 			</build>
 		</profile>
 	</profiles>

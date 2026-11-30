@@ -23,6 +23,7 @@ import org.apache.commons.lang3.NotImplementedException;
 import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.util.Assert;
@@ -46,17 +47,9 @@ import org.frankframework.util.LogUtil;
 public class IbisManager implements ApplicationContextAware {
 	private final Logger secLog = LogUtil.getLogger("SEC");
 
-	private IbisContext ibisContext;
+	private @Getter @Setter IbisContext ibisContext;
 	private final List<Configuration> configurations = new ArrayList<>();
 	private @Getter @Setter ApplicationContext applicationContext; // Only here for the DatabaseClassLoader to create a FixedQuerySender bean.
-
-	public void setIbisContext(IbisContext ibisContext) {
-		this.ibisContext = ibisContext;
-	}
-
-	public IbisContext getIbisContext() {
-		return ibisContext;
-	}
 
 	public void addConfiguration(Configuration configuration) {
 		configurations.add(configuration);
@@ -83,20 +76,28 @@ public class IbisManager implements ApplicationContextAware {
 	/**
 	 * Stop and remove the Configuration
 	 */
-	public void unload(@Nullable String configurationName) {
-		if (configurationName == null) {
-			while (!configurations.isEmpty()) {
-				removeConfiguration(configurations.getFirst());
-			}
-		} else {
-			removeConfiguration(getConfiguration(configurationName));
+	public void unloadAll() {
+		while (!configurations.isEmpty()) {
+			removeConfiguration(configurations.getFirst());
 		}
 	}
 
-	private void removeConfiguration(Configuration configuration) {
+	/**
+	 * Stop and remove the Configuration
+	 */
+	public void removeConfiguration(@NonNull Configuration configuration) {
 		Assert.notNull(configuration, "no configuration provided");
 		log.info("removing configuration [{}]", configuration);
+		ClassLoader classLoader = configuration.getClassLoader();
 		configuration.close();
+		if (classLoader instanceof DisposableBean configurationClassLoader) {
+			configuration.setClassLoader(null);
+			try {
+				configurationClassLoader.destroy();
+			} catch (Exception e) {
+				log.warn("Error while destroying configuration classloader", e);
+			}
+		}
 
 		configurations.remove(configuration);
 	}
@@ -105,7 +106,7 @@ public class IbisManager implements ApplicationContextAware {
 	 * Shut down the IBIS instance and clean up.
 	 */
 	public void shutdown() {
-		unload(null);
+		unloadAll();
 		IbisCacheManager.shutdown();
 	}
 
