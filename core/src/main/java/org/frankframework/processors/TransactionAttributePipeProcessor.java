@@ -26,12 +26,12 @@ import lombok.extern.log4j.Log4j2;
 import org.frankframework.core.HasSender;
 import org.frankframework.core.HasTransactionAttribute;
 import org.frankframework.core.IPipe;
-import org.frankframework.core.IXAEnabled;
 import org.frankframework.core.IbisTransaction;
 import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
+import org.frankframework.core.TransactionAware;
 import org.frankframework.functional.ThrowingFunction;
 import org.frankframework.jta.SpringTxManagerProxy;
 import org.frankframework.stream.Message;
@@ -45,6 +45,7 @@ public class TransactionAttributePipeProcessor extends AbstractPipeProcessor {
 
 	@NonNull
 	@Override
+	@SuppressWarnings("java:S1181")
 	protected PipeRunResult processPipe(@NonNull PipeLine pipeline, @NonNull IPipe pipe, @NonNull Message message, @NonNull PipeLineSession pipeLineSession, @NonNull ThrowingFunction<Message, PipeRunResult,PipeRunException> chain) throws PipeRunException {
 		TransactionDefinition txDef;
 		int txTimeout = 0;
@@ -83,26 +84,27 @@ public class TransactionAttributePipeProcessor extends AbstractPipeProcessor {
 	/** If the pipe implements HasSender and the sender is TX Capable, it should mark RollBackOnly! */
 	private boolean hasTxCapableSender(IPipe pipe) {
 		if(pipe instanceof HasSender hasSender) {
-			return hasSender.getSender() instanceof IXAEnabled;
+			return hasSender.getSender() instanceof TransactionAware;
 		}
 		return false;
 	}
 
-	private PipeRunResult executePipeProcess(IPipe pipe, Message message, ThrowingFunction<Message, PipeRunResult, PipeRunException> chain, int txTimeout) throws Exception {
+	@SuppressWarnings({ "java:S1143", "java:S1163" }) // Throw from Finally
+	private @NonNull PipeRunResult executePipeProcess(IPipe pipe, Message message, ThrowingFunction<Message, PipeRunResult, PipeRunException> chain, int txTimeout) throws Exception {
 		TimeoutGuard tg = new TimeoutGuard("transactional timeout guard for pipe [" + pipe.getName() + "]");
-		Exception tCaught = null;
+		Exception tThrown = null;
 		try {
 			tg.activateGuard(txTimeout);
 			return chain.apply(message);
 		} catch (PipeRunException t) {
-			tCaught = t;
-			throw tCaught;
+			tThrown = t;
+			throw tThrown;
 		} finally {
-			if(tg.cancel()) {
-				if(tCaught == null) {
+			if (tg.cancel()) {
+				if (tThrown == null) {
 					throw new PipeRunException(pipe, tg.getDescription() + " was interrupted");
 				}
-				log.warn("Thread interrupted, but propagating other caught exception of type [{}]", ClassUtils.nameOf(tCaught));
+				log.warn("Thread interrupted, but propagating other caught exception of type [{}]", ClassUtils.nameOf(tThrown));
 			}
 		}
 	}

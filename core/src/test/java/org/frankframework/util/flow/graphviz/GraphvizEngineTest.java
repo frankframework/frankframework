@@ -4,14 +4,13 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer.MethodName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
@@ -29,11 +28,6 @@ public class GraphvizEngineTest {
 
 	private final String dot = "digraph { a -> b[label=\"0.2\",weight=\"0.2\"]; }";
 	private final IScopeProvider scopeProvider = new TestScopeProvider();
-
-	@BeforeAll
-	public static void setup() {
-		assumeFalse(TestAssertions.isTestRunningOnARM(), "uses J2V8 which does not work on ARM");
-	}
 
 	@Test
 	void canInitDefaultWithoutErrors() throws IOException {
@@ -166,9 +160,10 @@ public class GraphvizEngineTest {
 
 	@Test
 	@SuppressWarnings("java:S5786") // Make public for Javadoc reference
+	@Tag("slow")
 	public void testJavascriptEngineIsClosedProperly() throws Exception {
 		// Arrange: use FakeEngine, which works on every hardware architecture and is faster
-		AppConstants.getInstance().setProperty("flow.javascript.engines", "org.frankframework.javascript.FakeEngine");
+		Object originalEngine = AppConstants.getInstance().setProperty("flow.javascript.engines", "org.frankframework.javascript.FakeEngine");
 
 		try (TestAppender appender = TestAppender.newBuilder().build()) {
 			// Act
@@ -181,6 +176,12 @@ public class GraphvizEngineTest {
 			await().pollInterval(50, TimeUnit.MILLISECONDS)
 					.atMost(2, TimeUnit.SECONDS)
 					.until(() -> appender.contains("Closing Javascript Engine"));
+		} finally {
+			if (originalEngine != null) {
+				AppConstants.getInstance().setProperty("flow.javascript.engines", originalEngine.toString());
+			} else {
+				AppConstants.getInstance().remove("flow.javascript.engines");
+			}
 		}
 	}
 

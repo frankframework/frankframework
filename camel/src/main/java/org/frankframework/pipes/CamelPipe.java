@@ -19,8 +19,8 @@ import lombok.Setter;
 
 import org.apache.camel.Exchange;
 
-import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.core.ParameterException;
+import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
@@ -36,11 +36,11 @@ public class CamelPipe extends AbstractCamelPipe {
 
 	@Override
 	public void configure() throws ConfigurationException {
+		super.configure();
+
 		if (endpointName == null) {
 			throw new ConfigurationException("endpointName must be set");
 		}
-
-		super.configure();
 
 		endpoint = camelContext.getEndpoint("frank:" + endpointName);
 	}

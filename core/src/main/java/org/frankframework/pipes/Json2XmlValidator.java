@@ -192,7 +192,7 @@ public class Json2XmlValidator extends XmlValidator {
 			if (!isAllowJson() && !responseMode) {
 				return getErrorResult("message is not XML, because it starts with [" + findFirstCharacter(input) + "] and not with '<'", session, responseMode);
 			}
-		} else if (!Message.isEmpty(input)) {
+		} else if (Message.isNotEmpty(input)) {
 			return getErrorResult("message is not XML or JSON, because it starts with [" + findFirstCharacter(input) + "] and not with '<', '{' or '['", session, responseMode);
 		}
 
@@ -218,10 +218,10 @@ public class Json2XmlValidator extends XmlValidator {
 		} else {
 			storeInputFormat(DocumentFormat.JSON, input, session, responseMode);
 
-			if (Message.isNull(input)) {
-				messageToValidate = new Message("{}");
-			} else {
+			if (Message.isNotNull(input)) {
 				messageToValidate = input;
+			} else {
+				messageToValidate = new Message("{}");
 			}
 		}
 		return messageToValidate;
@@ -261,6 +261,15 @@ public class Json2XmlValidator extends XmlValidator {
 		}
 	}
 
+	/**
+	 * Finds the first character in the message, skipping any leading whitespace. Returns a space character if the first KiB of the message only contains
+	 * whitespace or the message is empty.
+	 *
+	 * @param input Message to check
+	 * @return First non-whitespace character found in the first 1014 characters of the Message, or a single ' ' if the message is empty or only contains whitespace
+	 * in its first 1024 characters.
+	 * @throws PipeRunException If an I/O exception occurs when reading the message, that is wrapped in a {@link PipeRunException} and thrown.
+	 */
 	private char findFirstCharacter(Message input) throws PipeRunException {
 		String prefix;
 		try {

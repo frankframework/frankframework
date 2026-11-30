@@ -36,25 +36,29 @@ import org.apache.camel.spi.Resource;
 import org.apache.camel.support.ResourceSupport;
 
 import org.frankframework.CamelUtils;
+import org.frankframework.configuration.AdapterAware;
 import org.frankframework.configuration.ConfigurationException;
+import org.frankframework.core.Adapter;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
 import org.frankframework.stream.Message;
 
 
-public abstract class AbstractCamelPipe extends FixedForwardPipe {
+public abstract class AbstractCamelPipe extends FixedForwardPipe implements AdapterAware {
+	private Adapter adapter;
 	protected CamelContext camelContext;
 	protected ProducerTemplate producerTemplate;
 	protected CamelXmlRoutesBuilderLoader camelXmlRoutesBuilderLoader;
 	@Setter
 	private String routesSource;
 	protected Endpoint endpoint;
+	private RouteBuilder routeBuilder;
 
 	@Override
 	public void configure() throws ConfigurationException {
 		super.configure();
 
-		camelContext = CamelUtils.createCamelContext(getApplicationContext());
+		camelContext = CamelUtils.createCamelContext(adapter);
 
 		producerTemplate = this.camelContext.createProducerTemplate();
 		camelXmlRoutesBuilderLoader = new CamelXmlRoutesBuilderLoader();
@@ -88,7 +92,10 @@ public abstract class AbstractCamelPipe extends FixedForwardPipe {
 	}
 
 	private void configureRoutes() throws Exception {
-		RouteBuilder routeBuilder;
+		if (routesSource == null) {
+			return;
+		}
+
 		routeBuilder = getRouteBuilder();
 		// TODO: maybe add null check
 
@@ -123,12 +130,21 @@ public abstract class AbstractCamelPipe extends FixedForwardPipe {
 	@Override
 	public void start() {
 		super.start();
-		camelContext.start();
+		if (routeBuilder != null) {
+			CamelUtils.startRoutes(camelContext, routeBuilder);
+		}
 	}
 
 	@Override
 	public void stop() {
 		super.stop();
-		camelContext.stop();
+		if (routeBuilder != null) {
+			CamelUtils.stopRoutes(camelContext, routeBuilder);
+		}
+	}
+
+	@Override
+	public void setAdapter(Adapter adapter) {
+		this.adapter = adapter;
 	}
 }

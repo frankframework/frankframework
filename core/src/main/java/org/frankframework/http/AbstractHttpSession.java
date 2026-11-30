@@ -157,6 +157,8 @@ import org.frankframework.util.StringUtil;
  * @since 7.0
  */
 public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasKeystore, HasTruststore, FrankElement {
+	public static final int DEFAULT_TIMEOUT = 10_000;
+	public static final int UNCONFIGURED_TIMEOUT = -1;
 	protected final Logger log = LogUtil.getLogger(this);
 
 	public static final String AUTHENTICATION_METHOD_KEY = "OauthAuthentication";
@@ -169,7 +171,7 @@ public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasK
 	private @Setter MetricsInitializer configurationMetrics;
 
 	/* CONNECTION POOL */
-	private @Getter int timeout = 10_000;
+	private @Getter int timeout = UNCONFIGURED_TIMEOUT;
 	private @Getter int maxConnections = 10;
 	private @Getter int maxExecuteRetries = 1;
 	private @Getter boolean staleChecking=true;
@@ -329,6 +331,9 @@ public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasK
 
 	@Override
 	public void configure() throws ConfigurationException {
+		if (timeout == UNCONFIGURED_TIMEOUT) {
+			timeout = DEFAULT_TIMEOUT;
+		}
 		// Only create a new HttpContext when configure is called (which doesn't happen when using a SharedResource)
 		defaultHttpClientContext = HttpClientContext.create();
 
@@ -682,6 +687,7 @@ public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasK
 	 * won't read or close the response.
 	 * This will cause the connection to become stale.
 	 */
+	@SuppressWarnings({ "java:S1181", "java:S1163", "ThrowFromFinallyBlock" }) // Catching Throwable to be able to suppress it; thrown from a Finally block b/c we kinda have to.
 	protected HttpResponse execute(URI targetUri, HttpRequestBase httpRequestBase, PipeLineSession session) throws IOException, TimeoutException {
 		HttpHost targetHost = new HttpHost(targetUri.getHost(), targetUri.getPort(), targetUri.getScheme());
 		CloseableHttpClient client = getHttpClient();
@@ -699,12 +705,20 @@ public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasK
 
 		TimeoutGuard tg = new TimeoutGuard(1+hardTimeout/1000, getName(), httpRequestBase::abort);
 
+		Throwable thrownException = null;
 		try {
 			log.trace("executing request using HttpClient [{}] HttpContext [{}] timeout [{}]", client::hashCode, () -> context, () -> hardTimeout);
 			return client.execute(targetHost, httpRequestBase, context);
+		} catch (Throwable t) {
+			thrownException = t;
+			throw t;
 		} finally {
 			if (tg.cancel()) {
-				throw new TimeoutException("timeout of ["+hardTimeout+"] ms exceeded");
+				TimeoutException timeoutException = new TimeoutException("timeout of [" + hardTimeout + "] ms exceeded");
+				if (thrownException != null) {
+					timeoutException.addSuppressed(thrownException);
+				}
+				throw timeoutException;
 			}
 		}
 	}

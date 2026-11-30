@@ -40,6 +40,8 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.lang.Contract;
 
+import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.core.HasName;
@@ -51,11 +53,9 @@ import org.frankframework.core.HasName;
  */
 @NullMarked
 @Log4j2
+@UtilityClass
 public class ClassUtils {
 
-	private ClassUtils() {
-		throw new IllegalStateException("Don't construct utility class");
-	}
 	/**
 	 * Return the context ClassLoader.
 	 */
@@ -241,7 +241,7 @@ public class ClassUtils {
 	 * Throws IllegalArgumentException if the argument type is incompatible
 	 * Throws IllegalStateException if the argument cannot be set on the target bean
 	 */
-	public static void invokeSetter(Object clazz, Method method, String valueToSet) {
+	public static void invokeSetter(Object clazz, Method method, @Nullable String valueToSet) {
 		if (!method.getName().startsWith("set") || method.getParameterTypes().length != 1) {
 			throw new IllegalStateException("method must start with [set] and may only contain [1] parameter");
 		}
@@ -258,7 +258,7 @@ public class ClassUtils {
 	}
 
 	@Nullable
-	private static Object parseValueToSet(Method method, String value) throws IllegalArgumentException {
+	private static Object parseValueToSet(Method method, @Nullable String value) throws IllegalArgumentException {
 		Class<?> setterArgumentClass = method.getParameters()[0].getType();
 
 		// Try to parse as primitive
@@ -279,7 +279,8 @@ public class ClassUtils {
 	 */
 	@SuppressWarnings("unchecked")
 	@Nullable
-	public static <T> T convertToType(Class<T> type, String value) throws IllegalArgumentException {
+	@Contract("_, null -> null; _, !null -> !null")
+	public static <T> T convertToType(Class<T> type, @Nullable String value) throws IllegalArgumentException {
 		return (T) convertToTypeRawTyped(type, value);
 	}
 
@@ -412,7 +413,7 @@ public class ClassUtils {
 			result.put("implementation", pkg.getImplementationTitle() + " version " + pkg.getImplementationVersion() + " by " + pkg.getImplementationVendor());
 
 			CodeSource codeSource = clazz.getProtectionDomain().getCodeSource();
-			result.put("codeSource", codeSource != null ? codeSource.getLocation().toString() : "unknown");
+			result.put("codeSource", codeSource != null && codeSource.getLocation() != null ? codeSource.getLocation().toString() : "unknown");
 
 			URL classLocation = clazz.getResource('/' + clazz.getName().replace('.', '/') + ".class");
 			result.put("location", classLocation != null ? classLocation.toString() : "unknown");
@@ -424,6 +425,32 @@ public class ClassUtils {
 
 	@SuppressWarnings("unchecked")
 	public static <T> Class<T> getClassOf(T[] array) {
-		return (Class<T>) array.getClass().getComponentType();
+		Class<T> componentType = (Class<T>) array.getClass().getComponentType();
+		if (componentType == null) {
+			throw new IllegalStateException("Component type of array should never be null");
+		}
+		return componentType;
+	}
+
+	/**
+	 * Utility function to wrap an exception in a generically typed exception which cannot be directly instantiated in code. The
+	 * class E must have a constructor that takes only another Throwable as argument.
+	 *
+	 * @param throwable Exception to wrap
+	 * @param reified Type of the generic exception, do not pass, the type will be derived by the compiler
+	 * @return Exception of type E
+	 * @param <E> Exception type to return
+	 * @throws E Should not throw in practice
+	 */
+	@SafeVarargs
+	@SneakyThrows
+	public static <E extends Throwable> E wrapException(Throwable throwable, E... reified) throws E {
+		Class<E> exceptionClass = getClassOf(reified);
+		if (exceptionClass.isInstance(throwable)) {
+			//noinspection unchecked
+			return (E) throwable;
+		}
+		Constructor<E> exceptionClassConstructor = exceptionClass.getConstructor(Throwable.class);
+		return exceptionClassConstructor.newInstance(throwable);
 	}
 }
