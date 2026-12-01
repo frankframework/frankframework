@@ -40,6 +40,7 @@ import org.graalvm.polyglot.Engine;
 @Log4j2
 @Deprecated
 public class GraalJS implements JavascriptEngine<ScriptEngine> {
+	private static final String LANGUAGE_ID = "js";
 
 	// Fixes some return types and other compatibility issues, but GraphvizJS still does not work. Warning: has security disadvantages and puts ECMAScript 5 compatibility on!
 	private static final String NASHORN_COMPATIBILITY = AppConstants.getInstance().getString("javascript.graaljs.nashorn-compat", "false");
