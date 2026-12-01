@@ -44,9 +44,7 @@ public class FrankProducer extends DefaultProducer {
 		PipeLineSession session = new PipeLineSession();
 		session.put(PipeLineSession.MESSAGE_ID_KEY, exchange.getMessage().getMessageId());
 
-		Message frankMsg = Message.asMessage(exchange.getMessage().getBody());
-		// This is the only way to set the message context at the moment.
-		frankMsg.getContext().putAll((Map<String, Serializable>)(Map)exchange.getMessage().getHeaders());
+		Message frankMsg = CamelUtils.frankMessageFromCamelExchange(exchange);
 
 		Message msg = camelListener.processMessage(frankMsg, session);
 		org.apache.camel.Message outMsg = exchange.getMessage();

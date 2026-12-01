@@ -121,12 +121,6 @@ public abstract class AbstractCamelPipe extends FixedForwardPipe implements Adap
 		CamelUtils.convertFrankMessageToCamelMessage(message, exchange.getIn());
 	}
 
-	protected Message convertResponseExchangeToFrankMessage(Exchange exchange) {
-//		ExchangeHelper.extractResultBody may be useful
-		Object resultBody = exchange.getOut().getBody();
-		return Message.asMessage(resultBody);
-	}
-
 	@Override
 	public void start() {
 		super.start();

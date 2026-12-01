@@ -18,6 +18,7 @@ package org.frankframework.pipes;
 
 import org.apache.camel.Exchange;
 
+import org.frankframework.CamelUtils;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
@@ -47,7 +48,7 @@ public class CamelEndpointPipe extends AbstractCamelPipe {
 			Exchange responseExchange = producerTemplate.send(endpoint, exchange);
 
 			return new PipeRunResult(
-				getSuccessForward(), convertResponseExchangeToFrankMessage(responseExchange)
+				getSuccessForward(), CamelUtils.frankMessageFromCamelExchange(responseExchange)
 			);
 		} catch (Exception e) {
 			throw new PipeRunException(this, "something went wrong relaying message to Camel", e);

@@ -19,6 +19,7 @@ package org.frankframework;
 import lombok.experimental.UtilityClass;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.spi.Resource;
@@ -28,6 +29,7 @@ import org.apache.camel.support.ResourceSupport;
 
 import org.frankframework.core.Adapter;
 import org.frankframework.lifecycle.LifecycleException;
+import org.frankframework.stream.Message;
 import org.frankframework.support.FrankComponent;
 import org.frankframework.util.SpringUtils;
 
@@ -132,5 +134,16 @@ public class CamelUtils {
 
 	private static Map<String, Object> serializeMap(Map<String, Serializable> input) {
 		return new HashMap<>(input);
+	}
+
+	public static Message frankMessageFromCamelExchange(Exchange exchange) {
+//		ExchangeHelper.extractResultBody may be useful
+
+		Message frankMsg = Message.asMessage(exchange.getMessage().getBody());
+
+		// Directly casting getHeaders() to Serializable throws ClassCastException
+		frankMsg.getContext().put("camel", new HashMap<>(exchange.getMessage().getHeaders()));
+
+		return frankMsg;
 	}
 }
