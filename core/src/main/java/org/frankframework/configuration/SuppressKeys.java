@@ -15,6 +15,9 @@
  */
 package org.frankframework.configuration;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.jspecify.annotations.NonNull;
 
 import lombok.Getter;
@@ -74,7 +77,26 @@ public enum SuppressKeys {
 		throw new IllegalArgumentException("[" + key + "] is not a valid suppress key");
 	}
 
+	public static boolean isInvalid(String key) {
+		for (SuppressKeys suppressKey : SuppressKeys.values()) {
+			if (suppressKey.isMatch(key)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public static List<String> listValidKeys() {
+		return Arrays.stream(SuppressKeys.values())
+				.map(SuppressKeys::getPartialKey)
+				.toList();
+	}
+
 	private boolean isMatch(String otherKey) {
-		return key.equalsIgnoreCase(otherKey) || name().equalsIgnoreCase(otherKey) || key.substring(KEY_PREFIX_LEN).equalsIgnoreCase(otherKey);
+		return key.equalsIgnoreCase(otherKey) || name().equalsIgnoreCase(otherKey) || getPartialKey().equalsIgnoreCase(otherKey);
+	}
+
+	private @NonNull String getPartialKey() {
+		return key.substring(KEY_PREFIX_LEN);
 	}
 }

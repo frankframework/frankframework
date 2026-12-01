@@ -40,10 +40,21 @@ import org.frankframework.util.ClassUtils;
  */
 public class ConfigurationWarnings extends AbstractApplicationWarnings {
 
-	private static final @NonNull Set<SuppressKeys> enforcedConfigWarnings = AppConstants.getInstance().getListProperty("warnings.enforce")
-			.stream()
-			.map(SuppressKeys::valueOfIgnoreCase)
-			.collect(Collectors.toSet());
+	public static final String ENFORCE_WARNINGS_KEY = "warnings.enforce";
+
+	private static final AppConstants appConstants = AppConstants.getInstance();
+	private static @Nullable Set<SuppressKeys> enforcedConfigWarnings;
+
+	private static @NonNull Set<SuppressKeys> getEnforcedConfigWarnings() {
+		// Lazy-loading, so it doesn't interfere with startup validations
+		if (enforcedConfigWarnings == null) {
+			enforcedConfigWarnings = appConstants.getListProperty(ENFORCE_WARNINGS_KEY)
+					.stream()
+					.map(SuppressKeys::valueOfIgnoreCase)
+					.collect(Collectors.toSet());
+		}
+		return enforcedConfigWarnings;
+	}
 
 	/**
 	 * Add a ConfigurationWarning.
@@ -154,7 +165,7 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 			return;
 		}
 
-		if (enforcedConfigWarnings.contains(suppressionKey)) {
+		if (getEnforcedConfigWarnings().contains(suppressionKey)) {
 			foundEnforcedConfigWarnings.add(suppressionKey);
 		}
 
