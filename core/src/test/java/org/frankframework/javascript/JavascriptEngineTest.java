@@ -1,7 +1,12 @@
 package org.frankframework.javascript;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
+import org.graalvm.polyglot.Value;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -9,12 +14,16 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.senders.EchoSender;
 import org.frankframework.senders.JavascriptSender;
+import org.frankframework.testutil.TestAppender;
+import org.frankframework.testutil.TestAssertions;
 
 class JavascriptEngineTest {
 
 	@ParameterizedTest
 	@EnumSource(JavascriptSender.JavaScriptEngines.class)
 	void testBasicExecution(JavascriptSender.JavaScriptEngines engineWrapper) throws JavascriptException {
+		assumeFalse(engineWrapper == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		JavascriptEngine engine = engineWrapper.create();
 		engine.startRuntime();
 		engine.executeScript("function test(){ return 'Hello World!' }");
@@ -23,9 +32,50 @@ class JavascriptEngineTest {
 		engine.closeRuntime();
 	}
 
+	// This test doesn't do much at the moment... We cannot capture the log output (yet).
+	@Test
+	void testLogStatement() throws JavascriptException {
+		JavascriptEngine engine = new GraalJS();
+		engine.startRuntime();
+		engine.executeScript("""
+				function logThings() {
+					console.log("log");
+					console.info("info");
+					console.warn("warn");
+					console.error("error");
+				}
+				""");
+
+		try (TestAppender appender = TestAppender.newBuilder().useIbisPatternLayout("%level - %m").build()) {
+			Object result = engine.executeFunction("logThings");
+
+			Value value = assertInstanceOf(Value.class, result);
+			assertTrue(value.isNull());
+//			assertTrue(appender.contains("DEBUG {} - log"));
+//			assertTrue(appender.contains("INFO {} - info"));
+//			assertTrue(appender.contains("WARN {} - warn"));
+//			assertTrue(appender.contains("ERROR {} - error"));
+		}
+		engine.closeRuntime();
+	}
+
+	@ParameterizedTest
+	@EnumSource(JavascriptSender.JavaScriptEngines.class)
+	void testFunctionDoesNotExist(JavascriptSender.JavaScriptEngines engineWrapper) throws JavascriptException {
+		assumeFalse(engineWrapper == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
+		JavascriptEngine engine = engineWrapper.create();
+		engine.startRuntime();
+
+		JavascriptException ex = assertThrows(JavascriptException.class, () -> engine.executeFunction("doesNotExist"));
+		assertEquals("unable to find function [doesNotExist]", ex.getMessage());
+	}
+
 	@ParameterizedTest
 	@EnumSource(JavascriptSender.JavaScriptEngines.class)
 	void testJavascriptExecution(JavascriptSender.JavaScriptEngines engineWrapper) throws JavascriptException {
+		assumeFalse(engineWrapper == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		JavascriptEngine engine = engineWrapper.create();
 		engine.startRuntime();
 		engine.executeScript("""
@@ -42,6 +92,8 @@ class JavascriptEngineTest {
 	@ParameterizedTest
 	@EnumSource(JavascriptSender.JavaScriptEngines.class)
 	void testJavascriptExecutionCallBack(JavascriptSender.JavaScriptEngines engineWrapper) throws JavascriptException {
+		assumeFalse(engineWrapper == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		JavascriptEngine engine = engineWrapper.create();
 		engine.startRuntime();
 		EchoSender echoSender = new EchoSender();

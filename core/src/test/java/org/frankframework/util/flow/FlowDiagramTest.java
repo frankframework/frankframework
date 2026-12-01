@@ -1,17 +1,25 @@
 package org.frankframework.util.flow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.io.ByteArrayOutputStream;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import org.frankframework.core.Resource;
 import org.frankframework.testutil.MatchUtils;
+import org.frankframework.testutil.TestAssertions;
 import org.frankframework.testutil.TestFileUtils;
 import org.frankframework.util.TransformerPool;
 
 public class FlowDiagramTest {
+
+	@BeforeAll
+	public static void setup() {
+		assumeFalse(TestAssertions.isTestRunningOnGitHub(), "uses J2V8 which does not work on Github anymore");
+	}
 
 	@Test
 	public void testDotGeneratorFlow() throws Exception {

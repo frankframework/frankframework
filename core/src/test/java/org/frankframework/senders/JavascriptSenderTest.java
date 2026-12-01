@@ -3,6 +3,7 @@ package org.frankframework.senders;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.stream.Stream;
 
@@ -21,6 +22,7 @@ import org.frankframework.stream.Message;
 import org.frankframework.testutil.BooleanParameterBuilder;
 import org.frankframework.testutil.NumberParameterBuilder;
 import org.frankframework.testutil.ParameterBuilder;
+import org.frankframework.testutil.TestAssertions;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
@@ -44,6 +46,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void callMain(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setEngineName(engine);
@@ -58,6 +62,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void noParameters(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f1");
@@ -74,6 +80,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void twoParameters(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
@@ -94,6 +101,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void inputAsFirstParameter(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		String input = "10";
 		Message message = new Message(input);
 		sender.setJsFileName("Javascript/JavascriptTest.js");
@@ -116,6 +125,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void concatenateString(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		dummyInput = new Message("Hello");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f2");
@@ -138,6 +149,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void threeParametersTrue(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f3");
@@ -159,6 +172,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void threeParametersFalse(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f3");
@@ -178,6 +193,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void invalidFileGivenException(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 		sender.setJsFileName("Nonexisting.js");
 		sender.setJsFunctionName("f1");
 		sender.setEngineName(engine);
@@ -190,6 +206,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void emptyFileNameGivenException(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 		sender.setJsFileName("");
 		sender.setJsFunctionName("f1");
 		sender.setEngineName(engine);
@@ -202,6 +219,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void invalidFunctionGivenException(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("nonexisting");
 		sender.setEngineName(engine);
@@ -218,6 +237,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void emptyFunctionGivenException(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("");
 		sender.setEngineName(engine);
@@ -230,6 +250,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void invalidJavascriptSyntax(JavaScriptEngines engine) throws ConfigurationException, SenderException {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/IncorrectJavascript.js");
 		sender.setEngineName(engine);
@@ -245,6 +266,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void errorInJavascriptCode(JavaScriptEngines engine) throws ConfigurationException, SenderException {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 		dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/IncorrectJavascript2.js");
 		sender.setEngineName(engine);
@@ -259,6 +281,7 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void wrongInputAsFirstParameter(JavaScriptEngines engine) throws ConfigurationException, SenderException {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
 		dummyInput = new Message("Stringinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f2");
@@ -287,6 +310,8 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@MethodSource
 	void testWithJavaScriptReturningAnObject(JavaScriptEngines engine, String functionName, String expectedOutput) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		// Arrange
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName(functionName);

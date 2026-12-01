@@ -3,6 +3,7 @@ package org.frankframework.senders;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.io.IOException;
 
@@ -21,17 +22,22 @@ import org.frankframework.core.TimeoutException;
 import org.frankframework.senders.JavascriptSender.JavaScriptEngines;
 import org.frankframework.stream.Message;
 import org.frankframework.testutil.NumberParameterBuilder;
+import org.frankframework.testutil.TestAssertions;
 
 class JavascriptSenderCallbackTest extends SenderTestBase<JavascriptSender> {
 
 	@Override
 	public JavascriptSender createSender() {
-		return new JavascriptSender();
+		JavascriptSender javascriptSender = new JavascriptSender();
+		javascriptSender.setEngineName(JavaScriptEngines.GRAALJS);
+		return javascriptSender;
 	}
 
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void simpleParameterizedSenderNoCallbacks(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		Message dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f2");
@@ -50,6 +56,8 @@ class JavascriptSenderCallbackTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void javaScriptSenderWithNestedEchoSender(JavaScriptEngines engine) throws ConfigurationException, SenderException, TimeoutException, IOException {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		Message dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("f4");
@@ -72,6 +80,8 @@ class JavascriptSenderCallbackTest extends SenderTestBase<JavascriptSender> {
 	@ParameterizedTest
 	@EnumSource(JavaScriptEngines.class)
 	void promise(JavaScriptEngines engine) throws Exception {
+		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
+
 		Message dummyInput = new Message("dummyinput");
 		sender.setJsFileName("Javascript/JavascriptTest.js");
 		sender.setJsFunctionName("promise");
@@ -99,5 +109,5 @@ class JavascriptSenderCallbackTest extends SenderTestBase<JavascriptSender> {
 			promiseResult = message;
 			return new SenderResult(Message.nullMessage());
 		}
-	};
+	}
 }
