@@ -39,8 +39,6 @@ import org.frankframework.receivers.Receiver;
 import org.frankframework.receivers.ReceiverAware;
 import org.frankframework.stream.Message;
 
-import org.frankframework.support.FrankComponent;
-
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;

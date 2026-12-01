@@ -27,10 +27,8 @@ import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.support.ResourceSupport;
 
 import org.frankframework.core.Adapter;
-
 import org.frankframework.lifecycle.LifecycleException;
 import org.frankframework.support.FrankComponent;
-
 import org.frankframework.util.SpringUtils;
 
 import org.jspecify.annotations.NonNull;

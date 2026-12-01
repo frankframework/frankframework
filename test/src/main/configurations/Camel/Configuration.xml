@@ -12,7 +12,7 @@
 		<Pipe
 			name="camel-pipe" className="org.frankframework.pipes.CamelPipe"
 			routesSource="camelRoutes.xml"
-			endpointUri="direct:in-dns"
+			endpointName="in-dns"
 		/>
     </Pipeline>
   </Adapter>
@@ -22,7 +22,7 @@
 		</Receiver>
 		<Pipeline>
 			<Pipe
-				name="camel-pipe" className="org.frankframework.pipes.CamelPipe"
+				name="camel-pipe" className="org.frankframework.pipes.CamelEndpointPipe"
 				routesSource="camelRoutes.xml"
 				endpointUri="direct:in-dns"
 			/>
@@ -34,7 +34,7 @@
 		</Receiver>
 		<Pipeline>
 			<Pipe
-				name="camel-pipe" className="org.frankframework.pipes.CamelPipe"
+				name="camel-pipe" className="org.frankframework.pipes.CamelEndpointPipe"
 				routesSource="camelRoutes.xml"
 				endpointUri="direct:in-docker"
 			/>
@@ -50,7 +50,7 @@
 				getInputFromFixedValue="Hello to Camel from Frank!"
 			/>
 			<Pipe
-				name="camel-pipe" className="org.frankframework.pipes.CamelPipe"
+				name="camel-pipe" className="org.frankframework.pipes.CamelEndpointPipe"
 				routesSource="camelRoutes.xml"
 				endpointUri="direct:in-log"
 			/>
@@ -78,13 +78,13 @@
 		</Receiver>
 		<Pipeline>
 			<Pipe
-				name="camel-pipe-upper" className="org.frankframework.pipes.CamelPipe"
+				name="camel-pipe-upper" className="org.frankframework.pipes.CamelEndpointPipe"
 				routesSource="sharedCamelContextRoutesPipes.xml"
 				endpointUri="direct:in-append"
 			/>
 			<!-- As you can see, not routesSource in the pipe below (it's all shared) -->
 			<Pipe
-				name="camel-pipe-append" className="org.frankframework.pipes.CamelPipe"
+				name="camel-pipe-append" className="org.frankframework.pipes.CamelEndpointPipe"
 				endpointUri="direct:in-upper"
 			/>
 		</Pipeline>
