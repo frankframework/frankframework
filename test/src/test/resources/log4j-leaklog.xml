@@ -11,7 +11,7 @@
 	<!-- Since we don't want to overwrite the default log4j4ibis.xml the leak-log is the easiest way to print to stdout. -->
 
 	<Loggers>
-		<!-- Supress ActiveMQ log -->
+		<!-- Suppress ActiveMQ log -->
 		<Logger name="org.apache.activemq" level="WARN" />
 		<Logger name="io.netty" level="WARN" />
 		<Logger name="wiremock.org.apache" level="WARN" />
@@ -23,6 +23,14 @@
 		</Logger>
 
 		<Logger name="org.frankframework" level="INFO" />
+		<!-- Try to lower log-level to get more information out of the Larva scenarios when they fail -->
+		<Logger name="org.frankframework.jdbc" level="DEBUG" />
+		<Logger name="org.frankframework.jms" level="DEBUG" />
+		<Logger name="org.frankframework.filesystem" level="DEBUG" />
+		<Logger name="org.frankframework.receivers" level="DEBUG" />
+		<Logger name="org.frankframework.senders" level="DEBUG" />
+		<Logger name="org.frankframework.pipes" level="DEBUG" />
+		<Logger name="org.frankframework.processors.CorePipeLineProcessor" level="DEBUG" />
 
 		<Logger name="cypress" level="INFO">
 			<AppenderRef ref="container"/>
