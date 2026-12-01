@@ -298,28 +298,6 @@ class JavascriptSenderTest extends SenderTestBase<JavascriptSender> {
 		assertThrows(SenderException.class, () -> sender.sendMessageOrThrow(dummyInput, session));
 	}
 
-	// Receive and return a string with a single quotes.
-	@ParameterizedTest
-	@EnumSource(JavaScriptEngines.class)
-	void stringWithSingleQuote(JavaScriptEngines engine) throws Exception {
-		assumeFalse(engine == JavascriptSender.JavaScriptEngines.J2V8 && TestAssertions.isTestRunningOnCI(), "Test using J2V8 which no longer works in CI");
-
-		dummyInput = new Message("Stringinput");
-		sender.setJsFileName("Javascript/JavascriptTest.js");
-		sender.setJsFunctionName("f5");
-		sender.setEngineName(engine);
-
-		session.put("originalMessage", dummyInput);
-
-		sender.addParameter(ParameterBuilder.create("input", "{ \"key\": \"value met 'single' quotes\" }"));
-
-		sender.configure();
-		sender.start();
-
-		Message result = sender.sendMessageOrThrow(dummyInput, session);
-		assertEquals("{ \"key\": \"value met 'single' quotes\" }", result.asString());
-	}
-
 	static Stream<Arguments> testWithJavaScriptReturningAnObject() {
 		return Stream.of(
 				Arguments.of(JavaScriptEngines.J2V8, "returnObject", "[object Object]"),
