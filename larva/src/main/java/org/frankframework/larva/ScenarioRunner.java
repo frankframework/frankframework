@@ -239,12 +239,10 @@ public class ScenarioRunner {
 				scenarioResult = LarvaTool.RESULT_ERROR;
 			}
 
-			if (scenarioResult == LarvaTool.RESULT_OK) {
-				testRunStatus.scenarioPassed(scenario);
-			} else if (scenarioResult == LarvaTool.RESULT_AUTOSAVED) {
-				testRunStatus.scenarioAutosaved(scenario);
-			} else {
-				testRunStatus.scenarioFailed(scenario);
+			switch (scenarioResult) {
+				case LarvaTool.RESULT_OK -> testRunStatus.scenarioPassed(scenario);
+				case LarvaTool.RESULT_AUTOSAVED -> testRunStatus.scenarioAutosaved(scenario);
+				default -> testRunStatus.scenarioFailed(scenario);
 			}
 			long scenarioDurationMs = System.currentTimeMillis() - scenarioStart;
 			String scenarioResultMessage = buildScenarioFinishedMessage(scenario, scenarioResult, scenarioDurationMs);
