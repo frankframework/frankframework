@@ -77,12 +77,16 @@
 	<beans profile="ladybug-file">
 		<bean name="debugStorage" class="org.wearefrank.ladybug.storage.file.Storage" autowire="byName">
 			<property name="name" value="FileDebugStorage"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 			<property name="reportsFilename" value="${log.dir}/testtool4${instance.name.lc}.tts"/>
 			<property name="metadataFilename" value="${log.dir}/testtool4${instance.name.lc}.ttm"/>
 		</bean>
 
 		<bean name="testStorage" class="org.wearefrank.ladybug.storage.file.TestStorage" autowire="byName">
 			<property name="name" value="FileTestStorage"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 			<property name="reportsFilename" value="${log.dir}/testtool4${instance.name.lc}.tts"/>
 			<property name="metadataFilename" value="${log.dir}/testtool4${instance.name.lc}.ttm"/>
 		</bean>
@@ -111,11 +115,15 @@
 			depends-on="ladybugDatabaseChangelog"
 			>
 			<property name="name" value="DatabaseDebugStorage"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 		</bean>
 		<bean name="testStorage" class="org.wearefrank.ladybug.storage.database.DatabaseTestStorage" autowire="byName"
 			depends-on="ladybugDatabaseChangelog"
 			>
 			<property name="name" value="Test"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 		</bean>
 
 		<bean
@@ -147,6 +155,8 @@
 		<bean name="testStorage" class="org.wearefrank.ladybug.storage.xml.XmlStorage" autowire="byName">
 			<property name="name" value="XmlTestStorage"/>
 			<property name="reportsFolder" value="${ibistesttool.directory}"/><!-- contains the reports, may be stored in Git -->
+			<!-- Does not get metadata names injected, no need to set property "metadataNames" like
+			     is done for other storages. -->
 		</bean>
 	</beans>
 </beans>

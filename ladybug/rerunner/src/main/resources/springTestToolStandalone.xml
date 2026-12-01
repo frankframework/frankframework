@@ -35,11 +35,15 @@
 	<beans profile="ladybug-file">
 		<bean name="debugStorage" class="org.wearefrank.ladybug.storage.file.Storage" autowire="byName">
 			<property name="name" value="Debug"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 			<property name="reportsFilename" value="../${ladybug.directory:ladybug}/file-storage/ladybug.tts"/>
 			<property name="metadataFilename" value="../${ladybug.directory:ladybug}/file-storage/ladybug.ttm"/>
 		</bean>
 		<bean name="testStorage" class="org.wearefrank.ladybug.storage.file.TestStorage" autowire="byName">
 			<property name="name" value="Test"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 			<property name="reportsFilename" value="../${ladybug.directory:ladybug}/file-storage/test/ladybug.tts"/>
 			<property name="metadataFilename" value="../${ladybug.directory:ladybug}/file-storage/test/ladybug.ttm"/>
 		</bean>
@@ -50,11 +54,15 @@
 			depends-on="ladybugDatabaseChangelog"
 			>
 			<property name="name" value="databaseStorage"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 		</bean>
 		<bean name="testStorage" class="org.wearefrank.ladybug.storage.database.DatabaseTestStorage" autowire="byName"
 			depends-on="ladybugDatabaseChangelog"
 			>
 			<property name="name" value="Test"/>
+			<!-- Prevent autowire byName from injecting bean metadataNames, use the corrected one (with mandatory names added) instead -->
+			<property name="metadataNames" ref="correctedMetadataNames"/>
 		</bean>
 
 		<!--
