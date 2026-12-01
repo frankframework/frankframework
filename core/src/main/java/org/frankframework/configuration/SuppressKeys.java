@@ -17,6 +17,7 @@ package org.frankframework.configuration;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.NonNull;
 
@@ -30,33 +31,35 @@ import lombok.Getter;
  */
 public enum SuppressKeys {
 
-	SQL_INJECTION_SUPPRESS_KEY("warnings.suppress.sqlInjections"),
-	DEPRECATION_SUPPRESS_KEY("warnings.suppress.deprecated", true),
-	DEFAULT_VALUE_SUPPRESS_KEY("warnings.suppress.defaultvalue", true),
-	TRANSACTION_SUPPRESS_KEY("warnings.suppress.transaction"),
-	INTEGRITY_CHECK_SUPPRESS_KEY("warnings.suppress.integrityCheck", true),
-	RESULT_SET_HOLDABILITY("warnings.suppress.resultSetHoldability", true),
-	CONFIGURATION_VALIDATION("warnings.suppress.configurations.validation", true),
-	FLOW_GENERATION_ERROR("warnings.suppress.flow.generation", true),
-	MULTIPASSWORD_KEYSTORE_SUPPRESS_KEY("warnings.suppress.multiPasswordKeystore", true),
-	XSLT_STREAMING_SUPRESS_KEY("warnings.suppress.xslt.streaming", true),
-	XSD_VALIDATION_WARNINGS_SUPPRESS_KEY("warnings.suppress.xsd.warning", true),
-	XSD_VALIDATION_ERROR_SUPPRESS_KEY("warnings.suppress.xsd.error", true),
-	XSD_VALIDATION_FATAL_ERROR_SUPPRESS_KEY("warnings.suppress.xsd.fatalError", true),
-	UNSAFE_ATTRIBUTE_SUPPRESS_KEY("warnings.suppress.unsafeAttribute", true),
-	FILESYSTEM_ROOT_CONTAINMENT("warnings.suppress.filesystem.rootContainment", true),
+	SQL_INJECTION_SUPPRESS_KEY("sqlInjections"),
+	DEPRECATION_SUPPRESS_KEY("deprecated", true),
+	DEFAULT_VALUE_SUPPRESS_KEY("defaultvalue", true),
+	TRANSACTION_SUPPRESS_KEY("transaction"),
+	INTEGRITY_CHECK_SUPPRESS_KEY("integrityCheck", true),
+	RESULT_SET_HOLDABILITY("resultSetHoldability", true),
+	CONFIGURATION_VALIDATION("configurations.validation", true),
+	FLOW_GENERATION_ERROR("flow.generation", true),
+	MULTIPASSWORD_KEYSTORE_SUPPRESS_KEY("multiPasswordKeystore", true),
+	XSLT_STREAMING_SUPRESS_KEY("xslt.streaming", true),
+	XSD_VALIDATION_WARNINGS_SUPPRESS_KEY("xsd.warning", true),
+	XSD_VALIDATION_ERROR_SUPPRESS_KEY("xsd.error", true),
+	XSD_VALIDATION_FATAL_ERROR_SUPPRESS_KEY("xsd.fatalError", true),
+	UNSAFE_ATTRIBUTE_SUPPRESS_KEY("unsafeAttribute", true),
+	FILESYSTEM_ROOT_CONTAINMENT("filesystem.rootContainment", true),
 	;
 
-	private static final int KEY_PREFIX_LEN = "warnings.suppres".length();
-	private final @Getter String key;
+	public static final String SUPPRESS_KEY_PREFIX = "warnings.suppress.";
+	private final @Getter @NonNull String identifier;
+	private final @Getter @NonNull String key;
 	private final @Getter boolean allowGlobalSuppression;
 
-	SuppressKeys(String key) {
-		this(key, false);
+	SuppressKeys(@NonNull String identifier) {
+		this(identifier, false);
 	}
 
-	SuppressKeys(String key, boolean allowGlobalSuppression) {
-		this.key = key;
+	SuppressKeys(@NonNull String identifier, boolean allowGlobalSuppression) {
+		this.identifier = identifier;
+		this.key = SUPPRESS_KEY_PREFIX + identifier;
 		this.allowGlobalSuppression = allowGlobalSuppression;
 	}
 
@@ -64,39 +67,32 @@ public enum SuppressKeys {
 	 * Find SuppressKey for key. Matches case-insensitive on name and suppress-key, and tries a full match on the key, and
 	 * a partial match on the key minus the common prefix.
 	 *
-	 * @return The {@link SuppressKeys} instance matching the {@code key}
+	 * @return The {@link SuppressKeys} instance matching the {@code identifier}
 	 * @throws IllegalArgumentException if there was no match. If there was no match, this means the configuration was invalid. Typos in enforced config-keys may
 	 * lead to invalid configurations being accepted.
 	 */
-	public static @NonNull SuppressKeys valueOfIgnoreCase(String key) {
-		for (SuppressKeys suppressKey : SuppressKeys.values()) {
-			if (suppressKey.isMatch(key)) {
-				return suppressKey;
-			}
-		}
-		throw new IllegalArgumentException("[" + key + "] is not a valid suppress key");
+	public static @NonNull SuppressKeys valueOfIgnoreCase(String identifier) {
+		return stream()
+				.filter(suppressKey -> suppressKey.isMatch(identifier))
+				.findFirst()
+				.orElseThrow(() -> new IllegalArgumentException("[" + identifier + "] is not a valid SuppressKey identifier"));
 	}
 
-	public static boolean isInvalid(String key) {
-		for (SuppressKeys suppressKey : SuppressKeys.values()) {
-			if (suppressKey.isMatch(key)) {
-				return false;
-			}
-		}
-		return true;
+	public static boolean isInvalid(String identifier) {
+		return stream().noneMatch(suppressKey -> suppressKey.isMatch(identifier));
+	}
+
+	public static Stream<SuppressKeys> stream() {
+		return Arrays.stream(SuppressKeys.values());
 	}
 
 	public static List<String> listValidKeys() {
-		return Arrays.stream(SuppressKeys.values())
-				.map(SuppressKeys::getPartialKey)
+		return stream()
+				.map(SuppressKeys::getIdentifier)
 				.toList();
 	}
 
-	private boolean isMatch(String otherKey) {
-		return key.equalsIgnoreCase(otherKey) || name().equalsIgnoreCase(otherKey) || getPartialKey().equalsIgnoreCase(otherKey);
-	}
-
-	private @NonNull String getPartialKey() {
-		return key.substring(KEY_PREFIX_LEN);
+	private boolean isMatch(String matchingId) {
+		return key.equalsIgnoreCase(matchingId) || name().equalsIgnoreCase(matchingId) || getIdentifier().equalsIgnoreCase(matchingId);
 	}
 }

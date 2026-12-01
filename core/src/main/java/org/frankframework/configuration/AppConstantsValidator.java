@@ -78,7 +78,7 @@ public class AppConstantsValidator {
 				.filter(SuppressKeys::isInvalid)
 				.toList();
 		if (!misMatches.isEmpty()) {
-			String error = String.format("Following values for property %s are not valid: [%s]. Valid values are: [%s]", ConfigurationWarnings.ENFORCE_WARNINGS_KEY, misMatches, SuppressKeys.listValidKeys());
+			String error = String.format("Following values for property %s are not valid: %s. Valid values are: %s", ConfigurationWarnings.ENFORCE_WARNINGS_KEY, misMatches, SuppressKeys.listValidKeys());
 			log.error(error);
     		throw new IllegalStateException(error);
 		}
