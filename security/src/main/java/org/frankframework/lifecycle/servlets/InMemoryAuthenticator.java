@@ -15,6 +15,9 @@
 */
 package org.frankframework.lifecycle.servlets;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
@@ -26,6 +29,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -56,6 +60,28 @@ import org.frankframework.credentialprovider.ICredentials;
  * </p>
  */
 public class InMemoryAuthenticator extends AbstractServletAuthenticator {
+	private static final String NOOP_PREFIX = "{noop}";
+
+	/**
+	 * Compares a presented API key with the configured one in constant time (bytes, MessageDigest.isEqual), so the
+	 * time a refusal takes does not reveal how much of the key was right. Only used for the header key.
+	 */
+	static final PasswordEncoder CONSTANT_TIME_KEY_MATCHER = new PasswordEncoder() {
+		@Override
+		public String encode(CharSequence rawPassword) {
+			return NOOP_PREFIX + rawPassword;
+		}
+
+		@Override
+		public boolean matches(CharSequence rawPassword, String encodedPassword) {
+			if (rawPassword == null || encodedPassword == null) {
+				return false;
+			}
+			String expected = encodedPassword.startsWith(NOOP_PREFIX) ? encodedPassword.substring(NOOP_PREFIX.length()) : encodedPassword;
+			return MessageDigest.isEqual(rawPassword.toString().getBytes(StandardCharsets.UTF_8), expected.getBytes(StandardCharsets.UTF_8));
+		}
+	};
+
 	/** The caller's name when an API key is used and neither the alias nor the configuration supplies a username. */
 	public static final String DEFAULT_API_KEY_USERNAME = "api-key";
 
@@ -93,7 +119,9 @@ public class InMemoryAuthenticator extends AbstractServletAuthenticator {
 				throw new IllegalArgumentException("Invalid API key header name");
 			}
 			AuthenticationEntryPoint unauthorized = (request, response, error) -> response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-			var filter = new BasicAuthenticationFilter(new ProviderManager(new DaoAuthenticationProvider(udm)), unauthorized);
+			DaoAuthenticationProvider provider = new DaoAuthenticationProvider(udm);
+			provider.setPasswordEncoder(CONSTANT_TIME_KEY_MATCHER);
+			var filter = new BasicAuthenticationFilter(new ProviderManager(provider), unauthorized);
 			filter.setAuthenticationConverter(request -> {
 				var values = request.getHeaders(headerName);
 				if (!values.hasMoreElements()) {

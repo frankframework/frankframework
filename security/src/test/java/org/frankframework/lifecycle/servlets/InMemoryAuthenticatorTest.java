@@ -2,7 +2,9 @@ package org.frankframework.lifecycle.servlets;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
@@ -134,5 +136,16 @@ public class InMemoryAuthenticatorTest extends ServletAuthenticatorTest<InMemory
 		config.setUrlMapping("/dummy");
 		config.setSecurityRoles(new String[] {"IbisTester"});
 		authenticator.registerServlet(config);
+	}
+
+	@Test
+	public void apiKeyIsComparedAsBytes() {
+		var matcher = InMemoryAuthenticator.CONSTANT_TIME_KEY_MATCHER;
+		assertTrue(matcher.matches("key1", "{noop}key1"));
+		assertFalse(matcher.matches("key2", "{noop}key1"));
+		assertFalse(matcher.matches("key", "{noop}key1"));
+		assertFalse(matcher.matches("key1-longer", "{noop}key1"));
+		assertFalse(matcher.matches(null, "{noop}key1"));
+		assertTrue(matcher.matches("sleutel-é", matcher.encode("sleutel-é")));
 	}
 }
