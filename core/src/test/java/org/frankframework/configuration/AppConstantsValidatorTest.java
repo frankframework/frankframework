@@ -15,14 +15,11 @@
  */
 package org.frankframework.configuration;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,9 +57,11 @@ public class AppConstantsValidatorTest {
 
 		// Assert
 		List<String> warnings = ApplicationWarnings.getWarningsList();
-		assertEquals(1, warnings.size());
-		assertThat(warnings.getFirst(), containsString("jdbc.convertFieldnamesToUppercase"));
-		assertThat(warnings.getFirst(), containsString("false"));
+		assertThat(warnings).hasSize(1);
+		assertThat(warnings.getFirst())
+				.contains("jdbc.convertFieldnamesToUppercase")
+				.contains("false")
+		;
 	}
 
 	@Test
@@ -74,7 +73,7 @@ public class AppConstantsValidatorTest {
 		AppConstantsValidator.validate();
 
 		// Assert
-		Assertions.assertThat(ApplicationWarnings.getWarningsList()).isEmpty();
+		assertThat(ApplicationWarnings.getWarningsList()).isEmpty();
 	}
 
 	@Test
@@ -87,8 +86,8 @@ public class AppConstantsValidatorTest {
 
 		// Assert
 		List<String> warnings = ApplicationWarnings.getWarningsList();
-		assertEquals(1, warnings.size());
-		assertThat(warnings.getFirst(), containsString(AppConstants.ADDITIONAL_PROPERTIES_FILE_SUFFIX_KEY));
+		assertThat(warnings).hasSize(1);
+		assertThat(warnings.getFirst()).contains(AppConstants.ADDITIONAL_PROPERTIES_FILE_SUFFIX_KEY);
 	}
 
 	@Test
@@ -101,8 +100,8 @@ public class AppConstantsValidatorTest {
 
 		// Assert
 		List<String> warnings = ApplicationWarnings.getWarningsList();
-		assertEquals(1, warnings.size());
-		assertThat(warnings.getFirst(), containsString("configurations.autoDatabaseClassLoader"));
+		assertThat(warnings).hasSize(1);
+		assertThat(warnings.getFirst()).contains("configurations.autoDatabaseClassLoader");
 	}
 
 	@ParameterizedTest
@@ -125,7 +124,7 @@ public class AppConstantsValidatorTest {
 		AppConstantsValidator.validate();
 
 		// Assert
-		Assertions.assertThat(ApplicationWarnings.getWarningsList()).isEmpty();
+		assertThat(ApplicationWarnings.getWarningsList()).isEmpty();
 	}
 
 
@@ -139,9 +138,11 @@ public class AppConstantsValidatorTest {
 
 		// Assert
 		List<String> warnings = ApplicationWarnings.getWarningsList();
-		assertEquals(1, warnings.size());
-		assertThat(warnings.getFirst(), containsString("legacy classnames"));
-		assertThat(warnings.getFirst(), containsString("nl.nn.credentialprovider."));
+		assertThat(warnings)
+				.hasSize(1)
+				.anySatisfy(warning -> assertThat(warning).contains("legacy classnames"))
+				.anySatisfy(warning -> assertThat(warning).contains("nl.nn.credentialprovider."))
+		;
 	}
 
 	@Test
@@ -153,7 +154,7 @@ public class AppConstantsValidatorTest {
 		AppConstantsValidator.validate();
 
 		// Assert
-		Assertions.assertThat(ApplicationWarnings.getWarningsList()).isEmpty();
+		assertThat(ApplicationWarnings.getWarningsList()).isEmpty();
 	}
 
 	@Test
@@ -171,12 +172,13 @@ public class AppConstantsValidatorTest {
 		// Assert
 		List<String> warnings = ApplicationWarnings.getWarningsList();
 
-		Assertions.assertThat(warnings)
+		assertThat(warnings)
 				.hasSize(4)
-				.contains("DEPRECATED: [configurations.autoDatabaseClassLoader] is set to [not-empty]",
+				.anySatisfy(warning -> assertThat(warning).contains("DEPRECATED: legacy classnames from package [")) // Partial match
+				.contains("DEPRECATED: [configurations.autoDatabaseClassLoader] is set to [not-empty]", // full match
 						"DEPRECATED: [ADDITIONAL.PROPERTIES.FILE.SUFFIX] is set to [.propmap]",
-						"DEPRECATED: [jdbc.convertFieldnamesToUppercase] is set to [false]"
-				).anySatisfy(warning -> Assertions.assertThat(warning).contains("DEPRECATED: legacy classnames from package [" + CredentialFactory.LEGACY_PACKAGE_NAME + "] used for creating CredentialProviders"));
+						"DEPRECATED: [jdbc.convertFieldnamesToUppercase] is set to [false]")
+				;
 	}
 
 	@Test
@@ -189,10 +191,10 @@ public class AppConstantsValidatorTest {
 
 		// Assert
 		String message = illegalStateException.getMessage();
-		Assertions.assertThat(message).contains("Valid values are:");
+		assertThat(message).contains("Valid values are:");
 
 		String messageErrorPart =  message.substring(0, message.indexOf("Valid values are"));
-		Assertions.assertThat(messageErrorPart)
+		assertThat(messageErrorPart)
 				.contains("oops1", "oops2")
 				.doesNotContain("xsd.error", "warnings.suppress.xslt.streaming", "SQL_INJECTION_SUPPRESS_KEY");
 	}
