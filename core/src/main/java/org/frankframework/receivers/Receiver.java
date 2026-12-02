@@ -1743,7 +1743,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 			log.debug("{} message with messageId [{}] processed for first time", logPrefix, messageId);
 			return false;
 		}
-		log.warn("{} message with messageId [{}] has receive count [{}]", logPrefix, messageId, deliveryCount);
+		log.info("{} retried message with messageId [{}] has receive count [{}]", logPrefix, messageId, deliveryCount);
 		session.put(RETRY_FLAG_SESSION_KEY, "true");
 
 		if (getMaxRetries() == null || getMaxRetries() < 0) {
@@ -1756,7 +1756,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 			return false;
 		}
 
-		log.debug("{} message with ID [{}] / correlation ID [{}] exceeded the retry-limit of {}", logPrefix, messageId, correlationId, getMaxRetries());
+		log.warn("{} message with ID [{}] / correlation ID [{}] (receive-count {}) exceeded the retry-limit of {}", logPrefix, messageId, correlationId, deliveryCount, getMaxRetries());
 		return true;
 	}
 
