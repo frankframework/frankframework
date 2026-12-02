@@ -1,0 +1,33 @@
+<Configuration
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://schemas.frankframework.org/FrankConfig.xsd">
+	<Adapter name="ApiListener_SimpleInsertWithException">
+		<Receiver
+			checkForDuplicates="true"
+			processResultCacheSize="0"
+			elementToMove="content">
+			<ApiListener
+				name="SimpleInsertListener"
+				uriPattern="exception"
+				method="POST"
+				allowAllParams="false"
+			/>
+			<ErrorStorage className="org.frankframework.jdbc.JdbcTransactionalStorage" slotId="ApiListenerDuplicateCheck-Errors"/>
+			<MessageLog className="org.frankframework.jdbc.JdbcTransactionalStorage" slotId="ApiListenerDuplicateCheck"/>
+		</Receiver>
+		<Pipeline transactionAttribute="Required">
+			<Exits>
+				<Exit state="SUCCESS" name="EXIT"/>
+			</Exits>
+
+			<SenderPipe name="FixedInsert">
+				<FixedQuerySender query="INSERT INTO IBISTEMP (tkey,tvarchar) VALUES (SEQ_IBISTEMP.NEXTVAL,?)">
+					<Param name="tvarchar" sessionKey="messageId"/>
+				</FixedQuerySender>
+			</SenderPipe>
+			<ExceptionPipe name="generateException">
+				<Forward name="success" path="EXIT"/>
+			</ExceptionPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

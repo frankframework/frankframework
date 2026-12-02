@@ -4,7 +4,7 @@ describe('Logging page', () => {
   });
 
   it('Navigation should work', () => {
-    const logFile = 'ibis4test.log';
+    const logFile = 'frankapplication.log';
     const loggingPageUrlRegExp = /\/#\/logging$/;
     const logFileUrlRegExp = new RegExp(`/#\/logging\/.+\/${logFile}$`);
     const loggingPageAfterFileUrlRegExp = new RegExp(`/#\/logging\/.+logs#${logFile}$`);
