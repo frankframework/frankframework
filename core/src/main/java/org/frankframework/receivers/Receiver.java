@@ -63,7 +63,7 @@ import lombok.SneakyThrows;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarning;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.FrankElement;
 import org.frankframework.core.HasName;
@@ -614,7 +614,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 				info("Listener has answer-sender on "+destination.getPhysicalDestinationName());
 			}
 			if (getListener() instanceof ITransactionRequirements tr && tr.transactionalRequired() && !isTransacted()) {
-				ConfigurationWarnings.add(this, log, "listener type ["+ClassUtils.nameOf(getListener())+"] requires transactional processing", SuppressKeys.TRANSACTION_SUPPRESS_KEY);
+				ConfigurationWarnings.add(this, log, "listener type ["+ClassUtils.nameOf(getListener())+"] requires transactional processing", SuppressKey.TRANSACTION);
 			}
 
 			ISender sender = getSender();
@@ -683,7 +683,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 			}
 
 			if (isTransacted() && errorStorage == null && !knownProcessStates().contains(ProcessState.ERROR)) {
-				ConfigurationWarnings.add(this, log, "sets transactionAttribute=" + getTransactionAttribute() + ", but has no errorStorage. Messages processed with errors will be lost", SuppressKeys.TRANSACTION_SUPPRESS_KEY);
+				ConfigurationWarnings.add(this, log, "sets transactionAttribute=" + getTransactionAttribute() + ", but has no errorStorage. Messages processed with errors will be lost", SuppressKey.TRANSACTION);
 			}
 
 			if (StringUtils.isNotEmpty(getCorrelationIDXPath()) || StringUtils.isNotEmpty(getCorrelationIDStyleSheet())) {
@@ -772,7 +772,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 		long backoffDelay = configuredMaxBackoffDelay != null ? configuredMaxBackoffDelay : (1000L * AppConstants.getInstance(configurationClassLoader).getLong(DEFAULT_MAX_BACKOFF_DELAY_KEY, DEFAULT_MAX_BACKOFF_DELAY_SECONDS));
 		long transactionTimeoutCap = (getActualTransactionTimeout() / 2) * 1000L;
 		if (backoffDelay > transactionTimeoutCap) {
-			ConfigurationWarnings.add(this.getAdapter(), log, "Maximum backoff delay reduced to %d from %d to avoid the delay causing transaction timeouts".formatted(transactionTimeoutCap, backoffDelay), SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this.getAdapter(), log, "Maximum backoff delay reduced to %d from %d to avoid the delay causing transaction timeouts".formatted(transactionTimeoutCap, backoffDelay), SuppressKey.CONFIGURATION_VALIDATION);
 			return transactionTimeoutCap;
 		}
 		return backoffDelay;

@@ -15,6 +15,7 @@
  */
 package org.frankframework.configuration;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -68,6 +69,19 @@ public class AppConstantsValidator {
 				throw new IllegalStateException(error);
 			}
 		});
+		validateEnforceWarnings(appConstants);
+	}
+
+	private static void validateEnforceWarnings(AppConstants appConstants) {
+		List<String> misMatches = appConstants.getListProperty(ConfigurationWarnings.ENFORCE_WARNINGS_KEY)
+				.stream()
+				.filter(SuppressKey::verifyInvalidIdentifier)
+				.toList();
+		if (!misMatches.isEmpty()) {
+			String error = String.format("Following values for property %s are not valid: %s. Valid values are: %s", ConfigurationWarnings.ENFORCE_WARNINGS_KEY, misMatches, SuppressKey.listValidKeys());
+			log.error(error);
+    		throw new IllegalStateException(error);
+		}
 	}
 
 	/**

@@ -120,7 +120,7 @@ public class IbisContextTest {
 			assertThat(ex).hasMessageContaining("error instantiating ClassLoader");
 			assertEquals(ClassLoaderException.class.getCanonicalName(), ex.getCause().getClass().getCanonicalName());
 			Throwable[] suppressed = ex.getCause().getCause().getSuppressed();
-			assertEquals(1, suppressed.length, "ClassLoaderException should have a supressed throwable with more information");
+			assertEquals(1, suppressed.length, "ClassLoaderException should have a suppressed throwable with more information");
 		}
 	}
 

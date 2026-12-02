@@ -45,7 +45,7 @@ import org.frankframework.configuration.Configuration;
 import org.frankframework.configuration.ConfigurationAware;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.configuration.filters.ClassNameRewriter;
 import org.frankframework.configuration.filters.ElementRoleFilter;
 import org.frankframework.configuration.filters.IncludeFilter;
@@ -112,7 +112,7 @@ public class ConfigurationDigester implements ConfigurationAware {
 	private @Getter String originalConfiguration;
 	private @Getter String loadedConfiguration;
 
-	private final boolean suppressValidationWarnings = AppConstants.getInstance().getBoolean(SuppressKeys.CONFIGURATION_VALIDATION.getKey(), false);
+	private final boolean suppressValidationWarnings = AppConstants.getInstance().getBoolean(SuppressKey.CONFIGURATION_VALIDATION.getKey(), false);
 
 	/**
 	 * Digest the {@link ConfigurationUtils#getConfigurationFile(ClassLoader, String) Configuration.xml} using the configuration as the 'TOP' bean.

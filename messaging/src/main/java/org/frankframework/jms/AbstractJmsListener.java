@@ -35,7 +35,7 @@ import lombok.Setter;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.HasSender;
 import org.frankframework.core.IListenerConnector;
 import org.frankframework.core.IPullingListener;
@@ -334,7 +334,7 @@ public abstract class AbstractJmsListener extends JMSFacade implements HasSender
 	@Deprecated(forRemoval = true, since = "7.9.0")
 	public void setSender(ISender newSender) {
 		sender = newSender;
-		ConfigurationWarnings.add(this, log, "["+getName()+"] has a nested Sender, which is deprecated. Please use attribute replyDestinationName or a Sender nested in Receiver instead", SuppressKeys.DEPRECATION_SUPPRESS_KEY);
+		ConfigurationWarnings.add(this, log, "["+getName()+"] has a nested Sender, which is deprecated. Please use attribute replyDestinationName or a Sender nested in Receiver instead", SuppressKey.DEPRECATION);
 	}
 
 	/**
