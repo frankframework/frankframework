@@ -16,8 +16,10 @@ limitations under the License.
 package org.frankframework.configuration;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,14 +44,16 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 
 	public static final String ENFORCE_WARNINGS_KEY = "warnings.enforce";
 
-	private static @Nullable Set<SuppressKey> enforcedConfigWarnings;
+	private @Nullable Set<SuppressKey> enforcedConfigWarnings;
 
-	private static @NonNull Set<SuppressKey> getEnforcedConfigWarnings() {
-		// Lazy-loading, so it doesn't interfere with startup validations
+	private @NonNull Set<SuppressKey> getEnforcedConfigWarnings() {
 		if (enforcedConfigWarnings == null) {
-			enforcedConfigWarnings = AppConstants.getInstance().getListProperty(ENFORCE_WARNINGS_KEY)
-					.stream()
-					.map(SuppressKey::valueOfIgnoreCase)
+			// Reads from "global" AppConstants instance, not from the configuration-specific instance, because we
+			// want to set the enforced keys on a system-wide level.
+			List<String> globalEnforcedWarningsList = AppConstants.getInstance().getListProperty(ENFORCE_WARNINGS_KEY); // Application-wide AppConstants, enforced on system-wide level
+			List<String> configEnforcedWarningsList = getAppConstants().getListProperty(ENFORCE_WARNINGS_KEY); // Configuration-specific AppConstants, can add to system-wide enforced warnings per configuration
+			enforcedConfigWarnings = Stream.concat(globalEnforcedWarningsList.stream(), configEnforcedWarningsList.stream())
+					.map(SuppressKey::valueOfIgnoreCase) // This throws if any entry is invalid
 					.collect(Collectors.toSet());
 		}
 		return enforcedConfigWarnings;
