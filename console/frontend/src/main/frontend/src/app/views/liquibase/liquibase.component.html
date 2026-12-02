@@ -48,12 +48,17 @@
             </div>
             <div class="row form-group">
               <div class="col-sm-offset-3 col-sm-9 m-t-md">
-                <button class="btn btn-primary btn-w-m font-bold space-it-out" type="submit" [ladda]="generateSql">
+                <button
+                  class="btn btn-primary btn-w-m font-bold space-it-out"
+                  type="submit"
+                  appHasAccessToLink="generateSQL"
+                  [ladda]="generateSql"
+                >
                   Generate SQL Changes
                 </button>
                 <button
                   class="btn btn-primary btn-w-m font-bold"
-                  type="submit"
+                  type="button"
                   title="Packs all changelog xml files in classpath as a zip file"
                   (click)="download()"
                 >
