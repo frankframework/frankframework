@@ -45,6 +45,7 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 	public static final String ENFORCE_WARNINGS_KEY = "warnings.enforce";
 
 	private @Nullable Set<SuppressKey> enforcedConfigWarnings;
+	private final @Getter @NonNull Set<SuppressKey> foundEnforcedConfigWarnings = EnumSet.noneOf(SuppressKey.class);
 
 	private @NonNull Set<SuppressKey> getEnforcedConfigWarnings() {
 		if (enforcedConfigWarnings == null) {
@@ -139,8 +140,6 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 
 		return applicationContext.getBean("configurationWarnings", ConfigurationWarnings.class);
 	}
-
-	private final @Getter @NonNull Set<SuppressKey> foundEnforcedConfigWarnings = EnumSet.noneOf(SuppressKey.class);
 
 	private boolean doIsSuppressed(@NonNull SuppressKey key, @Nullable String adapterName) {
 		return isSuppressed(key) || adapterName != null && getAppConstants().getBoolean(key.getKey() + "." + adapterName, false); // or warning is suppressed for this adapter only.
