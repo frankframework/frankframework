@@ -78,7 +78,7 @@ public enum SuppressKey {
 				.orElseThrow(() -> new IllegalArgumentException("[" + identifier + "] is not a valid SuppressKey identifier"));
 	}
 
-	public static boolean isInvalid(String identifier) {
+	public static boolean verifyInvalidIdentifier(String identifier) {
 		return stream().noneMatch(suppressKey -> suppressKey.isMatch(identifier));
 	}
 

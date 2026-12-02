@@ -42,13 +42,12 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 
 	public static final String ENFORCE_WARNINGS_KEY = "warnings.enforce";
 
-	private static final AppConstants appConstants = AppConstants.getInstance();
 	private static @Nullable Set<SuppressKey> enforcedConfigWarnings;
 
 	private static @NonNull Set<SuppressKey> getEnforcedConfigWarnings() {
 		// Lazy-loading, so it doesn't interfere with startup validations
 		if (enforcedConfigWarnings == null) {
-			enforcedConfigWarnings = appConstants.getListProperty(ENFORCE_WARNINGS_KEY)
+			enforcedConfigWarnings = AppConstants.getInstance().getListProperty(ENFORCE_WARNINGS_KEY)
 					.stream()
 					.map(SuppressKey::valueOfIgnoreCase)
 					.collect(Collectors.toSet());
