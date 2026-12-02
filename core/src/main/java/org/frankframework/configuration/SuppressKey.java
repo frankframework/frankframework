@@ -29,22 +29,22 @@ import lombok.Getter;
  * @author alisihab
  *
  */
-public enum SuppressKeys {
+public enum SuppressKey {
 
-	SQL_INJECTION_SUPPRESS_KEY("sqlInjections"),
-	DEPRECATION_SUPPRESS_KEY("deprecated", true),
-	DEFAULT_VALUE_SUPPRESS_KEY("defaultvalue", true),
-	TRANSACTION_SUPPRESS_KEY("transaction"),
-	INTEGRITY_CHECK_SUPPRESS_KEY("integrityCheck", true),
+	SQL_INJECTION("sqlInjections"),
+	DEPRECATION("deprecated", true),
+	DEFAULT_VALUE("defaultvalue", true),
+	TRANSACTION("transaction"),
+	INTEGRITY_CHECK("integrityCheck", true),
 	RESULT_SET_HOLDABILITY("resultSetHoldability", true),
 	CONFIGURATION_VALIDATION("configurations.validation", true),
 	FLOW_GENERATION_ERROR("flow.generation", true),
-	MULTIPASSWORD_KEYSTORE_SUPPRESS_KEY("multiPasswordKeystore", true),
-	XSLT_STREAMING_SUPRESS_KEY("xslt.streaming", true),
-	XSD_VALIDATION_WARNINGS_SUPPRESS_KEY("xsd.warning", true),
-	XSD_VALIDATION_ERROR_SUPPRESS_KEY("xsd.error", true),
-	XSD_VALIDATION_FATAL_ERROR_SUPPRESS_KEY("xsd.fatalError", true),
-	UNSAFE_ATTRIBUTE_SUPPRESS_KEY("unsafeAttribute", true),
+	MULTIPASSWORD_KEYSTORE("multiPasswordKeystore", true),
+	XSLT_STREAMING("xslt.streaming", true),
+	XSD_VALIDATION_WARNINGS("xsd.warning", true),
+	XSD_VALIDATION_ERROR("xsd.error", true),
+	XSD_VALIDATION_FATAL_ERROR("xsd.fatalError", true),
+	UNSAFE_ATTRIBUTE("unsafeAttribute", true),
 	FILESYSTEM_ROOT_CONTAINMENT("filesystem.rootContainment", true),
 	;
 
@@ -53,11 +53,11 @@ public enum SuppressKeys {
 	private final @Getter @NonNull String key;
 	private final @Getter boolean allowGlobalSuppression;
 
-	SuppressKeys(@NonNull String identifier) {
+	SuppressKey(@NonNull String identifier) {
 		this(identifier, false);
 	}
 
-	SuppressKeys(@NonNull String identifier, boolean allowGlobalSuppression) {
+	SuppressKey(@NonNull String identifier, boolean allowGlobalSuppression) {
 		this.identifier = identifier;
 		this.key = SUPPRESS_KEY_PREFIX + identifier;
 		this.allowGlobalSuppression = allowGlobalSuppression;
@@ -67,11 +67,11 @@ public enum SuppressKeys {
 	 * Find SuppressKey for key. Matches case-insensitive on name and suppress-key, and tries a full match on the key, and
 	 * a partial match on the key minus the common prefix.
 	 *
-	 * @return The {@link SuppressKeys} instance matching the {@code identifier}
+	 * @return The {@link SuppressKey} instance matching the {@code identifier}
 	 * @throws IllegalArgumentException if there was no match. If there was no match, this means the configuration was invalid. Typos in enforced config-keys may
 	 * lead to invalid configurations being accepted.
 	 */
-	public static @NonNull SuppressKeys valueOfIgnoreCase(String identifier) {
+	public static @NonNull SuppressKey valueOfIgnoreCase(String identifier) {
 		return stream()
 				.filter(suppressKey -> suppressKey.isMatch(identifier))
 				.findFirst()
@@ -82,13 +82,13 @@ public enum SuppressKeys {
 		return stream().noneMatch(suppressKey -> suppressKey.isMatch(identifier));
 	}
 
-	public static Stream<SuppressKeys> stream() {
-		return Arrays.stream(SuppressKeys.values());
+	public static Stream<SuppressKey> stream() {
+		return Arrays.stream(SuppressKey.values());
 	}
 
 	public static List<String> listValidKeys() {
 		return stream()
-				.map(SuppressKeys::getIdentifier)
+				.map(SuppressKey::getIdentifier)
 				.toList();
 	}
 

@@ -27,7 +27,7 @@ import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.Configuration;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.configuration.digester.ConfigurationDigester;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.HasApplicationContext;
@@ -40,7 +40,7 @@ import org.frankframework.util.AppConstants;
  */
 @Log4j2
 public class SpringContextFlowDiagramProvider implements ConfigurableLifecycle, ApplicationContextAware, NamedBean {
-	private final boolean suppressWarnings = AppConstants.getInstance().getBoolean(SuppressKeys.FLOW_GENERATION_ERROR.getKey(), false);
+	private final boolean suppressWarnings = AppConstants.getInstance().getBoolean(SuppressKey.FLOW_GENERATION_ERROR.getKey(), false);
 
 	private final FlowDiagramManager flowDiagramManager;
 

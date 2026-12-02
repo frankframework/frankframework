@@ -43,14 +43,14 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 	public static final String ENFORCE_WARNINGS_KEY = "warnings.enforce";
 
 	private static final AppConstants appConstants = AppConstants.getInstance();
-	private static @Nullable Set<SuppressKeys> enforcedConfigWarnings;
+	private static @Nullable Set<SuppressKey> enforcedConfigWarnings;
 
-	private static @NonNull Set<SuppressKeys> getEnforcedConfigWarnings() {
+	private static @NonNull Set<SuppressKey> getEnforcedConfigWarnings() {
 		// Lazy-loading, so it doesn't interfere with startup validations
 		if (enforcedConfigWarnings == null) {
 			enforcedConfigWarnings = appConstants.getListProperty(ENFORCE_WARNINGS_KEY)
 					.stream()
-					.map(SuppressKeys::valueOfIgnoreCase)
+					.map(SuppressKey::valueOfIgnoreCase)
 					.collect(Collectors.toSet());
 		}
 		return enforcedConfigWarnings;
@@ -85,14 +85,14 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 	/**
 	 * Add a (globally-)suppressible ConfigurationWarning (optionally with NameAware prefix).
 	 */
-	public static void add(@Nullable HasApplicationContext source, @NonNull Logger log, @NonNull String message, @NonNull SuppressKeys suppressionKey) {
+	public static void add(@Nullable HasApplicationContext source, @NonNull Logger log, @NonNull String message, @NonNull SuppressKey suppressionKey) {
 		add(source, log, message, suppressionKey, findAdapter(source));
 	}
 
 	/**
 	 * Add a suppressible ConfigurationWarning (optionally with NameAware prefix).
 	 */
-	private static void add(@Nullable HasApplicationContext source, @NonNull Logger log, @NonNull String message, @NonNull SuppressKeys suppressionKey, @Nullable String adapterName) {
+	private static void add(@Nullable HasApplicationContext source, @NonNull Logger log, @NonNull String message, @NonNull SuppressKey suppressionKey, @Nullable String adapterName) {
 		ConfigurationWarnings instance = getInstance(source); // We could call two statics, this prevents a double getInstance(..) lookup.
 		if(instance != null) {
 			instance.add((Object) source, log, message, suppressionKey, adapterName);
@@ -137,21 +137,21 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 		return applicationContext.getBean("configurationWarnings", ConfigurationWarnings.class);
 	}
 
-	private final @Getter @NonNull Set<SuppressKeys> foundEnforcedConfigWarnings = EnumSet.noneOf(SuppressKeys.class);
+	private final @Getter @NonNull Set<SuppressKey> foundEnforcedConfigWarnings = EnumSet.noneOf(SuppressKey.class);
 
-	private boolean doIsSuppressed(@NonNull SuppressKeys key, @Nullable String adapterName) {
+	private boolean doIsSuppressed(@NonNull SuppressKey key, @Nullable String adapterName) {
 		return isSuppressed(key) || adapterName != null && getAppConstants().getBoolean(key.getKey() + "." + adapterName, false); // or warning is suppressed for this adapter only.
 	}
 
-	public boolean isSuppressed(@NonNull SuppressKeys key) {
-		if(key == SuppressKeys.SQL_INJECTION_SUPPRESS_KEY) {
-			return "true".equals(System.getProperty(SuppressKeys.SQL_INJECTION_SUPPRESS_KEY.getKey()));
+	public boolean isSuppressed(@NonNull SuppressKey key) {
+		if(key == SuppressKey.SQL_INJECTION) {
+			return "true".equals(System.getProperty(SuppressKey.SQL_INJECTION.getKey()));
 		}
 
 		return key.isAllowGlobalSuppression() && getAppConstants().getBoolean(key.getKey(), false); // warning is suppressed globally, for all adapters
 	}
 
-	public static boolean isSuppressed(@NonNull SuppressKeys key, @Nullable Adapter adapter) {
+	public static boolean isSuppressed(@NonNull SuppressKey key, @Nullable Adapter adapter) {
 		ConfigurationWarnings instance = getInstance(adapter);
 		if (instance == null) {
 			throw new IllegalArgumentException("ConfigurationWarnings not initialized");
@@ -160,7 +160,7 @@ public class ConfigurationWarnings extends AbstractApplicationWarnings {
 		return instance.doIsSuppressed(key, adapter.getName());
 	}
 
-	public void add(@Nullable Object source, @NonNull Logger log, String message, @NonNull SuppressKeys suppressionKey, @Nullable String adapterName) {
+	public void add(@Nullable Object source, @NonNull Logger log, String message, @NonNull SuppressKey suppressionKey, @Nullable String adapterName) {
 		if (doIsSuppressed(suppressionKey, adapterName)) {
 			return;
 		}

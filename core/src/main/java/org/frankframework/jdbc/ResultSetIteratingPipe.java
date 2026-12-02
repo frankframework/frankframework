@@ -24,7 +24,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import org.frankframework.configuration.ApplicationWarnings;
 import org.frankframework.configuration.ConfigurationException;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.IDataIterator;
 import org.frankframework.core.SenderException;
 import org.frankframework.dbms.IDbmsSupport;
@@ -42,7 +42,7 @@ import org.frankframework.util.StreamUtil;
  */
 public class ResultSetIteratingPipe extends JdbcIteratingPipeBase {
 
-	private final boolean suppressResultSetHoldabilityWarning = AppConstants.getInstance().getBoolean(SuppressKeys.RESULT_SET_HOLDABILITY.getKey(), false);
+	private final boolean suppressResultSetHoldabilityWarning = AppConstants.getInstance().getBoolean(SuppressKey.RESULT_SET_HOLDABILITY.getKey(), false);
 	private String blobCharset = StreamUtil.DEFAULT_INPUT_STREAM_ENCODING;
 
 	@Override

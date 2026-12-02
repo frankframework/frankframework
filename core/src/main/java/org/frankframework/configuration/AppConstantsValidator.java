@@ -75,10 +75,10 @@ public class AppConstantsValidator {
 	private static void validateEnforceWarnings(AppConstants appConstants) {
 		List<String> misMatches = appConstants.getListProperty(ConfigurationWarnings.ENFORCE_WARNINGS_KEY)
 				.stream()
-				.filter(SuppressKeys::isInvalid)
+				.filter(SuppressKey::isInvalid)
 				.toList();
 		if (!misMatches.isEmpty()) {
-			String error = String.format("Following values for property %s are not valid: %s. Valid values are: %s", ConfigurationWarnings.ENFORCE_WARNINGS_KEY, misMatches, SuppressKeys.listValidKeys());
+			String error = String.format("Following values for property %s are not valid: %s. Valid values are: %s", ConfigurationWarnings.ENFORCE_WARNINGS_KEY, misMatches, SuppressKey.listValidKeys());
 			log.error(error);
     		throw new IllegalStateException(error);
 		}

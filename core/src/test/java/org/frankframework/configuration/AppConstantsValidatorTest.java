@@ -184,7 +184,7 @@ public class AppConstantsValidatorTest {
 	@Test
 	public void testEnforcedConfigWarningValidation() {
 		// Arrange
-		appConstants.setProperty(ConfigurationWarnings.ENFORCE_WARNINGS_KEY, "xsd.error,oops1,warnings.suppress.xslt.streaming,oops2,SQL_INJECTION_SUPPRESS_KEY");
+		appConstants.setProperty(ConfigurationWarnings.ENFORCE_WARNINGS_KEY, "xsd.error,oops1,warnings.suppress.xslt.streaming,oops2,SQL_INJECTION");
 
 		// Act
 		IllegalStateException illegalStateException = assertThrows(IllegalStateException.class, AppConstantsValidator::validate);
@@ -196,6 +196,6 @@ public class AppConstantsValidatorTest {
 		String messageErrorPart =  message.substring(0, message.indexOf("Valid values are"));
 		assertThat(messageErrorPart)
 				.contains("oops1", "oops2")
-				.doesNotContain("xsd.error", "warnings.suppress.xslt.streaming", "SQL_INJECTION_SUPPRESS_KEY");
+				.doesNotContain("xsd.error", "warnings.suppress.xslt.streaming", "SQL_INJECTION");
 	}
 }

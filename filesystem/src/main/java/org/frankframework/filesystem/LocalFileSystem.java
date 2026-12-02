@@ -51,7 +51,7 @@ import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.DestinationType;
 import org.frankframework.core.HasApplicationContext;
 import org.frankframework.doc.Default;
@@ -114,7 +114,7 @@ public class LocalFileSystem extends AbstractFileSystem<Path> implements IWritab
 				}
 			}
 		} else {
-			ConfigurationWarnings.add(owner, log, "attribute [root] has not been configured which allows the local-filesystem to access it without restrictions", SuppressKeys.FILESYSTEM_ROOT_CONTAINMENT);
+			ConfigurationWarnings.add(owner, log, "attribute [root] has not been configured which allows the local-filesystem to access it without restrictions", SuppressKey.FILESYSTEM_ROOT_CONTAINMENT);
 		}
 
 		super.open();
