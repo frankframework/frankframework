@@ -49,8 +49,16 @@ import org.frankframework.credentialprovider.ICredentials;
  * application.security.console.authentication.password=secret
  * }</pre>
  * </p>
+ * <p>
+ * With {@code apiKeyHeader} set, callers send a single key in that request header instead of a Basic login. The key is the
+ * password. The username is optional then: the authenticated caller is named after the alias's username, else the configured
+ * {@code username}, else {@value #DEFAULT_API_KEY_USERNAME}. This lets a secret that holds only a key be used as is.
+ * </p>
  */
 public class InMemoryAuthenticator extends AbstractServletAuthenticator {
+	/** The caller's name when an API key is used and neither the alias nor the configuration supplies a username. */
+	public static final String DEFAULT_API_KEY_USERNAME = "api-key";
+
 	/**
 	 * The username to use for authentication.
 	 */
@@ -67,7 +75,10 @@ public class InMemoryAuthenticator extends AbstractServletAuthenticator {
 	 */
 	private @Setter String authAlias = null;
 
-	/** Authenticate a single opaque key in this request header using the alias password. */
+	/**
+	 * Authenticate a single opaque key in this request header instead of a Basic login. The key is compared with the
+	 * password; a username is not required.
+	 */
 	private @Setter @Nullable String apiKeyHeader;
 
 	@Override
@@ -107,6 +118,15 @@ public class InMemoryAuthenticator extends AbstractServletAuthenticator {
 	protected UserDetails createUserDetails(ICredentials credentials) {
 		String user = credentials.getUsername();
 		String pass = credentials.getPassword();
+
+		if (apiKeyHeader != null) {
+			if (StringUtils.isBlank(pass)) {
+				throw new IllegalArgumentException("An API key must be provided either directly as the password or via an AuthAlias");
+			}
+			if (StringUtils.isBlank(user)) {
+				user = StringUtils.isNotBlank(username) ? username : DEFAULT_API_KEY_USERNAME;
+			}
+		}
 
 		if (StringUtils.isBlank(user) || StringUtils.isBlank(pass)) {
 			throw new IllegalArgumentException("Username and Password must be provided either directly or via an AuthAlias");

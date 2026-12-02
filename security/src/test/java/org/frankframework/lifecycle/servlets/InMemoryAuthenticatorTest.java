@@ -8,7 +8,9 @@ import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.security.core.userdetails.UserDetails;
 
+import org.frankframework.credentialprovider.CredentialFactory;
 import org.frankframework.credentialprovider.ICredentials;
 
 public class InMemoryAuthenticatorTest extends ServletAuthenticatorTest<InMemoryAuthenticator> {
@@ -70,5 +72,67 @@ public class InMemoryAuthenticatorTest extends ServletAuthenticatorTest<InMemory
 		verify(authenticator).createUserDetails(credentialCapture.capture());
 		assertEquals("username1", credentialCapture.getValue().getUsername());
 		assertEquals("password1", credentialCapture.getValue().getPassword());
+	}
+
+	@Test
+	public void apiKeyFromAliasWithoutUsernameUsesConfiguredUsername() {
+		authenticator.setUsername("partner");
+		authenticator.setAuthAlias("keyonly");
+		authenticator.setApiKeyHeader("X-Api-Key");
+		registerDummyServlet();
+
+		assertDoesNotThrow(() -> authenticator.configureHttpSecurity(httpSecurity));
+		UserDetails user = authenticator.createUserDetails(CredentialFactory.getCredentials("keyonly", null, null));
+		assertEquals("partner", user.getUsername());
+		assertEquals("{noop}key1", user.getPassword());
+	}
+
+	@Test
+	public void apiKeyWithoutAnyUsernameUsesDefaultName() {
+		authenticator.setAuthAlias("keyonly");
+		authenticator.setApiKeyHeader("X-Api-Key");
+		registerDummyServlet();
+
+		assertDoesNotThrow(() -> authenticator.configureHttpSecurity(httpSecurity));
+		UserDetails user = authenticator.createUserDetails(CredentialFactory.getCredentials("keyonly", null, null));
+		assertEquals(InMemoryAuthenticator.DEFAULT_API_KEY_USERNAME, user.getUsername());
+	}
+
+	@Test
+	public void apiKeyFromAliasWithUsernameKeepsIt() {
+		authenticator.setUsername("partner");
+		authenticator.setAuthAlias("alias1");
+		authenticator.setApiKeyHeader("X-Api-Key");
+		registerDummyServlet();
+
+		assertDoesNotThrow(() -> authenticator.configureHttpSecurity(httpSecurity));
+		UserDetails user = authenticator.createUserDetails(CredentialFactory.getCredentials("alias1", null, null));
+		assertEquals("username1", user.getUsername());
+	}
+
+	@Test
+	public void apiKeyWithoutKeyIsRefused() {
+		authenticator.setUsername("partner");
+		authenticator.setApiKeyHeader("X-Api-Key");
+		registerDummyServlet();
+
+		IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authenticator.configureHttpSecurity(httpSecurity));
+		assertEquals("An API key must be provided either directly as the password or via an AuthAlias", ex.getMessage());
+	}
+
+	@Test
+	public void basicLoginStillNeedsUsername() {
+		authenticator.setAuthAlias("keyonly");
+		registerDummyServlet();
+
+		IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> authenticator.configureHttpSecurity(httpSecurity));
+		assertEquals("Username and Password must be provided either directly or via an AuthAlias", ex.getMessage());
+	}
+
+	private void registerDummyServlet() {
+		ServletConfiguration config = createServletConfiguration();
+		config.setUrlMapping("/dummy");
+		config.setSecurityRoles(new String[] {"IbisTester"});
+		authenticator.registerServlet(config);
 	}
 }
