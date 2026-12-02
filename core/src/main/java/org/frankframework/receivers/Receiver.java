@@ -1831,7 +1831,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 				suspensionMessagePending=false;
 				throwEvent(RCV_RESUMED_MONITOR_EVENT);
 			}
-			if (currentBackoffDelayMs > 1_000L) {
+			if (currentBackoffDelayMs > 1) {
 				log.info("Resetting retry-delay from {} seconds to 125 milliseconds", currentBackoffDelayMs);
 				currentBackoffDelayMs = START_BACKOFF_DELAY_MS;
 			}
