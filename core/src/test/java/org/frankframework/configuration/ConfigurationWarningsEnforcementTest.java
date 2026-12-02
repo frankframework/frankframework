@@ -106,20 +106,21 @@ public class ConfigurationWarningsEnforcementTest {
 		assertThat(configuration.isConfigured()).describedAs("Configuration configured-state should be " + expectConfigured).isEqualTo(expectConfigured);
 
 		ConfigurationWarnings configurationWarnings = configuration.getConfigurationWarnings();
-		assertThat(configurationWarnings).isNotNull();
+		assertThat(configurationWarnings).describedAs("Configuration should have ConfigurationWarnings bean").isNotNull();
 		assertThat(configurationWarnings.getWarnings())
 				.isNotEmpty()
 				.anySatisfy(warning -> assertThat(warning).contains("[allowedParameters]"))
 		;
 	}
 
+	@SuppressWarnings("SameParameterValue")
 	private static void assertConfigurationNoWarnings(IbisContextTest.IbisTestContext ibisContext, String configName, boolean expectConfigured) {
 		Configuration configuration = ibisContext.getIbisManager().getConfiguration(configName);
-		assertThat(configuration).isNotNull();
-		assertThat(configuration.isConfigured()).isEqualTo(expectConfigured);
+		assertThat(configuration).describedAs("Configuration [" + configName + "] should be found").isNotNull();
+		assertThat(configuration.isConfigured()).describedAs("Configuration configured-state should be " + expectConfigured).isEqualTo(expectConfigured);
 
 		ConfigurationWarnings configurationWarnings = configuration.getConfigurationWarnings();
-		assertThat(configurationWarnings).isNotNull();
+		assertThat(configurationWarnings).describedAs("Configuration should have ConfigurationWarnings bean").isNotNull();
 		assertThat(configurationWarnings.getWarnings())
 				.isNotEmpty()
 				.noneSatisfy(warning -> assertThat(warning).contains("[allowedParameters]"))
