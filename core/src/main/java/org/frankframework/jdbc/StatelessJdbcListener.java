@@ -59,12 +59,37 @@ import org.frankframework.util.JdbcUtil;
  * other processes. Because there is no state-change management, everything will happen in a single transaction.
  * </p>
  * <p>
+ *     If your receiver is configured to be non-transactional, then {@code SELECT .... FOR UPDATE} has little effect, and you should configure the {@link org.frankframework.receivers.Receiver}
+ *     with only a single polling-thread to avoid the same message being processed multiple time.
+ *     <br/>
+ *     <em>Example</em>
+ *     <br/>
+ *     <pre>{@code
+ *  <Adapter name="JdbcStatelessListener">
+ * 		<!-- Run without transaction, otherwise we cannot update the row in new TX if there's an error and we need to remove it from messages-to-be-processed -->
+ * 		<Receiver name="JdbcStatelessListener-Receiver" transactionAttribute="NotSupported" numThreads="5" numThreadsPolling="1">
+ * 			<StatelessJdbcListener
+ * 				selectQuery="SELECT ..."
+ * 				afterSelectQuery="UPDATE ... WHERE TKEY=?"
+ * 				afterProcessQuery="UPDATE ... WHERE TKEY=?"
+ * 			    ... Other properties
+ * 			/>
+ * 		</Receiver>
+ *
+ * 		<!-- Pipeline runs in TX so DB actions done in the pipeline-TX should be rolled back on error -->
+ * 		<Pipeline transactionAttribute="Required">
+ * 		 ...
+ * 		</Pipeline>
+ * 	</Adapter>
+ *     }</pre>
+ * </p>
+ * <p>
  *     To prevent the same message being picked up again after the pipeline completes, you should either remove it, or update it so that it no longer matches the {@code SELECT}
  *     conditions of the query. You can either:
  *     <ul>
  *         <li>Use a {@link FixedQuerySender} in your pipeline to delete the row</li>
  *         <li>Use a {@link #setAfterProcessQuery(String)} which is automatically executed when the pipeline finishes</li>
- *         <li>Use a {@link #setAfterSelectQuery(String)} which can delete the row immediately after it has been selected and read</li>
+ *         <li>Use a {@link #setAfterSelectQuery(String)} which can delete or update the row immediately after it has been selected and read</li>
  *     </ul>
  * </p>
  * <p>

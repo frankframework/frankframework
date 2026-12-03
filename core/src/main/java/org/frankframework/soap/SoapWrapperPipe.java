@@ -28,7 +28,7 @@ import lombok.Getter;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.IWrapperPipe;
 import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
@@ -94,7 +94,7 @@ public class SoapWrapperPipe extends FixedForwardPipe implements IWrapperPipe {
 			ConfigurationWarnings.add(this, log, """
 					SoapWrapperPipe does NOT support unwrapping with a specified SoapVersion. \
 					It is auto-detected: remove soapVersion property from wrapper.\
-					""", SuppressKeys.CONFIGURATION_VALIDATION);
+					""", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 		if (getDirection() == Direction.UNWRAP && PipeLine.INPUT_WRAPPER_NAME.equals(getName())) {
 			if (StringUtils.isEmpty(getSoapHeaderSessionKey())) {
@@ -113,10 +113,10 @@ public class SoapWrapperPipe extends FixedForwardPipe implements IWrapperPipe {
 			ConfigurationWarnings.add(this, log, """
 					SoapWrapperPipe should NOT be used to wrap a message in an InputWrapper, without a \
 					specified SoapVersion. Add [soapVersion] attribute to the configuration. Now defaults to v1.1 without guarantees. \
-					""", SuppressKeys.CONFIGURATION_VALIDATION);
+					""", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 		if (getDirection() == Direction.UNWRAP && !isOmitXmlDeclaration()) {
-			ConfigurationWarnings.add(this, log, "SoapWrapperPipe does always omit the XML declaration while UNWRAPPING. Please remove the attribute", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "SoapWrapperPipe does always omit the XML declaration while UNWRAPPING. Please remove the attribute", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 		if (getSoapVersion() == null) {
 			soapVersion = SoapVersion.AUTO;

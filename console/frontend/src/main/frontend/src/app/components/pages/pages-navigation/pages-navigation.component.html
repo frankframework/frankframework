@@ -129,7 +129,7 @@
           cdkAccordionItem
           class="nav-group"
           tabindex="0"
-          [appHasAccessToLink]="['executeJdbcQuery', 'browseJdbcTable', 'generateSQL']"
+          [appHasAccessToLink]="['executeJdbcQuery', 'browseJdbcTable', 'generateSQL', 'downloadScript']"
           [attr.aria-expanded]="accordionItemJdbc.expanded"
           [expanded]="getExpandedByRoute(['jdbc', 'liquibase'], { element: jdbc, accordionItem: accordionItemJdbc })"
           [ngClass]="getClassByRoute('active', ['jdbc', 'liquibase'], accordionItemJdbc.expanded)"
@@ -145,7 +145,7 @@
             <li appHasAccessToLink="browseJdbcTable" routerLinkActive="active">
               <a routerLink="/jdbc/browse-tables">Browse Tables</a>
             </li>
-            <li appHasAccessToLink="generateSQL" routerLinkActive="active">
+            <li routerLinkActive="active" [appHasAccessToLink]="['generateSQL', 'downloadScript']">
               <a routerLink="/liquibase">Liquibase Script</a>
             </li>
           </ul>

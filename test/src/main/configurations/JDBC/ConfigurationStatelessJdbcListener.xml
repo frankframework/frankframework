@@ -3,7 +3,7 @@
 	xsi:noNamespaceSchemaLocation="https://schemas.frankframework.org/FrankConfig.xsd">
 	<Adapter name="JdbcStatelessListener">
 		<!-- Run without transaction, otherwise we cannot update the row in new TX if there's an error and we need to remove it from messages-to-be-processed -->
-		<Receiver transactionAttribute="NotSupported" maxRetries="1" numThreads="5" numThreadsPolling="2">
+		<Receiver name="JdbcStatelessListener-Receiver" transactionAttribute="NotSupported" maxRetries="1" numThreads="5" numThreadsPolling="1" maxBackoffDelay="1">
 			<StatelessJdbcListener
 				selectQuery="SELECT TKEY, TVARCHAR, TBLOB
 										FROM IBISTEMP

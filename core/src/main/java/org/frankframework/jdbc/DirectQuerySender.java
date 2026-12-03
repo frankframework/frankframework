@@ -22,7 +22,7 @@ import java.sql.SQLException;
 import org.frankframework.configuration.ApplicationWarnings;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
@@ -61,7 +61,7 @@ public class DirectQuerySender extends AbstractJdbcQuerySender<Connection> {
 		super.configure();
 
 		if (adapter != null) {
-			ConfigurationWarnings.add(adapter, log, "has a ["+ClassUtils.nameOf(this)+"]. This may cause potential SQL injections!", SuppressKeys.SQL_INJECTION_SUPPRESS_KEY);
+			ConfigurationWarnings.add(adapter, log, "has a ["+ClassUtils.nameOf(this)+"]. This may cause potential SQL injections!", SuppressKey.SQL_INJECTION);
 		} else {
 			// This can still be triggered when a Sender is inside a SenderSeries wrapper such as ParallelSenders
 			ApplicationWarnings.add(log, "The class ["+ClassUtils.nameOf(this)+"] is used one or more times. This may cause potential SQL injections!");

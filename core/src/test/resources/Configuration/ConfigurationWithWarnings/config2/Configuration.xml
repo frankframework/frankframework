@@ -1,0 +1,13 @@
+<Configuration
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://schemas.frankframework.org/FrankConfig.xsd"
+>
+	<Adapter name="Adapt1">
+		<Receiver>
+			<ApiListener uriPattern="/**"/>
+		</Receiver>
+		<Pipeline>
+			<EchoPipe name="ping"/>
+		</Pipeline>
+	</Adapter>
+</Configuration>

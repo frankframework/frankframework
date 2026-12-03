@@ -30,7 +30,7 @@ import lombok.Getter;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarning;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.DestinationType;
 import org.frankframework.core.HasPhysicalDestination;
 import org.frankframework.core.ListenerException;
@@ -97,14 +97,14 @@ public class WebServiceListener extends PushingListenerAdapter implements HasPhy
 			throw new ConfigurationException("can only use MTOM when address attribute has been set");
 
 		if (isSoap()) {
-			ConfigurationWarnings.add(this, log, "the use of attribute soap=true is discouraged. Please use the SoapWrapper instead", SuppressKeys.DEPRECATION_SUPPRESS_KEY);
+			ConfigurationWarnings.add(this, log, "the use of attribute soap=true is discouraged. Please use the SoapWrapper instead", SuppressKey.DEPRECATION);
 
 			soapWrapper = SoapWrapper.getInstance();
 		}
 
 		if (StringUtils.isEmpty(getServiceNamespaceURI()) && StringUtils.isEmpty(getAddress()) && StringUtils.isEmpty(getSoapAction())) {
 			String msg = "You must specify either an address, soapAction or a serviceNamespaceURI";
-			ConfigurationWarnings.add(this, log, msg, SuppressKeys.DEPRECATION_SUPPRESS_KEY);
+			ConfigurationWarnings.add(this, log, msg, SuppressKey.DEPRECATION);
 		}
 		if (StringUtils.isNotEmpty(getServiceNamespaceURI()) && StringUtils.isNotEmpty(getAddress()) && StringUtils.isNotEmpty(getSoapAction())) {
 			String msg = "Please specify only one of either an address, soapAction or serviceNamespaceURI";

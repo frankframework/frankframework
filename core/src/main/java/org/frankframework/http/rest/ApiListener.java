@@ -36,7 +36,7 @@ import lombok.Setter;
 import org.frankframework.configuration.AdapterAware;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.DestinationType;
 import org.frankframework.core.HasPhysicalDestination;
@@ -182,7 +182,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 		}
 
 		if (getUriPattern().endsWith("/**")) {
-			ConfigurationWarnings.add(this, log, "When using /** patterns in an ApiListener the generated OpenAPI spec might be incomplete", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "When using /** patterns in an ApiListener the generated OpenAPI spec might be incomplete", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 
 		if (getConsumes() != MediaTypes.ANY) {
@@ -241,7 +241,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 
 		// Make sure allowedParameters or allowAll is explicitly set
 		if (allowedParameterSet.isEmpty() && allowAllParams == null) {
-			ConfigurationWarnings.add(this, log, "SECURITY RISK: All path parameters and query parameters will be copied into the session. Specify [allowedParameters] for your pipeline, or explicitly set [allowAllParams] to 'true'.", SuppressKeys.UNSAFE_ATTRIBUTE_SUPPRESS_KEY);
+			ConfigurationWarnings.add(this, log, "SECURITY RISK: All path parameters and query parameters will be copied into the session. Specify [allowedParameters] for your pipeline, or explicitly set [allowAllParams] to 'true'.", SuppressKey.UNSAFE_ATTRIBUTE);
 			allowAllParams = true;
 		}
 
@@ -249,7 +249,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 		Set<String> paramsFromBlacklist = new HashSet<>(allowedParameterSet);
 		paramsFromBlacklist.retainAll(RESERVED_NAMES);
 		if (!paramsFromBlacklist.isEmpty()) {
-			ConfigurationWarnings.add(this, log, "[allowedParameters] contains reserved names that are not allowed as HTTP parameter names, these are removed: [" + paramsFromBlacklist + "]", SuppressKeys.UNSAFE_ATTRIBUTE_SUPPRESS_KEY);
+			ConfigurationWarnings.add(this, log, "[allowedParameters] contains reserved names that are not allowed as HTTP parameter names, these are removed: [" + paramsFromBlacklist + "]", SuppressKey.UNSAFE_ATTRIBUTE);
 			allowedParameterSet.removeAll(paramsFromBlacklist);
 		}
 		if (StringUtils.isNotEmpty(getUriPattern())) {

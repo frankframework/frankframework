@@ -388,7 +388,7 @@ public class RunLarvaTests {
 				appender.minLogLevel = Level.DEBUG;
 				var logger = getLogger(loggerName);
 				logger.addAppender(appender);
-
+				logger.setLevel(Level.DEBUG);
 				return appender;
 			}
 

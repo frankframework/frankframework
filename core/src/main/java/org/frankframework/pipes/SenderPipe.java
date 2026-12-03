@@ -19,7 +19,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.ISender;
 import org.frankframework.core.ITransactionalStorage;
 import org.frankframework.core.IValidator;
@@ -47,7 +47,7 @@ public class SenderPipe extends MessageSendingPipe {
 		if (getMessageLog() == null && StringUtils.isEmpty(getStubFilename()) && !getSender().isSynchronous()
 				&& !(getSender() instanceof IbisLocalSender)
 				&& !(getSender() instanceof MessageStoreSender)) { // sender is asynchronous and not a local sender or messageStoreSender, but has no messageLog
-			boolean suppressIntegrityCheckWarning = ConfigurationWarnings.isSuppressed(SuppressKeys.INTEGRITY_CHECK_SUPPRESS_KEY, getAdapter());
+			boolean suppressIntegrityCheckWarning = ConfigurationWarnings.isSuppressed(SuppressKey.INTEGRITY_CHECK, getAdapter());
 			if (!suppressIntegrityCheckWarning) {
 				boolean legacyCheckMessageLog = AppConstants.getInstance(getConfigurationClassLoader()).getBoolean("messageLog.check", true);
 				if (!legacyCheckMessageLog) {
