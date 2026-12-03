@@ -16,8 +16,6 @@
 package org.frankframework.credentialprovider;
 
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.NoSuchElementException;
 import java.util.Properties;
@@ -31,8 +29,6 @@ import org.jspecify.annotations.Nullable;
 import io.fabric8.kubernetes.api.model.Secret;
 import io.fabric8.kubernetes.client.KubernetesClientException;
 import lombok.extern.java.Log;
-
-import org.frankframework.credentialprovider.util.Cache;
 
 /**
  * Credential provider that resolves auth aliases from a fixed set of named Kubernetes secrets.
@@ -50,8 +46,9 @@ import org.frankframework.credentialprovider.util.Cache;
  * the first secret that contains any key with the requested alias prefix is used.
  *
  * <p>Both individual secrets and the full alias discovery result are cached for
- * {@value AbstractKubernetesCredentialProvider#CACHE_DURATION_MILLIS} ms to limit calls
- * to the Kubernetes API.
+ * {@value AbstractKubernetesCredentialProvider#DEFAULT_CACHE_TTL_MILLIS} ms to limit calls
+ * to the Kubernetes API. You can override the cache duration by setting the property
+ * {@value AbstractKubernetesCredentialProvider#K8_CACHE_TTL_KEY} (in milliseconds). A value of -1 disables caching.
  * <p>
  * The credentials are cached for 60 seconds to prevent unnecessary calls to the Kubernetes API.
  */
@@ -61,9 +58,6 @@ public class KubernetesNamedSecretProvider extends AbstractKubernetesCredentialP
 	static final String K8_SECRET_NAMES_PROPERTY = "credentialFactory.kubernetes.secretNames";
 
 	private final Set<String> configuredSecretNames = new LinkedHashSet<>();
-
-	private final Cache<String, Secret, NoSuchElementException> secretCache = new Cache<>(CACHE_DURATION_MILLIS);
-	private final Cache<String, Set<String>, NoSuchElementException> configuredAliasesCache = new Cache<>(CACHE_DURATION_MILLIS);
 
 	@Override
 	protected void postInitialize(Properties properties) {
@@ -96,65 +90,26 @@ public class KubernetesNamedSecretProvider extends AbstractKubernetesCredentialP
 		warnIfAliasNameInvalid(alias);
 
 		final String aliasName = alias.getName();
-		final String prefix = aliasName + ".";
-
 		for (String configuredSecretName : configuredSecretNames) {
-			Secret secret = secretCache.computeIfAbsentOrExpired(configuredSecretName, this::getConfiguredSecretByName);
-			if (secret == null || secret.getData() == null || secret.getData().isEmpty()) {
-				continue;
-			}
-
-			boolean hasAnyKeyForAlias = secret.getData().keySet().stream().anyMatch(k -> k.startsWith(prefix));
-			if (hasAnyKeyForAlias) {
-				return new AuthAliasPrefixKubernetesSecret(alias, secret, prefix);
+			try {
+				return configuredAliases.computeIfAbsentOrExpired(aliasName, e -> {
+					return new KubernetesDataSecret(alias, getConfiguredSecretByName(configuredSecretName));
+				});
+			} catch (NoSuchElementException e) {
+				log.fine("alias [" + aliasName + "] not found in configured secret [" + configuredSecretName + "]");
 			}
 		}
 
 		throw new NoSuchElementException("alias [" + aliasName + "] not found in configured Kubernetes secrets " + configuredSecretNames);
 	}
 
-	@Override
-	public @NonNull Collection<String> getConfiguredAliases() {
-		Set<String> aliases = configuredAliasesCache.computeIfAbsentOrExpired("ALL", k -> discoverAliases());
-		if (aliases == null) {
-			return Set.of();
-		}
-		return Collections.unmodifiableSet(aliases);
-	}
-
-	private Set<String> discoverAliases() {
-		Set<String> result = new LinkedHashSet<>();
-
-		for (String configuredSecretName : configuredSecretNames) {
-			Secret secret = fetchSecretOrNull(configuredSecretName);
-			if (secret == null || secret.getData() == null || secret.getData().isEmpty()) {
-				continue;
-			}
-
-			for (String key : secret.getData().keySet()) {
-				int dot = key.indexOf('.');
-				if (dot > 0) {
-					result.add(key.substring(0, dot));
-				}
-			}
-		}
-
-		return result;
-	}
-
-	@Nullable
-	private Secret fetchSecretOrNull(String configuredSecretName) {
-		try {
-			return secretCache.computeIfAbsentOrExpired(configuredSecretName, this::getConfiguredSecretByName);
-		} catch (NoSuchElementException e) {
-			return null;
-		}
-	}
-
 	private Secret getConfiguredSecretByName(String secretName) throws NoSuchElementException {
 		Secret secret = readSecretByName(secretName);
 		if (secret == null) {
 			throw new NoSuchElementException("configured Kubernetes secret [" + secretName + "] not found in namespace [" + namespace + "]");
+		}
+		if (secret.getData() == null || secret.getData().isEmpty()) {
+
 		}
 		return secret;
 	}

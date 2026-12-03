@@ -15,7 +15,6 @@
 */
 package org.frankframework.credentialprovider;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Properties;
@@ -24,8 +23,6 @@ import org.jspecify.annotations.NonNull;
 
 import io.fabric8.kubernetes.api.model.Secret;
 import lombok.extern.java.Log;
-
-import org.frankframework.credentialprovider.util.Cache;
 
 /**
  * {@inheritClassDoc}
@@ -69,8 +66,6 @@ import org.frankframework.credentialprovider.util.Cache;
 @Log
 public class KubernetesCredentialFactory extends AbstractKubernetesCredentialProvider {
 
-	private final Cache<String, Secret, NoSuchElementException> configuredAliases = new Cache<>(CACHE_DURATION_MILLIS);
-
 	@Override
 	protected void postInitialize(Properties properties) {
 		log.info("fetching secrets from Kubernetes namespace " + namespace);
@@ -82,16 +77,7 @@ public class KubernetesCredentialFactory extends AbstractKubernetesCredentialPro
 	public @NonNull ISecret getSecret(@NonNull CredentialAlias alias) throws NoSuchElementException {
 		warnIfAliasNameInvalid(alias);
 
-		Secret secret = configuredAliases.computeIfAbsentOrExpired(alias.getName(), this::findSecretByName);
-		if (secret == null) {
-			throw new NoSuchElementException();
-		}
-		return new KubernetesSecret(alias, secret);
-	}
-
-	@Override
-	public @NonNull Collection<String> getConfiguredAliases() {
-		return configuredAliases.keySet();
+		return configuredAliases.computeIfAbsentOrExpired(alias.getName(), e -> new KubernetesSecret(alias, findSecretByName(e)));
 	}
 
 	private Secret findSecretByName(String aliasToRetrieve) throws NoSuchElementException {
