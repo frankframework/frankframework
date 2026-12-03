@@ -31,6 +31,10 @@ describe('Logging settings', () => {
     cy.visit('/#/logging/settings');
   });
 
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Logging settings').assertCompliance();
+  });
+
   it('Adding a log defenition', () => {
     cy.get('[data-cy="logging-settings__add-logger-button"]').click();
     cy.get('[data-cy="logging-add__logger-name__input"]').type('org.frankframework.cool.test');

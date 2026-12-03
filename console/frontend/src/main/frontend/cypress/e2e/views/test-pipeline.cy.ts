@@ -5,6 +5,10 @@ describe('Test a Pipeline', () => {
     cy.get('[data-cy=test-pipeline__config__input]').type('HTTP{enter}');
   });
 
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Test a Pipeline').assertCompliance();
+  });
+
   it('runs the ApiListener_SimpleGet adapter successfully', () => {
     cy.get('[data-cy=test-pipeline__adapter__input]').type('ApiListener_SimpleGet{enter}{ctrl}{enter}');
     cy.get('[data-cy=test-pipeline__alert]').should('have.text', 'SUCCESS');

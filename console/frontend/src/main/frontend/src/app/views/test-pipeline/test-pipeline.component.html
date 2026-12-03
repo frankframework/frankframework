@@ -22,7 +22,6 @@
                 <app-combobox
                   name="configuration"
                   id="configuration"
-                  data-cy-test-pipeline="selectConfig"
                   data-cy="test-pipeline__config__input"
                   [disabled]="!configurationsLoaded()"
                   [options]="configurationOptions()"
@@ -37,7 +36,6 @@
                 <app-combobox
                   name="adapters"
                   id="adapters"
-                  data-cy-test-pipeline="selectAdapter"
                   data-cy="test-pipeline__adapter__input"
                   [options]="adapterOptions"
                   [disabled]="selectedConfiguration === ''"
@@ -85,7 +83,6 @@
               </div>
               <div class="col-sm-4">
                 <input
-                  data-cy-test-pipeline="sessionKeyName"
                   class="form-control"
                   placeholder="Name"
                   type="text"
@@ -97,7 +94,6 @@
               </div>
               <div class="col-sm-5">
                 <input
-                  data-cy-test-pipeline="sessionKeyValue"
                   class="form-control"
                   placeholder="Value"
                   type="text"
@@ -131,7 +127,6 @@
               <label class="col-sm-3 control-label label-height-30" for="message">Message</label>
               <div class="col-sm-9">
                 <app-monaco-editor
-                  data-cy-test-pipeline="message"
                   id="message"
                   class="form-control"
                   data-cy="test-pipeline__message__input"
@@ -147,12 +142,7 @@
                 <button class="btn btn-info btn-w-m font-bold" type="button" (click)="reset()">Reset</button>
               </div>
               <div class="col-sm-3 m-t-md">
-                <button
-                  data-cy-test-pipeline="send"
-                  class="btn btn-primary btn-w-m font-bold"
-                  type="submit"
-                  [ladda]="processingMessage"
-                >
+                <button class="btn btn-primary btn-w-m font-bold" type="submit" [ladda]="processingMessage">
                   Send
                 </button>
               </div>
