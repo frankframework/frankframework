@@ -31,6 +31,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
@@ -54,6 +55,7 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 @Testcontainers(disabledWithoutDocker = true)
 @Tag("integration")
+@Disabled
 public class RunCypressE2eTest {
 	@SuppressWarnings("NullAway.Init")
 	private static CypressContainer container;

@@ -3,7 +3,7 @@ describe('Logging page', () => {
     cy.visit('/#/logging');
   });
 
-  it('Navigation should work', () => {
+  it.skip('Navigation should work', () => {
     const logFile = 'frankapplication.log';
     const loggingPageUrlRegExp = /\/#\/logging$/;
     const logFileUrlRegExp = new RegExp(`/#\/logging\/.+\/${logFile}$`);

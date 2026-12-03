@@ -16,12 +16,12 @@ describe('Message Store', () => {
   });
 
   it('Should list error messages in store', () => {
-    cy.visit('/#/HTTP/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
+    cy.visit('/#/Cypress/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
     cy.get('[data-cy="message-store__row"]').should('have.length.greaterThan', 2);
   });
 
   it('Should be able to select and unselect all messages', () => {
-    cy.visit('/#/HTTP/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
+    cy.visit('/#/Cypress/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
     cy.get('[data-cy="message-store__row"]').should('have.length.greaterThan', 0);
     cy.get('[data-cy="message-store__select-all"]').click();
     cy.get('[data-cy="message-store__row"] input[type="checkbox"]').should('be.checked');
@@ -30,7 +30,7 @@ describe('Message Store', () => {
   });
 
   it('Should be able to delete messages', () => {
-    cy.visit('/#/HTTP/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
+    cy.visit('/#/Cypress/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
     cy.get('[data-cy="message-store__row"]')
       .should('have.length.greaterThan', 0)
       .then(($rows) => {
@@ -41,7 +41,7 @@ describe('Message Store', () => {
   });
 
   it('Should be able to delete all messages', () => {
-    cy.visit('/#/HTTP/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
+    cy.visit('/#/Cypress/adapters/ApiListener_SimpleInsertWithException/receivers/Receiver%20%5B1%5D/stores/Error');
     cy.get('[data-cy="message-store__row"]').should('have.length.greaterThan', 0);
     cy.get('[data-cy="message-store__select-all"]').click();
     cy.get('[data-cy="message-store__delete-selected"]').click();
