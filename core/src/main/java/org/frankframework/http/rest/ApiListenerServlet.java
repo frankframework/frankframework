@@ -320,7 +320,9 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 				/*
 				 * Map queryParameters into messageContext
 				 */
-				pipelineSession.putAll(extractRequestParams(request, listener));
+				Map<String, Object> httpParams = extractRequestParams(request, listener);
+				pipelineSession.putAll(httpParams); // This is for legacy support
+				pipelineSession.put("HttpParameters", httpParams);
 
 				/*
 				 * Map headers into messageContext
@@ -335,7 +337,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 				 */
 				Message body = parseMessageFromRequest(request, response, listener, pipelineSession, remoteUser);
 				if (body == null) return; // Error reading request
-
+				pipelineSession.put("HttpHeaders", body.getContext().get("Header"));
 				/*
 				 * Compile Allow header
 				 */
