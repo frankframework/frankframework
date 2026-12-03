@@ -6,8 +6,8 @@ describe('Logging page', () => {
   it.skip('Navigation should work', () => {
     const logFile = 'frankapplication.log';
     const loggingPageUrlRegExp = /\/#\/logging$/;
-    const logFileUrlRegExp = new RegExp(`/#\/logging\/.+\/${logFile}$`);
-    const loggingPageAfterFileUrlRegExp = new RegExp(`/#\/logging\/.+logs#${logFile}$`);
+    const logFileUrlRegExp = new RegExp(`/#/logging/.+/${logFile}$`);
+    const loggingPageAfterFileUrlRegExp = new RegExp(`/#/logging/.+logs#${logFile}$`);
 
     cy.url().should('match', loggingPageUrlRegExp);
     cy.get('[data-cy="logging__search__input"]').type(logFile);
