@@ -26,7 +26,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.LinkedCaseInsensitiveMap;
@@ -168,7 +167,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 	}
 
 	@Override
-	public void putAll(@NotNull Map<? extends @NonNull String, ? extends @NonNull V> m) {
+	public void putAll(@NonNull Map<? extends @NonNull String, ? extends @NonNull V> m) {
 		m.forEach(this::put);
 	}
 
@@ -179,17 +178,17 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 	}
 
 	@Override
-	public @NotNull Set<@NonNull String> keySet() {
+	public @NonNull Set<@NonNull String> keySet() {
 		return new BackingKeySet();
 	}
 
 	@Override
-	public @NotNull Collection<@NonNull V> values() {
+	public @NonNull Collection<@NonNull V> values() {
 		return new BackingValueCollection();
 	}
 
 	@Override
-	public @NotNull Set<Entry<@NonNull String, @NonNull V>> entrySet() {
+	public @NonNull Set<Entry<@NonNull String, @NonNull V>> entrySet() {
 		return new BackingEntrySet();
 	}
 
@@ -200,13 +199,13 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 	}
 
 	@Override
-	public V compute(String key, @NotNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
+	public V compute(String key, @NonNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
 		return doWithKey(key, k -> backingMap.compute(k, remappingFunction),
 				(strKey, subMap) -> subMap.compute(strKey, remappingFunction));
 	}
 
 	@Override
-	public V computeIfPresent(String key, @NotNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
+	public V computeIfPresent(String key, @NonNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
 		return doWithKey(key, k -> backingMap.computeIfPresent(k, remappingFunction),
 				(strKey, subMap) -> subMap.computeIfPresent(strKey, remappingFunction));
 	}
@@ -253,12 +252,12 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		}
 
 		@Override
-		public Object @NotNull [] toArray() {
+		public Object @NonNull [] toArray() {
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		public <T> T @NotNull [] toArray(T @NotNull [] a) {
+		public <T> T @NonNull [] toArray(T @NonNull [] a) {
 			throw new UnsupportedOperationException();
 		}
 
@@ -268,17 +267,17 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		}
 
 		@Override
-		public boolean containsAll(@NotNull Collection<?> c) {
+		public boolean containsAll(@NonNull Collection<?> c) {
 			return c.stream().allMatch(this::contains);
 		}
 
 		@Override
-		public boolean addAll(@NotNull Collection<? extends S> c) {
+		public boolean addAll(@NonNull Collection<? extends S> c) {
 			throw new UnsupportedOperationException();
 		}
 
 		@Override
-		public boolean removeAll(@NotNull Collection<?> c) {
+		public boolean removeAll(@NonNull Collection<?> c) {
 			boolean modified = false;
 			for (Object o : c) {
 				modified |= remove(o);
@@ -287,7 +286,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		}
 
 		@Override
-		public boolean retainAll(@NotNull Collection<?> c) {
+		public boolean retainAll(@NonNull Collection<?> c) {
 			boolean modified = false;
 			for  (Object o : this) {
 				if (!c.contains(o)) {
@@ -303,12 +302,12 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		}
 
 		@Override
-		public @NotNull Iterator<S> iterator() {
+		public @NonNull Iterator<S> iterator() {
 			return stream().iterator();
 		}
 
 		@Override
-		public @NotNull Spliterator<S> spliterator() {
+		public @NonNull Spliterator<S> spliterator() {
 			return stream().spliterator();
 		}
 
