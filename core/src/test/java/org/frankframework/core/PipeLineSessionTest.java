@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doAnswer;
@@ -61,7 +61,9 @@ public class PipeLineSessionTest {
 		list.add("456");
 		list.add("789");
 
+		//noinspection OverwrittenKey
 		session.put("key1", "test");
+		//noinspection OverwrittenKey
 		session.put("key1", "test1"); // Overwrite a key
 		session.put("key2", new Message("test2"));
 		session.put("key3", "test3".getBytes());
@@ -179,7 +181,7 @@ public class PipeLineSessionTest {
 
 	@Test
 	public void testArray() {
-		assertTrue(session.get("key6") instanceof Object[]);
+		assertInstanceOf(Object[].class, session.get("key6"));
 		Object[] array = (Object[]) session.get("key6");
 		assertEquals(6, array.length);
 	}
@@ -575,7 +577,7 @@ public class PipeLineSessionTest {
 		session.put("nestedMap.field3", "value3");
 
 		// Act / Assert
-		assertSame(nestedMap, session.get("nestedMap"));
+		assertNotEquals(nestedMap, session.get("nestedMap")); // Not equals b/c sub-map has been modified with extra entry "field3"
 		assertEquals("value1", session.get("nestedMap.field1"));
 		assertEquals("value2", session.get("nestedMap.field2"));
 		assertEquals("value3", session.get("nestedMap.field3"));
