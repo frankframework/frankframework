@@ -54,14 +54,6 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		return value;
 	}
 
-	@SuppressWarnings({ "unchecked" })
-	public static <V> NestedLookupMap<V> of(Map<?, ?> otherMap) {
-		if (otherMap instanceof NestedLookupMap) {
-			return (NestedLookupMap<V>)otherMap;
-		}
-		return new NestedLookupMap<>((Map<String, V>) otherMap);
-	}
-
 	public NestedLookupMap() {
 		backingMap = new LinkedCaseInsensitiveMap<>();
 		subMaps = new LinkedCaseInsensitiveMap<>();
@@ -78,10 +70,13 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 
 	@Override
 	public boolean equals(Object obj) {
+		if (this == obj) return true;
 		if (obj instanceof NestedLookupMap<?> other) {
+			if (this.size() != other.size()) return false;
 			return backingMap.equals(other.backingMap) && subMaps.equals(other.subMaps);
 		}
 		if (obj instanceof Map<?, ?> other) {
+			if (this.size() != other.size()) return false;
 			return other.entrySet().stream().allMatch(entry -> entry.getValue().equals(this.get(entry.getKey())));
 		}
 		return false;
@@ -89,7 +84,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 
 	@Override
 	public int hashCode() {
-		return backingMap.hashCode() * 31 +  subMaps.hashCode();
+		return (int) (backingMap.hashCode() * 31L +  subMaps.hashCode());
 	}
 
 	@Override
@@ -108,7 +103,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 
 	protected <K, R> @Nullable R doWithKey(@Nullable K key, @NonNull Function<K, R> inThisMap, @NonNull BiFunction<String, NestedLookupMap<V>, R> inSubMap) {
 		if (!(key instanceof String strKey)) return null;
-		if (!strKey.contains(".") || backingMap.containsKey(key)) {
+		if (!strKey.contains(".")) {
 			return inThisMap.apply(key);
 		}
 		KeyParts parts = KeyParts.of(strKey);
@@ -160,9 +155,10 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 				(strKey, subMap) -> subMap.put(strKey, realValue));
 	}
 
+	@SuppressWarnings({ "SuspiciousMethodCalls", "unchecked" })
 	@Override
 	public @Nullable V remove(Object key) {
-		return doWithKey(key, backingMap::remove,
+		return doWithKey(key, k -> backingMap.containsKey(k) ? backingMap.remove(k) : (V)subMaps.remove(k),
 				(strKey, subMap) -> subMap.remove(strKey));
 	}
 

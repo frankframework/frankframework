@@ -1,12 +1,17 @@
 package org.frankframework.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCollection;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
@@ -75,6 +80,7 @@ class NestedLookupMapTest {
 				.containsKey("Nested.A")
 				.containsKey("NESTED.A")
 				.containsKey("nested.b")
+				.containsKey("nested")
 				.doesNotContainKey("a")
 				.doesNotContainKey("nested.nothing")
 				.doesNotContainKey("nested.b.nothing");
@@ -101,7 +107,8 @@ class NestedLookupMapTest {
 
 		// Act / Assert
 		assertNull(map.get(null));
-		assertNull(map.get(new Object()));
+		//noinspection SuspiciousMethodCalls
+		assertNull(map.get(new Object()), "NestedLookupMap must not contain key of non-String type");
 	}
 
 	@Test
@@ -112,6 +119,220 @@ class NestedLookupMapTest {
 
 		// Act / Assert
 		assertThat(map).doesNotContainKey(null);
+		//noinspection SuspiciousMethodCalls
 		assertFalse(map.containsKey(new Object()), "NestedLookupMap must not contain key of non-String type");
+	}
+
+	@Test
+	void testEquals1() {
+		// Arrange
+		Map<String, Object> map1 = new NestedLookupMap<>();
+		Map<String, Object> map2 = new NestedLookupMap<>();
+
+		fillMapForTest(map1);
+		fillMapForTest(map2);
+
+		// Act / Assert
+		assertMapsEqual(map1, map2);
+
+		// Test hashcode-equality only when both are instance of NestedLookupMap
+		assertEquals(map1.hashCode(), map2.hashCode());
+
+		map2.remove("b");
+		assertMapsNotEqual(map1, map2, false);
+
+		// Test hashcode-equality only when both are instance of NestedLookupMap
+		assertNotEquals(map1.hashCode(), map2.hashCode());
+
+		// Add a new key, should still be not equal
+		map2.put("e", 5);
+		assertMapsNotEqual(map1, map2, false);
+
+		// Test hashcode-equality only when both are instance of NestedLookupMap
+		// TODO: Why are these equal when maps are not? assertNotEquals(map1.hashCode(), map2.hashCode());
+	}
+
+	private static void assertMapsNotEqual(Map<String, Object> map1, Map<String, Object> map2, boolean expectKeySetEquals) {
+		assertNotEquals(map1, map2);
+		assertNotEquals(map2, map1); // Verify both ways
+
+		assertNotEquals(map1.entrySet(), map2.entrySet());
+		assertNotEquals(map2.entrySet(), map1.entrySet());
+
+		if (expectKeySetEquals) {
+			assertEquals(map1.keySet(), map2.keySet());
+			assertEquals(map2.keySet(), map1.keySet());
+		} else {
+			assertNotEquals(map1.keySet(), map2.keySet());
+			assertNotEquals(map2.keySet(), map1.keySet());
+		}
+
+		// do not test direct equality of values-collection unless both maps implement NestedLookupMap, HashMap value-collection doesn't implement equals() so will fail
+		if (map1 instanceof NestedLookupMap<Object> &&  map2 instanceof NestedLookupMap) {
+			assertNotEquals(map1.values(), map2.values());
+			assertNotEquals(map2.values(), map1.values());
+		}
+		assertThatCollection(map1.values()).doesNotContainSequence(map2.values());
+	}
+
+	private static void assertMapsEqual(Map<String, Object> map1, Map<String, Object> map2) {
+		assertEquals(map1, map2);
+		assertEquals(map2, map1); // Verify both ways
+
+		assertEquals(map1.entrySet(), map2.entrySet());
+		assertEquals(map2.entrySet(), map1.entrySet());
+		assertThatCollection(map1.entrySet()).containsExactlyElementsOf(map2.entrySet());
+
+		assertEquals(map1.keySet(), map2.keySet());
+		assertEquals(map2.keySet(), map1.keySet());
+		assertThatCollection(map1.keySet()).containsExactlyElementsOf(map2.keySet());
+
+		// do not test direct equality of values-collection unless both maps implement NestedLookupMap, HashMap value-collection doesn't implement equals() so will fail
+		if (map1 instanceof NestedLookupMap<Object> &&  map2 instanceof NestedLookupMap) {
+			assertEquals(map1.values(), map2.values());
+			assertEquals(map2.values(), map1.values());
+		}
+		assertThatCollection(map1.values()).containsExactlyElementsOf(map2.values());
+		assertThatCollection(map2.values()).containsExactlyElementsOf(map1.values());
+	}
+
+	@Test
+	void testEquals2() {
+		// Arrange
+		Map<String, Object> map1 = new NestedLookupMap<>();
+		Map<String, Object> map2 = new HashMap<>();
+
+		fillMapForTest(map1);
+		fillMapForTest(map2);
+
+		// Act / Assert
+		assertMapsEqual(map1, map2);
+
+		// Remove a key to make maps not equal
+		map2.remove("b");
+		assertMapsNotEqual(map1, map2, false);
+
+		// Add a new key, should still be not equal
+		map2.put("e", 5);
+		assertMapsNotEqual(map1, map2, false);
+	}
+
+	@Test
+	void testEquals3() {
+		// Arrange
+		Map<String, Object> map = new NestedLookupMap<>();
+		fillMapForTest(map);
+
+		// Act / Assert
+		//noinspection EqualsWithItself
+		assertEquals(map, map);
+	}
+
+	@Test
+	void testEquals4() {
+		// Arrange
+		Map<String, Object> map1 = new NestedLookupMap<>();
+		fillMapForTest(map1);
+
+		// Act // Assert
+		assertNotEquals(Set.of(), map1); // should not match
+	}
+
+	@Test
+	void testEquals5() {
+		// Arrange
+		Map<String, Object> map1 = new NestedLookupMap<>();
+		Map<String, Object> map2 = new HashMap<>();
+		fillMapForTest(map1);
+		fillMapForTest(map2);
+
+		assertMapsEqual(map1, map2);
+
+		Object previous1 = map2.put("a", 5);// Change top-level entry
+		assertMapsNotEqual(map1, map2, true);
+		assertEquals(1, previous1);
+
+		fillMapForTest(map2);
+		Object previous2 = map2.put("nested.c", 5);// Change nested entry
+		assertMapsNotEqual(map1, map2, true);
+		assertEquals(3, previous2);
+	}
+
+	@Test
+	void testContainsKeyAndRemove() {
+		// Arrange
+		Map<String, Object> map = new NestedLookupMap<>();
+		fillMapForTest(map);
+
+		// Act // Assert
+		assertThat(map).containsKey("a")
+				.containsKey("nested.c")
+				.containsKey("nested")
+		;
+
+		// Act
+		Object a = map.remove("a");
+
+		// Assert
+		assertThat(map).doesNotContainKey("a");
+		assertEquals(1, a);
+
+		// Act
+		Object c = map.remove("nested.c");
+
+		// Assert
+		assertThat(map).doesNotContainKey("nested.c")
+				.containsKey("nested");
+		assertEquals(3, c);
+
+		// Act
+		Object nested = map.remove("nested");
+
+		// Assert
+		assertThat(map).doesNotContainKey("nested");
+		//noinspection unchecked
+		Map<String,?> nestedMap = assertInstanceOf(Map.class, nested);
+		assertThat(nestedMap).containsKey("d"); // Should give the sub-key, not full key!
+	}
+
+	@Test
+	void testCopyConstructor() {
+		// Arrange
+		Map<String, Object> map1 = new HashMap<>();
+		fillMapForTest(map1);
+
+		// Act
+		Map<String, Object> map2 = new NestedLookupMap<>(map1);
+
+		// Assert
+		assertMapsEqual(map1, map2);
+	}
+
+	@Test
+	void testToString() {
+		// Arrange
+		Map<String, Object> map = new NestedLookupMap<>();
+		fillMapForTest(map);
+
+		// Act
+		String resultMap = map.toString();
+		String resultEntrySet = map.entrySet().toString();
+		String resultKeySet = map.keySet().toString();
+		String resultValues = map.values().toString();
+
+		// Assert
+		assertEquals("{a=1, b=2, nested.c=3, nested.d=4}", resultMap);
+		assertEquals("[a=1, b=2, nested.c=3, nested.d=4]", resultEntrySet);
+		assertEquals("[a, b, nested.c, nested.d]", resultKeySet);
+		assertEquals("[1, 2, 3, 4]", resultValues);
+
+	}
+
+	void fillMapForTest(Map<String, Object> map) {
+		map.clear();
+		map.put("a", 1);
+		map.put("b", 2);
+		map.put("nested.c", 3);
+		map.put("nested.d", 4);
 	}
 }

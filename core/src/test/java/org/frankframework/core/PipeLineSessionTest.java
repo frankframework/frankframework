@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -573,11 +574,19 @@ public class PipeLineSessionTest {
 		nestedMap.put("field1", "value1");
 		nestedMap.put("field2", "value2");
 
+		// Act
 		session.put("nestedMap", nestedMap);
+
+		// Act / Assert
+		assertNotSame(nestedMap, session.get("nestedMap"));
+		assertEquals(nestedMap, session.get("nestedMap")); // Not same, but still equals
+
+		// Act
 		session.put("nestedMap.field3", "value3");
 
 		// Act / Assert
 		assertNotEquals(nestedMap, session.get("nestedMap")); // Not equals b/c sub-map has been modified with extra entry "field3"
+
 		assertEquals("value1", session.get("nestedMap.field1"));
 		assertEquals("value2", session.get("nestedMap.field2"));
 		assertEquals("value3", session.get("nestedMap.field3"));
