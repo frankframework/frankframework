@@ -7,7 +7,6 @@ import {
   Signal,
   WritableSignal,
   ChangeDetectionStrategy,
-  isDevMode,
 } from '@angular/core';
 import { filter, first, Subscription } from 'rxjs';
 import {
@@ -57,9 +56,6 @@ import { PagesFooterComponent } from './components/pages/pages-footer/pages-foot
 // @ts-expect-error pace-js does not have types
 import Pace from 'pace-js';
 import { faExclamationCircle } from '@fortawesome/free-solid-svg-icons';
-
-// TODO only import & run in dev
-import axe from 'axe-core';
 
 @Component({
   selector: 'app-root',
@@ -162,10 +158,6 @@ export class AppComponent implements OnInit, OnDestroy {
       }
       this.isLoginView = false;
       this.renderer.removeClass(document.body, 'gray-bg');
-
-      if (isDevMode()) {
-        this.runAxeTester();
-      }
     });
 
     this.reloadSubscription = this.appService.reload$.subscribe(() => this.onAppReload());
@@ -614,24 +606,5 @@ export class AppComponent implements OnInit, OnDestroy {
           .then(() => this.appService.triggerReload());
       },
     });
-  }
-
-  private runAxeTester(): void {
-    axe
-      .run()
-      .then((results) => {
-        if (results.violations.length === 0) {
-          console.log('No accessibility violations found.');
-          return;
-        }
-
-        for (const violation of results.violations) {
-          const { id, impact, description, helpUrl, nodes } = violation;
-          console.error(`Accessibility violation: [${impact}] ${id} - ${description}\n${helpUrl}\n`, nodes);
-        }
-      })
-      .catch((error) => {
-        console.error('Something bad happened:', error.message);
-      });
   }
 }

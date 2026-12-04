@@ -10,6 +10,7 @@
   },
   "devDependencies": {
     "cypress": "^16.3.0",
+    "cypress-accessibility-checker": "^4.0.35",
     "cypress-multi-reporters": "^2.1.0",
     "mocha": "^12.0.3",
     "mochawesome": "^8.1.1",

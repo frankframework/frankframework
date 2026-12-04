@@ -4,6 +4,7 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   cypress: true
+  cypress-accessibility-checker: set this to true or false
   edgedriver: false
   esbuild: false
   geckodriver: false
