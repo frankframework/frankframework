@@ -133,7 +133,8 @@ public class PushingJmsListener extends AbstractJmsListener implements IPortConn
 	@Override
 	public RawMessageWrapper<@NonNull Message> wrapRawMessage(@NonNull Message rawMessage, @NonNull PipeLineSession session) {
 		Map<String, Object> messageProperties = extractMessageProperties(rawMessage);
-		session.putAll(messageProperties);
+		session.putAll(messageProperties); // For legacy
+		session.put("JmsProperties", messageProperties);
 		return new RawMessageWrapper<>(rawMessage, session.getMessageId(), session.getCorrelationId());
 	}
 
