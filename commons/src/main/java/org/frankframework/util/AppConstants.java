@@ -32,8 +32,9 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>When an instance is created, it tries to load the properties file specified
  * by the <code>propertiesFileName</code> field</p>.
- * <p>If a property exits with the name <code>ADDITIONAL.PROPERTIES.FILE</code>
- * that file is loaded also</p>
+ * <p>If a property exists with the name <code>ADDITIONAL.PROPERTIES.FILE</code>,
+ * the comma-separated files it lists are loaded also, in the listed order, so later files override earlier ones.
+ * Each file can be in <code>.properties</code>, <code>.yml</code> or <code>.yaml</code> format.</p>
  *
  * <p>
  *     There is a global instance that can be retrieved with {@link AppConstants#getInstance()}, and an
