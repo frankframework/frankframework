@@ -77,9 +77,16 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		}
 		if (obj instanceof Map<?, ?> other) {
 			if (this.size() != other.size()) return false;
-			return other.entrySet().stream().allMatch(entry -> entry.getValue().equals(this.get(entry.getKey())));
+			return other.entrySet().stream().allMatch(this::containsEnty);
 		}
 		return false;
+	}
+
+	public boolean containsEnty(@NonNull Entry<?, ?> entry) {
+		if (entry.getValue() == null) {
+			return containsKey(entry.getKey()) && get(entry.getKey()) == null;
+		}
+		return entry.getValue().equals(this.get(entry.getKey()));
 	}
 
 	@Override
@@ -361,14 +368,16 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 			if (!(o instanceof Map.Entry<?,?> entry)) {
 				return false;
 			}
-			if (backingMap.entrySet().contains(entry)) {
-				return true;
-			}
-			V v = NestedLookupMap.this.get(entry.getKey());
-			if (v == null) {
+			Object key = entry.getKey();
+			if (!NestedLookupMap.this.containsKey(key)) {
 				return false;
 			}
-			return v.equals(entry.getValue());
+			Object value = entry.getValue();
+			V v = NestedLookupMap.this.get(key);
+			if (v == null) {
+				return value == null;
+			}
+			return v.equals(value);
 		}
 
 		@Override
@@ -382,7 +391,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		@Override
 		@NonNull
 		Entry<String, V> mapItem(String key, Entry<String, V> item) {
-			return Map.entry(key + "." + item.getKey(), item.getValue());
+			return new NullableEntry<>(key + "." + item.getKey(), item.getValue());
 		}
 
 		@Override
@@ -402,7 +411,6 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 
 		@Override
 		public boolean contains(Object o) {
-			if (o == null) return false;
 			@SuppressWarnings("unchecked")
 			V v = (V)o;
 			return backingMap.containsValue(v) || subMaps.values().stream().anyMatch(map -> map.containsValue(v));
@@ -432,4 +440,23 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		}
 	}
 
+	/**
+	 * Needed because {@link Map#entry(Object, Object)} does not allow {@code null} values...
+	 */
+	private record NullableEntry<V>(@NonNull String key, @Nullable V value) implements Map.Entry<String, V>, Serializable {
+		@Override
+		public @NonNull String getKey() {
+			return key;
+		}
+
+		@Override
+		public @Nullable V getValue() {
+			return value;
+		}
+
+		@Override
+		public @Nullable V setValue(@Nullable V value) {
+			throw new UnsupportedOperationException();
+		}
+	}
 }

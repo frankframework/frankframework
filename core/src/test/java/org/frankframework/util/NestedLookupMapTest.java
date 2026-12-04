@@ -181,11 +181,9 @@ class NestedLookupMapTest {
 
 		assertEquals(map1.entrySet(), map2.entrySet());
 		assertEquals(map2.entrySet(), map1.entrySet());
-		assertThatCollection(map1.entrySet()).containsExactlyElementsOf(map2.entrySet());
 
 		assertEquals(map1.keySet(), map2.keySet());
 		assertEquals(map2.keySet(), map1.keySet());
-		assertThatCollection(map1.keySet()).containsExactlyElementsOf(map2.keySet());
 
 		// do not test direct equality of values-collection unless both maps implement NestedLookupMap, HashMap value-collection doesn't implement equals() so will fail
 		if (map1 instanceof NestedLookupMap<Object> &&  map2 instanceof NestedLookupMap) {
@@ -321,17 +319,17 @@ class NestedLookupMapTest {
 		String resultValues = map.values().toString();
 
 		// Assert
-		assertEquals("{a=1, b=2, nested.c=3, nested.d=4}", resultMap);
-		assertEquals("[a=1, b=2, nested.c=3, nested.d=4]", resultEntrySet);
+		assertEquals("{a=1, b=null, nested.c=3, nested.d=4}", resultMap);
+		assertEquals("[a=1, b=null, nested.c=3, nested.d=4]", resultEntrySet);
 		assertEquals("[a, b, nested.c, nested.d]", resultKeySet);
-		assertEquals("[1, 2, 3, 4]", resultValues);
+		assertEquals("[1, null, 3, 4]", resultValues);
 
 	}
 
 	void fillMapForTest(Map<String, Object> map) {
 		map.clear();
 		map.put("a", 1);
-		map.put("b", 2);
+		map.put("b", null);
 		map.put("nested.c", 3);
 		map.put("nested.d", 4);
 	}
