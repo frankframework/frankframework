@@ -5,8 +5,10 @@
   "scripts": {
     "postinstall": "cypress install",
     "cypress:open": "cypress open",
+    "cypress:open-new": "cypress open --config baseUrl=http://localhost:8080",
     "cypress:run": "cypress run",
-    "cypress:ci": "cypress run --config baseUrl=http://localhost:8080/iaf-test/iaf/gui"
+    "cypress:ci": "cypress run --config baseUrl=http://localhost:8080/iaf-test/iaf/gui",
+    "cypress:new": "cypress run --config baseUrl=http://localhost:8080"
   },
   "devDependencies": {
     "cypress": "^16.3.0",

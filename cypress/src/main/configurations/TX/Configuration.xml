@@ -1,0 +1,5 @@
+<Configuration>
+	<Include ref="TransactionTimeoutHandling.xml"/>
+	<Include ref="TransactionHandlingMandatorySubAdapter.xml"/>
+	<Include ref="MonitorConfig.xml"/>
+</Configuration>
