@@ -18,6 +18,7 @@ package org.frankframework.resourcelocator;
 import java.lang.reflect.Method;
 import java.sql.Driver;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
@@ -47,6 +48,8 @@ public class ObjectCreator {
 		String type = resource.getType();
 		Class<?> clazz = ClassUtils.loadClass(type);
 
+		log.debug("required class [{}] provided class [{}] found interfaces: {}", lookupClass.getName(), type, getInterfaces(clazz));
+
 		if(lookupClass.isAssignableFrom(DataSource.class) && Driver.class.isAssignableFrom(clazz)) { // It's also possible to use the native drivers instead of the DataSources directly.
 			return (O) loadDataSourceThroughDriver(clazz, resource, properties);
 		}
@@ -56,6 +59,13 @@ public class ObjectCreator {
 		}
 
 		throw new IllegalStateException("class is not of required type ["+type+"]");
+	}
+
+	protected static String getInterfaces(Class<?> clazz) {
+		return org.apache.commons.lang3.ClassUtils.getAllInterfaces(clazz)
+				.stream()
+				.map(Class::getName)
+				.collect(Collectors.joining(", ", "[", "]"));
 	}
 
 	/**

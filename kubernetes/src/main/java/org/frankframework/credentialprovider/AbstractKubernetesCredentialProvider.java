@@ -102,6 +102,7 @@ public abstract class AbstractKubernetesCredentialProvider implements ISecretPro
 		String defaultNamespace = Optional.ofNullable(client.getNamespace()).orElse(DEFAULT_NAMESPACE);
 		namespace = properties.getProperty(K8_NAMESPACE_PROPERTY, defaultNamespace);
 		int cacheTTL = Integer.parseInt(properties.getProperty(K8_CACHE_TTL_KEY, String.valueOf(DEFAULT_CACHE_TTL_MILLIS)));
+		log.fine("Using namespace [%s] and setting secret-cache TTL to [%d] ms".formatted(namespace, cacheTTL));
 		configuredAliases = new Cache<>(cacheTTL);
 
 		String k8Username = properties.getProperty(K8_USERNAME, null);
@@ -109,11 +110,17 @@ public abstract class AbstractKubernetesCredentialProvider implements ISecretPro
 		String k8MasterURL = properties.getProperty(K8_MASTER_URL, null);
 
 		Config config = client.getConfiguration();
-		if (k8Username != null) config.setUsername(k8Username);
-		if (k8Passwd != null) config.setPassword(k8Passwd);
+		if (k8Username != null) {
+			config.setUsername(k8Username);
+			log.fine("Overwriting Kubernetes username: " + k8Username);
+		}
+		if (k8Passwd != null) {
+			config.setPassword(k8Passwd);
+			log.fine("Overwriting Kubernetes password");
+		}
 		if (k8MasterURL != null) {
 			config.setMasterUrl(k8MasterURL);
-			log.info("Using Kubernetes master URL: " + k8MasterURL);
+			log.info("Overwriting Kubernetes master URL: " + k8MasterURL);
 		}
 	}
 

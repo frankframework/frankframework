@@ -70,7 +70,12 @@ public class KubernetesCredentialFactory extends AbstractKubernetesCredentialPro
 	protected void postInitialize(Properties properties) {
 		log.info("fetching secrets from Kubernetes namespace " + namespace);
 		List<Secret> secrets = getSecretsFromKubernetes();
-		log.info("found " + secrets.size() + " secrets in namespace " + namespace);
+
+		if (secrets.isEmpty()) {
+			log.warning("no secrets found in namespace: " + namespace);
+		} else {
+			log.info("found " + secrets.size() + " secrets in namespace " + namespace);
+		}
 	}
 
 	@Override
@@ -88,10 +93,6 @@ public class KubernetesCredentialFactory extends AbstractKubernetesCredentialPro
 	}
 
 	protected synchronized List<Secret> getSecretsFromKubernetes() {
-		List<Secret> secrets = client.secrets().inNamespace(namespace).list().getItems();
-		if (secrets.isEmpty()) {
-			log.warning("no secrets found in namespace: " + namespace);
-		}
-		return secrets;
+		return client.secrets().inNamespace(namespace).list().getItems();
 	}
 }

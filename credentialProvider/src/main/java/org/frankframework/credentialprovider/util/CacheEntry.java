@@ -17,6 +17,13 @@ package org.frankframework.credentialprovider.util;
 
 import org.jspecify.annotations.Nullable;
 
+/**
+ * A cache entry that holds a value and its expiry time.
+ * The value can be null, and the expiry time is represented in milliseconds.
+ * <p />
+ * When the expiry time is -1, the entry never expires.
+ * When the expiry time is 0, the entry is considered expired.
+ */
 public class CacheEntry<V> {
 
 	private @Nullable V value;
@@ -26,13 +33,13 @@ public class CacheEntry<V> {
 		expiry = 0L; // make sure it is expired;
 	}
 
-	public CacheEntry(V value, int timeToLiveMillis) {
+	public CacheEntry(@Nullable V value, int timeToLiveMillis) {
 		this.value = value;
-		expiry = System.currentTimeMillis()+timeToLiveMillis;
+		expiry = (timeToLiveMillis == -1) ? timeToLiveMillis : System.currentTimeMillis() + timeToLiveMillis;
 	}
 
 	public boolean isExpired() {
-		return System.currentTimeMillis() > expiry;
+		return expiry != -1 && System.currentTimeMillis() > expiry;
 	}
 
 	public @Nullable V getValue() {
@@ -41,6 +48,6 @@ public class CacheEntry<V> {
 
 	public void update(@Nullable V value, int timeToLiveMillis) {
 		this.value = value;
-		expiry = System.currentTimeMillis()+timeToLiveMillis;
+		expiry = timeToLiveMillis == -1 ? -1 : System.currentTimeMillis() + timeToLiveMillis;
 	}
 }
