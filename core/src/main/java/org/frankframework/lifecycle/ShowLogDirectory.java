@@ -106,7 +106,7 @@ public class ShowLogDirectory implements ApplicationContextAware {
 		return chain;
 	}
 
-	private boolean readAllowed(String directory) {
+	protected boolean readAllowed(String directory) {
 		return FileUtils.readAllowed(FileViewer.permissionRules, directory, BusMessageUtils::hasAnyRole);
 	}
 
