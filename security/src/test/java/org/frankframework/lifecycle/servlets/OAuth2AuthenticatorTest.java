@@ -14,12 +14,15 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.ClientRegistrations;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 
 import org.frankframework.credentialprovider.ICredentials;
+import org.frankframework.util.SpringUtils;
 
 public class OAuth2AuthenticatorTest extends ServletAuthenticatorTest<OAuth2Authenticator> {
 
@@ -46,6 +49,38 @@ public class OAuth2AuthenticatorTest extends ServletAuthenticatorTest<OAuth2Auth
 		// Assert
 		assertArrayEquals(new String[]{ "/iaf/gui/*" }, authenticator.getPrivateEndpoints().toArray());
 		assertEquals("{baseUrl}/iaf/gui/oauth2/code/{registrationId}", authenticator.getRedirectUri());
+	}
+
+	@Test
+	void consoleAndApiGroupsKeepTheirOwnOidcRegistrations() throws Exception {
+		ClientRegistrationRepository console = configureLogin("/iaf/gui");
+		ClientRegistrationRepository portal = configureLogin("/api/portal");
+		ClientRegistrationRepository reports = configureLogin("/api/reports");
+
+		assertEquals("{baseUrl}/iaf/gui/oauth2/code/{registrationId}", console.findByRegistrationId("custom").getRedirectUri());
+		assertEquals("{baseUrl}/api/portal/oauth2/code/{registrationId}", portal.findByRegistrationId("custom").getRedirectUri());
+		assertEquals("{baseUrl}/api/reports/oauth2/code/{registrationId}", reports.findByRegistrationId("custom").getRedirectUri());
+	}
+
+	private ClientRegistrationRepository configureLogin(String path) throws Exception {
+		OAuth2Authenticator login = new OAuth2Authenticator();
+		SpringUtils.autowireByType(applicationContext, login);
+		login.setProvider("custom");
+		login.setScopes("openid,profile");
+		login.setAuthorizationUri("https://idp.example/auth");
+		login.setTokenUri("https://idp.example/token");
+		login.setJwkSetUri("https://idp.example/certs");
+		login.setClientId("clientID");
+		login.setClientSecret("clientSecret");
+
+		ServletConfiguration config = createServletConfiguration();
+		config.setUrlMapping(path + "/*");
+		config.setSecurityRoles(new String[]{ "IbisAdmin" });
+		login.registerServlet(config);
+
+		HttpSecurity http = createHttpSecurity();
+		login.configureHttpSecurity(http);
+		return http.getSharedObject(ClientRegistrationRepository.class);
 	}
 
 	@Test
