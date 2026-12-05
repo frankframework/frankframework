@@ -23,11 +23,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 
 import lombok.Setter;
+import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.lifecycle.DynamicRegistration.Servlet;
 import org.frankframework.lifecycle.servlets.ServletConfiguration;
 import org.frankframework.util.SpringUtils;
 
+@Log4j2
 public class ServletRegisteringPostProcessor implements BeanPostProcessor, ApplicationContextAware {
 
 	private @Setter ApplicationContext applicationContext;
@@ -38,6 +40,7 @@ public class ServletRegisteringPostProcessor implements BeanPostProcessor, Appli
 		if(bean instanceof Servlet servlet) {
 			ServletConfiguration config = SpringUtils.createBean(applicationContext);
 			config.fromServlet(servlet);
+			log.debug("register dynamically loaded Servlet with class [{}]{}", bean::getClass, config::toString);
 			servletManager.register(config);
 		}
 

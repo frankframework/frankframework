@@ -16,6 +16,7 @@
 package org.frankframework.credentialprovider;
 
 import java.net.URL;
+import java.util.Collection;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Properties;
@@ -29,6 +30,7 @@ import io.fabric8.kubernetes.client.KubernetesClientBuilder;
 import io.fabric8.kubernetes.client.KubernetesClientException;
 import lombok.extern.java.Log;
 
+import org.frankframework.credentialprovider.util.Cache;
 import org.frankframework.util.Environment;
 
 /**
@@ -57,12 +59,14 @@ public abstract class AbstractKubernetesCredentialProvider implements ISecretPro
 	static final String K8_PASSWORD = "credentialFactory.kubernetes.password";
 	static final String K8_MASTER_URL = "credentialFactory.kubernetes.masterUrl";
 	static final String K8_NAMESPACE_PROPERTY = "credentialFactory.kubernetes.namespace";
+	static final String K8_CACHE_TTL_KEY = "credentialFactory.kubernetes.cacheTTL";
 	static final String DEFAULT_NAMESPACE = "default";
 
-	static final int CACHE_DURATION_MILLIS = 60_000;
+	static final int DEFAULT_CACHE_TTL_MILLIS = 60_000;
 
 	protected String namespace;
 	protected KubernetesClient client;
+	protected Cache<String, ISecret, NoSuchElementException> configuredAliases;
 
 	@Override
 	public final void initialize() {
@@ -97,17 +101,26 @@ public abstract class AbstractKubernetesCredentialProvider implements ISecretPro
 	private void configureClient(Properties properties) {
 		String defaultNamespace = Optional.ofNullable(client.getNamespace()).orElse(DEFAULT_NAMESPACE);
 		namespace = properties.getProperty(K8_NAMESPACE_PROPERTY, defaultNamespace);
+		int cacheTTL = Integer.parseInt(properties.getProperty(K8_CACHE_TTL_KEY, String.valueOf(DEFAULT_CACHE_TTL_MILLIS)));
+		log.fine("Using namespace [%s] and setting secret-cache TTL to [%d] ms".formatted(namespace, cacheTTL));
+		configuredAliases = new Cache<>(cacheTTL);
 
 		String k8Username = properties.getProperty(K8_USERNAME, null);
 		String k8Passwd = properties.getProperty(K8_PASSWORD, null);
 		String k8MasterURL = properties.getProperty(K8_MASTER_URL, null);
 
 		Config config = client.getConfiguration();
-		if (k8Username != null) config.setUsername(k8Username);
-		if (k8Passwd != null) config.setPassword(k8Passwd);
+		if (k8Username != null) {
+			config.setUsername(k8Username);
+			log.fine("Overwriting Kubernetes username: " + k8Username);
+		}
+		if (k8Passwd != null) {
+			config.setPassword(k8Passwd);
+			log.fine("Overwriting Kubernetes password");
+		}
 		if (k8MasterURL != null) {
 			config.setMasterUrl(k8MasterURL);
-			log.info("Using Kubernetes master URL: " + k8MasterURL);
+			log.info("Overwriting Kubernetes master URL: " + k8MasterURL);
 		}
 	}
 
@@ -131,6 +144,11 @@ public abstract class AbstractKubernetesCredentialProvider implements ISecretPro
 		} catch (NoSuchElementException e) {
 			return false;
 		}
+	}
+
+	@Override
+	public @NonNull Collection<String> getConfiguredAliases() {
+		return configuredAliases.keySet();
 	}
 
 	/**

@@ -16,10 +16,9 @@
 package org.frankframework.credentialprovider.util;
 
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-
-import org.jspecify.annotations.Nullable;
 
 public class Cache<K,V,E extends Exception> {
 
@@ -31,14 +30,18 @@ public class Cache<K,V,E extends Exception> {
 		delegate = new ConcurrentHashMap<>();
 	}
 
-	@Nullable
 	public V computeIfAbsentOrExpired(K key, ThrowingFunction<K,V,E> valueSupplier) throws E {
 		CacheEntry<V> entry = delegate.computeIfAbsent(key, k -> new CacheEntry<>());
 		synchronized (entry) {
 			if (entry.isExpired()) {
 				entry.update(valueSupplier.apply(key), timeToLiveMillis);
 			}
-			return entry.getValue();
+			V value = entry.getValue();
+			if (value == null) {
+				throw new NoSuchElementException("no value for key [" + key + "]");
+			}
+
+			return value;
 		}
 	}
 

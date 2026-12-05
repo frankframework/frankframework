@@ -16,9 +16,10 @@
 package org.frankframework.credentialprovider;
 
 import java.util.Base64;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.StringUtils;
-import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import io.fabric8.kubernetes.api.model.Secret;
 import lombok.extern.java.Log;
@@ -35,36 +36,26 @@ import lombok.extern.java.Log;
  * <p>Returns {@code null} if the field name is blank or no matching key exists in the secret.
  */
 @Log
-public class AuthAliasPrefixKubernetesSecret extends org.frankframework.credentialprovider.Secret {
+public class KubernetesDataSecret extends MapSecret {
 
-	private final Secret secret;
-	private final String prefix;
-
-	AuthAliasPrefixKubernetesSecret(CredentialAlias alias, Secret secret, String prefix) {
-		super(alias);
-		this.secret = secret;
-		this.prefix = prefix;
+	KubernetesDataSecret(CredentialAlias alias, Secret secret) {
+		super(alias, convertSecretData(alias, secret));
 	}
 
-	@Override
-	public @Nullable String getField(@Nullable String fieldname) {
-		if (StringUtils.isEmpty(fieldname)) {
-			return null;
+	private static @NonNull Map<String, String> convertSecretData(CredentialAlias alias, Secret secret) {
+		if (secret.getData() == null || secret.getData().isEmpty()) {
+			throw new IllegalStateException("no secret data found for alias [" + alias.getName() + "]");
 		}
 
-		String fullKey = prefix + fieldname;
-		String found = secret.getData() != null ? secret.getData().get(fullKey) : null;
-		if (StringUtils.isEmpty(found)) {
-			log.info("no value found for alias ["+getAlias()+"] field ["+fieldname+"] (fullKey ["+fullKey+"])");
-			return null;
-		}
-
-		return new String(Base64.getDecoder().decode(found));
+		return secret.getData().entrySet().stream()
+				.filter(e -> e.getKey().equals(alias.getName()) || e.getKey().startsWith(alias.getName() + "."))
+				.map(e -> Map.entry(e.getKey().replaceFirst("\\.", "/"), new String(Base64.getDecoder().decode(e.getValue()))))
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 	}
 
 	@Override
 	public String toString() {
 		return getClass().getSimpleName() + "@" + Integer.toHexString(hashCode()) +
-				" alias [" + getAlias() + "] prefix [" + prefix + "]";
+				" alias [" + getAlias() + "]";
 	}
 }
