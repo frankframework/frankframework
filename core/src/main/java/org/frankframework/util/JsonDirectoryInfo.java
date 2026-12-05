@@ -18,7 +18,9 @@ package org.frankframework.util;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.function.Predicate;
 
 import jakarta.json.Json;
 import jakarta.json.JsonArrayBuilder;
@@ -29,59 +31,74 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 
 public class JsonDirectoryInfo {
-	private final File directory;
+	private final Path directory;
 	private final String wildcard;
 	private final boolean showDirectories;
 	private final int maxItems;
 	private int totalFilesAndFoldersFound;
+	private final Predicate<String> isUserInRole;
 
-	public JsonDirectoryInfo(String directory, String wildcard, boolean showDirectories, int maxItems) throws IOException {
-		this(new File(directory), wildcard, showDirectories, maxItems);
+	public JsonDirectoryInfo(Path directory, String wildcard, boolean showDirectories, int maxItems) throws IOException {
+		this(directory, wildcard, showDirectories, maxItems, e -> true);
 	}
 
-	public JsonDirectoryInfo(File directory, String wildcard, boolean showDirectories, int maxItems) throws IOException {
-		if(!Files.exists(directory.toPath()) || !Files.isDirectory(directory.toPath())) {
-			throw new IOException("path ["+directory.getCanonicalPath()+"] does not exist or is not a valid directory");
+	public JsonDirectoryInfo(Path directory, String wildcard, boolean showDirectories, int maxItems, Predicate<String> isUserInRole) throws IOException {
+		if(!Files.exists(directory) || !Files.isDirectory(directory)) {
+			throw new IOException("path ["+directory.toAbsolutePath()+"] does not exist or is not a valid directory");
 		}
 
 		this.directory = directory;
 		this.wildcard = StringUtils.isEmpty(wildcard) ? "*.*" : wildcard;
 		this.showDirectories = showDirectories;
 		this.maxItems = Math.max(-1, maxItems);
+		this.isUserInRole = isUserInRole;
 	}
 
-	private JsonObjectBuilder fileInfo(File file) {
-		return fileInfo(file, file.getName());
+	private JsonObjectBuilder fileInfo(Path file) {
+		return fileInfo(file, file.getFileName().toString());
 	}
 
-	private JsonObjectBuilder fileInfo(File file, String displayName) {
+	private JsonObjectBuilder fileInfo(Path file, String displayName) {
 		JsonObjectBuilder fileInfo = Json.createObjectBuilder();
 
 		fileInfo.add("name", displayName);
 		fileInfo.add("path", normalizePath(file));
-		fileInfo.add("lastModified", file.lastModified());
 
-		if(file.isDirectory()) {
+		try {
+			fileInfo.add("lastModified", Files.getLastModifiedTime(file).toMillis());
+		} catch (IOException e) {
+			fileInfo.add("lastModified", "unknown");
+		}
+
+		if(Files.isDirectory(file)) {
 			fileInfo.add("type", "directory");
 		} else {
 			fileInfo.add("type", "file");
-			long fileSize = file.length();
-			fileInfo.add("size", fileSize);
-			fileInfo.add("sizeDisplay", Misc.toFileSize(fileSize, true));
+			try {
+				long fileSize = Files.size(file);
+				fileInfo.add("size", fileSize);
+				fileInfo.add("sizeDisplay", Misc.toFileSize(fileSize, true));
+			} catch (IOException e) {
+				fileInfo.add("size", -1);
+				fileInfo.add("sizeDisplay", "unknown");
+			}
 		}
 
 		return fileInfo;
 	}
 
-	private String normalizePath(File file) {
-		return FilenameUtils.normalize(file.getPath(), true); // Do not use canonical path which causes access permission problem for mounted directories
+	private String normalizePath(Path file) {
+		return FilenameUtils.normalize(file.normalize().toString(), true); // Do not use canonical path which causes access permission problem for mounted directories
 	}
 
 	private JsonStructure getFileList() {
 		JsonArrayBuilder fileInfoList = Json.createArrayBuilder();
 
 		WildCardFilter filter = new WildCardFilter(wildcard);
-		File[] files = directory.listFiles(filter);
+
+		// Once we've made the WildCardFilter path compatible, this should be a simple:
+		// Files.list(directory).sorted(new PathComparator()).toList();
+		File[] files = directory.toFile().listFiles(filter);
 		if (files != null) {
 			Arrays.sort(files, new FileNameComparator());
 		}
@@ -93,14 +110,14 @@ public class JsonDirectoryInfo {
 			count = maxItems;
 		}
 		if (showDirectories) {
-			File parent = directory.getParentFile();
-			if (parent != null) {
+			Path parent = directory.getParent();
+			if (parent != null && isUserInRole.test(normalizePath(parent))) {
 				fileInfoList.add(fileInfo(parent, ".."));
 			}
 		}
 		for (int i = 0; i < count; i++) {
-			File file = files[i];
-			if (file.isDirectory() && !showDirectories) {
+			Path file = files[i].toPath();
+			if ((Files.isDirectory(file) && !showDirectories) || !isUserInRole.test(normalizePath(file))) {
 				continue;
 			}
 
