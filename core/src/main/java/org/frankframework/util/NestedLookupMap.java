@@ -166,7 +166,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 				(strKey, subMap) -> subMap.put(strKey, realValue));
 	}
 
-	@SuppressWarnings({ "SuspiciousMethodCalls", "unchecked" })
+	@SuppressWarnings({ "SuspiciousMethodCalls", "unchecked", "java:S2638" })
 	@Override
 	public @Nullable V remove(Object key) {
 		return doWithKey(key, k -> backingMap.containsKey(k) ? backingMap.remove(k) : (V)subMaps.remove(k),
