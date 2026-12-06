@@ -42,7 +42,7 @@ public class KubernetesDataSecret extends MapSecret {
 		super(alias, convertSecretData(alias, secret));
 	}
 
-	private static @NonNull Map<String, String> convertSecretData(CredentialAlias alias, Secret secret) {
+	private static @NonNull Map<String, String> convertSecretData(@NonNull CredentialAlias alias, @NonNull Secret secret) {
 		if (secret.getData() == null || secret.getData().isEmpty()) {
 			throw new IllegalStateException("no secret data found for alias [" + alias.getName() + "]");
 		}

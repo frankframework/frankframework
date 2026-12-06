@@ -103,13 +103,11 @@ public class KubernetesNamedSecretProvider extends AbstractKubernetesCredentialP
 		throw new NoSuchElementException("alias [" + aliasName + "] not found in configured Kubernetes secrets " + configuredSecretNames);
 	}
 
+	@NonNull
 	private Secret getConfiguredSecretByName(String secretName) throws NoSuchElementException {
 		Secret secret = readSecretByName(secretName);
 		if (secret == null) {
 			throw new NoSuchElementException("configured Kubernetes secret [" + secretName + "] not found in namespace [" + namespace + "]");
-		}
-		if (secret.getData() == null || secret.getData().isEmpty()) {
-
 		}
 		return secret;
 	}

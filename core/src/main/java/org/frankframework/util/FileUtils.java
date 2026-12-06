@@ -28,6 +28,7 @@ import java.util.function.Predicate;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
+import lombok.experimental.UtilityClass;
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.ConfigurationException;
@@ -44,6 +45,7 @@ import org.frankframework.parameters.ParameterValueList;
  * @author John Dekker
  */
 @Log4j2
+@UtilityClass
 @SuppressWarnings("java:S899")
 public class FileUtils {
 
