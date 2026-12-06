@@ -44,7 +44,7 @@ public class JsonDirectoryInfo {
 
 	public JsonDirectoryInfo(Path directory, String wildcard, boolean showDirectories, int maxItems, Predicate<String> isUserInRole) throws IOException {
 		if(!Files.exists(directory) || !Files.isDirectory(directory)) {
-			throw new IOException("path ["+directory.toAbsolutePath()+"] does not exist or is not a valid directory");
+			throw new IOException("path ["+normalizePath(directory)+"] does not exist or is not a valid directory");
 		}
 
 		this.directory = directory;

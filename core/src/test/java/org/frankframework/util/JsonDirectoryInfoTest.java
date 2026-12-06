@@ -160,7 +160,7 @@ public class JsonDirectoryInfoTest {
 	@Test
 	public void testFolderDoesNotExist() {
 		IOException e = assertThrows(IOException.class, () -> new JsonDirectoryInfo(basePath.resolve("ik-besta-niet"), "*", true, 100));
-		assertTrue(e.getMessage().contains("DirectoryClassLoaderRoot\\ik-besta-niet] does not exist or is not a valid directory"));
+		assertTrue(e.getMessage().contains("DirectoryClassLoaderRoot/ik-besta-niet] does not exist or is not a valid directory"));
 	}
 
 	private void assertJsonEquals(String expectedFile, String jsonResult) throws IOException {
