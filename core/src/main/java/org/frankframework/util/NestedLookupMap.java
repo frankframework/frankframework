@@ -40,7 +40,9 @@ import org.springframework.util.LinkedCaseInsensitiveMap;
  * @param <V> Type of the values in the map.
  */
 public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Serializable {
+	@SuppressWarnings("java:S1948") // Sonar Says: Field should be Serializable... But the class implements Serializable so all Ok??
 	private final LinkedCaseInsensitiveMap<@NonNull V> backingMap;
+	@SuppressWarnings("java:S1948") // Sonar Says: Field should be Serializable... But the class implements Serializable so all Ok??
 	private final LinkedCaseInsensitiveMap<@NonNull NestedLookupMap<V>> subMaps;
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
@@ -123,6 +125,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 	 * @param key the key whose associated value is to be returned. A {@code NULL} key always returns value NULL.
 	 * @return Value from (nested) map, or {@code NULL}.
 	 */
+	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
 	public @Nullable V get(@Nullable Object key) {
 		//noinspection unchecked
@@ -154,11 +157,12 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		return backingMap.containsValue(value) || subMaps.values().stream().anyMatch(map -> map.containsValue(value));
 	}
 
+	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
 	public @Nullable V put(String key, @Nullable V value) {
 		V realValue = getRealValue(value);
 		//noinspection unchecked
-		return doWithKey(key, (k) -> realValue instanceof NestedLookupMap<?> nlm ? (V)subMaps.put(k, (NestedLookupMap<V>) nlm) : backingMap.put(k, realValue),
+		return doWithKey(key, k -> realValue instanceof NestedLookupMap<?> nlm ? (V)subMaps.put(k, (NestedLookupMap<V>) nlm) : backingMap.put(k, realValue),
 				(strKey, subMap) -> subMap.put(strKey, realValue));
 	}
 
@@ -195,24 +199,28 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		return new BackingEntrySet();
 	}
 
+	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
 	public @Nullable V putIfAbsent(String key, @Nullable V value) {
 		return doWithKey(key, k -> backingMap.putIfAbsent(k, value),
 				(strKey, subMap) -> subMap.putIfAbsent(strKey, value));
 	}
 
+	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
-	public V compute(String key, @NonNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
+	public @Nullable V compute(String key, @NonNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
 		return doWithKey(key, k -> backingMap.compute(k, remappingFunction),
 				(strKey, subMap) -> subMap.compute(strKey, remappingFunction));
 	}
 
+	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
-	public V computeIfPresent(String key, @NonNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
+	public @Nullable V computeIfPresent(String key, @NonNull BiFunction<? super String, ? super V, ? extends V> remappingFunction) {
 		return doWithKey(key, k -> backingMap.computeIfPresent(k, remappingFunction),
 				(strKey, subMap) -> subMap.computeIfPresent(strKey, remappingFunction));
 	}
 
+	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
 	public @Nullable V computeIfAbsent(String key, @NonNull Function<? super String, ? extends V> mappingFunction) {
 		return doWithKey(key, k -> backingMap.computeIfAbsent(k, mappingFunction),
@@ -283,7 +291,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		public boolean removeAll(@NonNull Collection<?> c) {
 			boolean modified = false;
 			for (Object o : c) {
-				modified |= remove(o);
+				modified |= AbstractBackingCollection.this.remove(o);
 			}
 			return modified;
 		}
@@ -293,7 +301,7 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 			boolean modified = false;
 			for  (Object o : this) {
 				if (!c.contains(o)) {
-					modified |= remove(o);
+					modified |= AbstractBackingCollection.this.remove(o);
 				}
 			}
 			return modified;

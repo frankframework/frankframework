@@ -567,6 +567,7 @@ public class PipeLineSessionTest {
 		assertFalse(session.containsKey(key));
 	}
 
+	@SuppressWarnings("java:S5845") // Sonar: assert on dissimilar types
 	@Test
 	public void testGetNestedMapKeys() {
 		// Arrange
