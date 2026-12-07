@@ -581,6 +581,15 @@ public class PipeLineSessionTest {
 		assertEquals("value2", session.get("nestedMap.field2"));
 		assertEquals("value3", session.get("nestedMap.field3"));
 		assertNull(session.get("nestedMap.field4"));
+
+		Object nestedMapReturn = session.get("nestedMap");
+		//noinspection unchecked
+		Map<String, String> subMap = assertInstanceOf(Map.class, nestedMapReturn);
+		assertThat(subMap)
+				.containsEntry("field1", "value1")
+				.containsEntry("field2", "value2")
+				.containsEntry("field3", "value3")
+		;
 	}
 
 	@Test

@@ -45,9 +45,10 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 			return super.get(key);
 		}
 		String prefix = strKey + ".";
+		int prefixLength = prefix.length();
 		Map<String, V> result = entrySet().stream()
 				.filter(entry -> Strings.CI.startsWith(entry.getKey(), prefix))
-				.collect(Collectors.toMap(stringVEntry -> stringVEntry.getKey().substring(prefix.length()), Entry::getValue));
+				.collect(Collectors.toMap(entry -> entry.getKey().substring(prefixLength), Entry::getValue, (prev, next) -> prev, LinkedCaseInsensitiveMap::new));
 		if (result.isEmpty()) return null;
 		//noinspection unchecked
 		return (V)result;
@@ -56,7 +57,21 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 	@Override
 	public @Nullable V put(@NonNull String key, @Nullable V value) {
 		// Special case for putting an empty map, if we put an empty map in session we should be able to retrieve it, empty
-		if (!(value instanceof Map<?,?> subMap) || subMap.isEmpty()) return super.put(key, value);
+		if (!(value instanceof Map<?,?> subMap) || subMap.isEmpty()) {
+			// Now we also need to deal with removing empty submap if we now put a dotted-key-value that overlaps with a key previously inserted as empty map... sob
+			// This is ugly but fixes test-case NestedLookupMapTest.testPutAndGetWithEmptyMap
+			if (key.contains(".")) {
+				String[] parts = key.split("\\.", 2);
+				String parentKey = parts[0];
+				if (super.containsKey(parentKey)) {
+					V existingValue = super.get(parentKey);
+					if (existingValue instanceof Map<?,?> subMap2 && subMap2.isEmpty()) {
+						super.remove(parentKey);
+					}
+				}
+			}
+			return super.put(key, value);
+		}
 
 		// If there was earlier an empty submap inserted as placeholder that we now try to fill up, then we need to remove that empty submap
 		V prev = super.get(key);
