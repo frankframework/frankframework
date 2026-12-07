@@ -116,7 +116,7 @@
 		<db2.driver.version>12.1.5.0_special_89304</db2.driver.version>
 		<oracle.driver.version>23.26.4.0.0</oracle.driver.version>
 		<oracle.driver.jdkversion>11</oracle.driver.jdkversion>
-		<mssql.driver.version>13.6.2.jre11</mssql.driver.version>
+		<mssql.driver.version>13.6.3.jre11</mssql.driver.version>
 		<mysql.driver.version>26.10.0</mysql.driver.version>
 		<mariadb.driver.version>4.0.0</mariadb.driver.version>
 		<postgresql.driver.version>42.7.15</postgresql.driver.version>
@@ -227,6 +227,14 @@
 				<groupId>io.modelcontextprotocol.sdk</groupId>
 				<artifactId>mcp-bom</artifactId>
 				<version>${mcp-sdk.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>io.micrometer</groupId>
+				<artifactId>micrometer-bom</artifactId>
+				<version>${micrometer.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -650,6 +658,12 @@
 				<groupId>jakarta.activation</groupId>
 				<artifactId>jakarta.activation-api</artifactId>
 				<version>2.1.4</version>
+				<scope>provided</scope>
+			</dependency>
+			<dependency>
+				<groupId>jakarta.validation</groupId>
+				<artifactId>jakarta.validation-api</artifactId>
+				<version>3.0.2</version>
 				<scope>provided</scope>
 			</dependency>
 			<dependency>
@@ -1241,7 +1255,7 @@
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>flatten-maven-plugin</artifactId>
-					<version>1.10.0</version>
+					<version>1.10.1</version>
 					<configuration>
 						<updatePomFile>true</updatePomFile>
 						<flattenMode>resolveCiFriendliesOnly</flattenMode>
