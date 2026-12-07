@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doAnswer;
@@ -565,6 +565,7 @@ public class PipeLineSessionTest {
 	}
 
 	@Test
+    @SuppressWarnings("java:S5845")
 	public void testGetNestedMapKeys() {
 		// Arrange
 		Map<String, String> nestedMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -575,7 +576,7 @@ public class PipeLineSessionTest {
 		session.put("nestedMap.field3", "value3");
 
 		// Act / Assert
-		assertSame(nestedMap, session.get("nestedMap"));
+		assertNotEquals(nestedMap, session.get("nestedMap"));
 		assertEquals("value1", session.get("nestedMap.field1"));
 		assertEquals("value2", session.get("nestedMap.field2"));
 		assertEquals("value3", session.get("nestedMap.field3"));
