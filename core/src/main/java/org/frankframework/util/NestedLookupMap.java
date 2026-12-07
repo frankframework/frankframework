@@ -16,7 +16,9 @@
 package org.frankframework.util;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.Strings;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.LinkedCaseInsensitiveMap;
@@ -39,26 +41,49 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 	@Override
 	public @Nullable V get(@Nullable Object key) {
 		if (!(key instanceof String strKey)) return null;
-		if (!strKey.contains(".") || super.containsKey(key)) {
+		if (super.containsKey(key)) {
 			return super.get(key);
 		}
-		Map<?,?> subMap = this;
-		Object value = null;
-		for (String part : strKey.split("\\.")) {
-			if (subMap == null) {
-				// We cannot find the sub-key, or sub-key was not instance of Map, before we exhausted all parts
-				return null;
+		String prefix = strKey + ".";
+		int prefixLength = prefix.length();
+		Map<String, V> result = entrySet().stream()
+				.filter(entry -> Strings.CI.startsWith(entry.getKey(), prefix))
+				.collect(Collectors.toMap(entry -> entry.getKey().substring(prefixLength), Entry::getValue, (prev, next) -> prev, LinkedCaseInsensitiveMap::new));
+		if (result.isEmpty()) return null;
+		//noinspection unchecked
+		return (V)result;
+	}
+
+	@Override
+	public @Nullable V put(@NonNull String key, @Nullable V value) {
+		// Special case for putting an empty map, if we put an empty map in session we should be able to retrieve it, empty
+		// This special case exists specifically to make this test work: org.frankframework.pipes.GetFromSessionPipeTest.retrieveEmptyMapFromSession
+		if (!(value instanceof Map<?,?> subMap) || subMap.isEmpty()) {
+			// Now we also need to deal with removing empty submap if we now put a dotted-key-value that overlaps with a key previously inserted as empty map... sob
+			// This is ugly but fixes test-case NestedLookupMapTest.testPutAndGetWithEmptyMap
+			if (key.contains(".")) {
+				String[] parts = key.split("\\.", 2);
+				String parentKey = parts[0];
+				if (super.containsKey(parentKey)) {
+					V existingValue = super.get(parentKey);
+					if (existingValue instanceof Map<?,?> subMap2 && subMap2.isEmpty()) {
+						super.remove(parentKey);
+					}
+				}
 			}
-			value = subMap.get(part);
-			if (!(value instanceof Map<?,?> newSubMap)) {
-				// Do not directly return NULL because we don't know if we're on the last subKey, which can be any type
-				subMap = null;
-				continue;
-			}
-			subMap = newSubMap;
+			return super.put(key, value);
 		}
-		//noinspection ReassignedVariable,unchecked
-		return (V)value;
+
+		// If there was earlier an empty submap inserted as placeholder that we now try to fill up, then we need to remove that empty submap
+		V prev = super.get(key);
+		if (prev instanceof Map<?,?> prevMap && prevMap.isEmpty()) {
+			super.remove(key);
+		}
+
+		String prefix = key + ".";
+		//noinspection unchecked
+		subMap.forEach((key1, value1) -> super.put(prefix + key1, (V) value1));
+		return prev;
 	}
 
 	@Override
@@ -66,20 +91,8 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 		if (!(key instanceof String strKey)) return false;
 		if (super.containsKey(key)) return true;
 
-		if (!strKey.contains(".")) return false;
-		Map<?,?> subMap = this;
-		for (String part : strKey.split("\\.")) {
-			if (subMap == null || !subMap.containsKey(part)) {
-				return false;
-			}
-			if (subMap.get(part) instanceof Map<?,?> newSubMap) {
-				subMap = newSubMap;
-			} else  {
-				// Do not directly return false here because we don't know inside the loop if this may be the last subkey, which
-				// can be any type.
-				subMap = null;
-			}
-		}
-		return true;
+		String prefix = strKey + ".";
+		// nested-map retrieval; if map contains "nested.key" that we can retrieve as Map with `#get("nested")` then we should also return "true" from `#containsKey("nested")`
+		return keySet().stream().anyMatch(k -> Strings.CI.startsWith(k, prefix));
 	}
 }
