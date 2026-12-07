@@ -64,7 +64,7 @@ class KubernetesSecretFactoryTest {
 				secret1, secret2, secret3, secret4, secret5
 		));
 
-		when(client.getConfiguration()).thenReturn(mock(Config.class));
+		when(client.getConfiguration()).thenReturn(Config.empty());
 		CredentialFactory.reset();
 		CredentialFactory.setProperty(KubernetesCredentialFactory.K8_MASTER_URL, "http://localhost:8080");
 
