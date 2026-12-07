@@ -220,7 +220,7 @@ public class SoapWrapper {
 		if (session == null) return null;
 		Object soapVersionObject = session.get(SoapWrapper.SOAP_VERSION_SESSION_KEY);
 		if (soapVersionObject instanceof SoapVersion version) {
-			log.debug("Found SOAP version in session: {}", version.name());
+			log.debug("Found SOAP version in session: {}", version::name);
 			return version;
 		}
 		return null;

@@ -1,0 +1,138 @@
+<!-- This adapter is made to test the transaction behavior of multiple sub-adapters.
+	If you want the larva test to use the pipes after delayPipe then set transactionTimeout="10"
+	and run the test. Afterwards set the value back to transactionTimeout="2"-->
+<module>
+	<adapter
+		name="TransactionTimeoutHandlingTransacted"
+		description="Adapter for testing transactionTimeout handling. (Transacted)"
+	>
+		<receiver
+			transactionTimeout="2"
+			transactionAttribute="Required"
+		>
+			<listener
+				className="org.frankframework.receivers.JavaListener"
+				name="TransactionTimeoutHandlingTransacted"
+				serviceName="ibis4test-TransactionTimeoutHandlingTransacted"
+			/>
+			<errorStorage className="org.frankframework.jdbc.JdbcTransactionalStorage"
+				slotId="${applicationId}/ReceiverTransactionTimeoutHandlingTransacted"
+			/>
+		</receiver>
+
+		<pipeline firstPipe="set start index">
+			<exits>
+				<exit name="READY" state="success"/>
+			</exits>
+
+			<pipe name="set start index"
+				className="org.frankframework.pipes.PutInSessionPipe"
+				sessionKey="index"
+				getInputFromFixedValue="1"
+			>
+				<forward name="success" path="set endIndex"/>
+			</pipe>
+
+			<pipe name="set endIndex"
+				className="org.frankframework.pipes.PutInSessionPipe"
+				sessionKey="endIndex"
+				getInputFromFixedValue="3"
+			>
+				<forward name="success" path="delay"/>
+			</pipe>
+
+			<!-- put dummy looping and waiting code here... -->
+			<pipe name="delay"
+				className="org.frankframework.pipes.DelayPipe"
+				delayTime="3000"
+			>
+				<forward name="success" path="increment index"/>
+			</pipe>
+
+			<pipe name="increment index"
+				className="org.frankframework.pipes.IncreaseIntegerPipe"
+				sessionKey="index"
+			>
+				<forward name="success" path="compare values"/>
+			</pipe>
+			<!-- /put dummy looping and waiting code here... -->
+
+			<pipe name="compare values"
+				className="org.frankframework.pipes.CompareIntegerPipe"
+			>
+				<param name="operand1" sessionKey="index"/>
+				<param name="operand2" sessionKey="endIndex"/>
+
+				<forward name="lessthan" path="delay"/>
+				<forward name="equals" path="READY"/>
+				<forward name="greaterthan" path="READY"/>
+			</pipe>
+
+		</pipeline>
+	</adapter>
+
+	<adapter
+		name="TransactionTimeoutHandlingNonTransacted"
+		description="Adapter for testing transactionTimeout handling. (Non transacted)"
+	>
+		<receiver
+			transactionTimeout="2"
+		>
+			<listener
+				className="org.frankframework.receivers.JavaListener"
+				name="TransactionTimeoutHandlingNonTransacted"
+				serviceName="ibis4test-TransactionTimeoutHandlingNonTransacted"
+			/>
+		</receiver>
+
+		<pipeline firstPipe="set start index">
+			<exits>
+				<exit name="READY" state="success"/>
+			</exits>
+
+			<pipe name="set start index"
+				className="org.frankframework.pipes.PutInSessionPipe"
+				sessionKey="index"
+				getInputFromFixedValue="1"
+			>
+				<forward name="success" path="set endIndex"/>
+			</pipe>
+
+			<pipe name="set endIndex"
+				className="org.frankframework.pipes.PutInSessionPipe"
+				sessionKey="endIndex"
+				getInputFromFixedValue="3"
+			>
+				<forward name="success" path="delay"/>
+			</pipe>
+
+			<!-- put dummy looping and waiting code here... -->
+			<pipe name="delay"
+				className="org.frankframework.pipes.DelayPipe"
+				delayTime="3000"
+			>
+				<forward name="success" path="increment index"/>
+			</pipe>
+
+			<pipe name="increment index"
+				className="org.frankframework.pipes.IncreaseIntegerPipe"
+				sessionKey="index"
+			>
+				<forward name="success" path="compare values"/>
+			</pipe>
+			<!-- /put dummy looping and waiting code here... -->
+
+			<pipe name="compare values"
+				className="org.frankframework.pipes.CompareIntegerPipe"
+			>
+				<param name="operand1" sessionKey="index"/>
+				<param name="operand2" sessionKey="endIndex"/>
+
+				<forward name="lessthan" path="delay"/>
+				<forward name="equals" path="READY"/>
+				<forward name="greaterthan" path="READY"/>
+			</pipe>
+
+		</pipeline>
+	</adapter>
+</module>

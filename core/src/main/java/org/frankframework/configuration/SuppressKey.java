@@ -46,6 +46,7 @@ public enum SuppressKey {
 	XSD_VALIDATION_FATAL_ERROR("xsd.fatalError", true),
 	UNSAFE_ATTRIBUTE("unsafeAttribute", true),
 	FILESYSTEM_ROOT_CONTAINMENT("filesystem.rootContainment", true),
+	PIPELINE_DUPLICATE_EXIT("pipeline.duplicateExit", true),
 	;
 
 	public static final String SUPPRESS_KEY_PREFIX = "warnings.suppress.";

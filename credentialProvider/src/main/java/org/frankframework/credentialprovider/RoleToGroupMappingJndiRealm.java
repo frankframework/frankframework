@@ -21,7 +21,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.NoSuchElementException;
 import java.util.Queue;
 import java.util.Set;
 
@@ -50,7 +50,6 @@ import org.frankframework.credentialprovider.rolemapping.RoleGroupMapper;
 import org.frankframework.credentialprovider.rolemapping.RoleGroupMappingRuleSet;
 import org.frankframework.credentialprovider.util.Cache;
 
-
 /**
  * Extension of {@link org.apache.catalina.realm.JNDIRealm} where we take care of the
  * role to ldap group mapping
@@ -78,8 +77,12 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 	/**
 	 * The Digester we will use to process role-mapping data.
 	 */
-	private static @Nullable Digester digester = null;
+	private static @Nullable Digester digesterInstance = null;
 
+	/**
+	 * The AuthAlias which contains the clientId and clientSecret.
+	 */
+	private @Setter @Getter String connectionAuthAlias = null;
 
 	/**
 	 * Find the LDAP group memberships of this user.
@@ -147,7 +150,7 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 	 * have a "memberOf" like attribute (specified by 'userRoleName' and 'roleName') that specifies the groups
 	 * they are member of. The original getRoles assumed groups have a 'member' attribute, specifying their
 	 * members. That approach is not available in this implementation.
-	 *
+	 * <p />
 	 * Shamik uses the nn-tomcat-extensions JNDIRealmEx, with additional settings:
 	 * - roleBase="company specific tenant base"
 	 * - roleSubtree="true"
@@ -159,8 +162,8 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 	@Override
 	protected List<String> getRoles(JNDIConnection connection, User user) throws NamingException {
 		long t1 = log.isDebugEnabled() ? System.currentTimeMillis() : 0;
-		int groupCheckCount=0;
-		int nestedRolesFound=0;
+		int groupCheckCount = 0;
+		int nestedRolesFound = 0;
 		try {
 			List<String> roles = user.getRoles();
 			Set<String> allRoles = new LinkedHashSet<>(roles);
@@ -171,18 +174,17 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 			String[] attrIds = { getRoleName() };
 
 			String role;
-			while((role=rolesToCheck.poll())!=null) {
+			while ((role = rolesToCheck.poll()) != null) {
 				groupCheckCount++;
 
 				Attributes attrs = roleMembershipCache.computeIfAbsentOrExpired(role, r -> connection.context.getAttributes(r, attrIds));
-				Objects.requireNonNull(attrs, "No attributes for role [%s]".formatted(role));
 
-				for (NamingEnumeration<? extends Attribute> attsEnum= attrs.getAll(); attsEnum.hasMoreElements();) {
+				for (NamingEnumeration<? extends Attribute> attsEnum = attrs.getAll(); attsEnum.hasMoreElements();) {
 					Attribute attr = attsEnum.next();
-					for (NamingEnumeration<?> attEnum= attr.getAll(); attEnum.hasMoreElements();) {
+					for (NamingEnumeration<?> attEnum = attr.getAll(); attEnum.hasMoreElements();) {
 
 						String nestedRole = attEnum.next().toString();
-						if (this.containerLog.isTraceEnabled()) this.containerLog.trace("nestedRole: "+nestedRole);
+						if (this.containerLog.isTraceEnabled()) this.containerLog.trace("nestedRole: " + nestedRole);
 
 						if (!allRoles.contains(nestedRole)) {
 							rolesToCheck.add(nestedRole);
@@ -193,29 +195,47 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 				}
 			}
 			allRoles.add(ALL_AUTHENTICATED);
-			if (this.containerLog.isTraceEnabled()) this.containerLog.trace("allRoles out: "+allRoles);
+			if (this.containerLog.isTraceEnabled()) this.containerLog.trace("allRoles out: " + allRoles);
 			return new ArrayList<>(allRoles);
 		} finally {
 			if (log.isDebugEnabled()) {
 				long t2 = System.currentTimeMillis();
-				log.debug("Role retrieval for user ["+user.getDN()+"] in LDAP took ["+(t2-t1)+"]ms, groupCheckCount ["+groupCheckCount+"] nestedRolesFound ["+nestedRolesFound+"]");
+				log.debug("Role retrieval for user [%s] in LDAP took [%d]ms, groupCheckCount [%d] nestedRolesFound [%d]".formatted(user.getDN(), (t2 - t1), groupCheckCount, nestedRolesFound));
 			}
 		}
 	}
 
-
 	@Override
 	protected void startInternal() throws LifecycleException {
-		if (log.isTraceEnabled()) log.trace(">>> startInternal");
-		super.startInternal();
+		log.trace(">>> startInternal");
 
 		try {
-			initMappingConfig();
-		} catch (IOException e) {
-			throw new LifecycleException(e);
-		}
+			if (StringUtils.isNotEmpty(connectionAuthAlias)) {
+				if (log.isTraceEnabled()) log.trace(String.format(">>> handling authAlias(%s)", connectionAuthAlias));
 
-		if (log.isTraceEnabled()) log.trace("<<< startInternal");
+				ICredentials credentials = CredentialFactory.getCredentials(connectionAuthAlias, getConnectionName(), getConnectionPassword());
+				if (StringUtils.isEmpty(credentials.getUsername()) || StringUtils.isEmpty(credentials.getPassword())) {
+					throw new LifecycleException("connectionName and connectionPassword must be set");
+				}
+				setConnectionPassword(credentials.getPassword());
+				setConnectionName(credentials.getUsername());
+
+				if (log.isTraceEnabled())  log.trace(String.format("<<< handled authAlias(%s)", connectionAuthAlias));
+			}
+
+			initMappingConfig();
+
+			log.trace(">>> super.startInternal");
+			super.startInternal();
+			log.trace("<<<< super.startInternal");
+
+			// Report the role-group mapping (after the super.startInternal has successfully been processed).
+			reportMappingConfig();
+		} catch (NoSuchElementException | IOException e) {
+			throw new LifecycleException(e);
+		} finally {
+			log.trace("<<< startInternal");
+		}
 	}
 
 	/**
@@ -223,18 +243,19 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 	 *
 	 * @return a configured <code>Digester</code> to use for processing the XML input file, creating a new one if necessary.
 	 */
-	protected synchronized Digester getDigester() {
-		if (digester == null) {
-			digester = new Digester();
-			digester.setValidating(false);
+	protected synchronized Digester getDigesterInstance() {
+		if (digesterInstance == null) {
+			digesterInstance = new Digester();
+			digesterInstance.setValidating(false);
 			try {
-				digester.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
+				digesterInstance.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
 			} catch (Exception e) {
 				log.warn(sm.getString("memoryRealm.xmlFeatureEncoding"), e);
 			}
-			digester.addRuleSet(new RoleGroupMappingRuleSet());
+			digesterInstance.addRuleSet(new RoleGroupMappingRuleSet());
 		}
-		return digester;
+
+		return digesterInstance;
 	}
 
 	/**
@@ -259,7 +280,7 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 			// Load the contents of the database file
 			if (log.isDebugEnabled()) log.debug("Loading mapping: " + pathName);
 
-			Digester digester = getDigester();
+			Digester digester = getDigesterInstance();
 			try {
 				synchronized (digester) {
 					digester.push(this);
@@ -269,7 +290,6 @@ public class RoleToGroupMappingJndiRealm extends JNDIRealm implements RoleGroupM
 				throw new IOException("Exception while reading role-group-mapping file", e);
 			} finally {
 				digester.reset();
-				reportMappingConfig();
 			}
 		}
 

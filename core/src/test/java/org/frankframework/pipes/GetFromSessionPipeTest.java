@@ -64,7 +64,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 		pipe.configure();
 		pipe.start();
 
-		PipeRunResult prr = doPipe(pipe, "ingored", session);
+		PipeRunResult prr = doPipe(pipe, "ignored", session);
 		assertTrue(prr.getResult().isNull());
 	}
 
@@ -74,7 +74,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 		pipe.configure();
 		pipe.start();
 
-		PipeRunResult prr = doPipe(pipe, "ingored", session);
+		PipeRunResult prr = doPipe(pipe, "ignored", session);
 		String result = prr.getResult().asString();
 		assertEquals(DUMMY_DATA, result);
 	}
@@ -85,7 +85,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 		pipe.configure();
 		pipe.start();
 
-		PipeRunResult prr = doPipe(pipe, "ingored", session);
+		PipeRunResult prr = doPipe(pipe, "ignored", session);
 		byte[] result = prr.getResult().asByteArray();
 		assertEquals(DUMMY_DATA, new String(result));
 	}
@@ -96,7 +96,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 		pipe.configure();
 		pipe.start();
 
-		PipeRunResult prr = doPipe(pipe, "ingored", session);
+		PipeRunResult prr = doPipe(pipe, "ignored", session);
 		InputStream result = prr.getResult().asInputStream();
 		assertEquals(DUMMY_DATA, StreamUtil.streamToString(result));
 	}
@@ -108,7 +108,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 		pipe.configure();
 		pipe.start();
 
-		PipeRunResult prr = doPipe(pipe, "ingored", session);
+		PipeRunResult prr = doPipe(pipe, "ignored", session);
 		String result = prr.getResult().asString();
 		assertEquals("<items/>", result.trim());
 	}
@@ -120,7 +120,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 		pipe.configure();
 		pipe.start();
 
-		PipeRunResult prr = doPipe(pipe, "ingored", session);
+		PipeRunResult prr = doPipe(pipe, "ignored", session);
 		String result = prr.getResult().asString();
 
 		assertNotNull(result);

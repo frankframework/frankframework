@@ -5,11 +5,13 @@
   "scripts": {
     "postinstall": "cypress install",
     "cypress:open": "cypress open",
+    "cypress:open-new": "cypress open --config baseUrl=http://localhost:8080",
     "cypress:run": "cypress run",
-    "cypress:ci": "cypress run --config baseUrl=http://localhost:8080/iaf-test/iaf/gui"
+    "cypress:ci": "cypress run --config baseUrl=http://localhost:8080/iaf-test/iaf/gui",
+    "cypress:new": "cypress run --config baseUrl=http://localhost:8080"
   },
   "devDependencies": {
-    "cypress": "^16.3.0",
+    "cypress": "^16.5.0",
     "cypress-multi-reporters": "^2.1.0",
     "mocha": "^12.0.3",
     "mochawesome": "^8.1.1",

@@ -567,8 +567,8 @@ public class PipeLineSessionTest {
 		assertFalse(session.containsKey(key));
 	}
 
-	@SuppressWarnings("java:S5845") // Sonar: assert on dissimilar types
 	@Test
+	@SuppressWarnings("java:S5845") // Sonar: assert on dissimilar types
 	public void testGetNestedMapKeys() {
 		// Arrange
 		Map<String, String> nestedMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -587,11 +587,19 @@ public class PipeLineSessionTest {
 
 		// Act / Assert
 		assertNotEquals(nestedMap, session.get("nestedMap")); // Not equals b/c sub-map has been modified with extra entry "field3"
-
 		assertEquals("value1", session.get("nestedMap.field1"));
 		assertEquals("value2", session.get("nestedMap.field2"));
 		assertEquals("value3", session.get("nestedMap.field3"));
 		assertNull(session.get("nestedMap.field4"));
+
+		Object nestedMapReturn = session.get("nestedMap");
+		//noinspection unchecked
+		Map<String, String> subMap = assertInstanceOf(Map.class, nestedMapReturn);
+		assertThat(subMap)
+				.containsEntry("field1", "value1")
+				.containsEntry("field2", "value2")
+				.containsEntry("field3", "value3")
+		;
 	}
 
 	@Test
