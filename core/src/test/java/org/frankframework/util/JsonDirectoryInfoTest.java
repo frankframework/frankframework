@@ -22,6 +22,7 @@ import jakarta.json.stream.JsonGenerator;
 
 import org.apache.commons.io.FilenameUtils;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import org.frankframework.testutil.MatchUtils;
@@ -93,7 +94,8 @@ public class JsonDirectoryInfoTest {
 		assertJsonEquals("/Util/JsonDirectoryInfo/listFilesAndFoldersWithWildcard.json", json);
 	}
 
-	@Test // Should only return 3 files
+	@Test
+	@DisplayName("Should return a folder and 3 files, and no folders")
 	public void listFilesWithIsUserInRole() throws IOException {
 		JsonDirectoryInfo map = new JsonDirectoryInfo(basePath, "*", false, 100, e -> e.contains("Root/ClassLoader"));
 
@@ -101,7 +103,8 @@ public class JsonDirectoryInfoTest {
 		assertJsonEquals("/Util/JsonDirectoryInfo/listFilesWithIsUserInRole.json", json);
 	}
 
-	@Test // Should return a folder and 3 files
+	@Test
+	@DisplayName("Should return a folder and 3 files")
 	public void listFilesAndFoldersWithIsUserInRole() throws IOException {
 		JsonDirectoryInfo map = new JsonDirectoryInfo(basePath, "*", true, 100, e -> e.contains("Root/ClassLoader"));
 
