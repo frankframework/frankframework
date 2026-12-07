@@ -16,6 +16,7 @@
 package org.frankframework.lifecycle;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -105,6 +106,10 @@ public class ShowLogDirectory implements ApplicationContextAware {
 		return chain;
 	}
 
+	protected boolean readAllowed(String directory) {
+		return FileUtils.readAllowed(FileViewer.permissionRules, directory, BusMessageUtils::hasAnyRole);
+	}
+
 	/**
 	 * The actual action that is performed when calling the bus with the LOGGING topic.
 	 */
@@ -113,12 +118,12 @@ public class ShowLogDirectory implements ApplicationContextAware {
 		String directory = BusMessageUtils.getHeader(message, "directory", defaultLogDirectory);
 		String wildcard = BusMessageUtils.getHeader(message, "wildcard", defaultLogWildcard);
 
-		if(StringUtils.isNotEmpty(directory) && !FileUtils.readAllowed(FileViewer.permissionRules, directory, BusMessageUtils::hasAnyRole)) {
+		if(StringUtils.isNotEmpty(directory) && !readAllowed(directory)) {
 			throw new BusException("Access to path (" + directory + ") not allowed!", 403);
 		}
 
 		try {
-			JsonDirectoryInfo info = new JsonDirectoryInfo(directory, wildcard, showDirectories, maxItems);
+			JsonDirectoryInfo info = new JsonDirectoryInfo(Path.of(directory), wildcard, showDirectories, maxItems, this::readAllowed);
 			return new JsonMessage(info.toJson());
 		} catch (IOException e) {
 			throw new BusException(e.getMessage(), 400);

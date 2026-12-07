@@ -48,6 +48,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import lombok.Setter;
+import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.lifecycle.servlets.AuthenticatorUtils;
 import org.frankframework.lifecycle.servlets.IAuthenticator;
@@ -56,6 +57,7 @@ import org.frankframework.lifecycle.servlets.SpaCsrfTokenRequestHandler;
 import org.frankframework.security.config.ServletRegistration;
 import org.frankframework.util.ClassUtils;
 
+@Log4j2
 @Configuration
 @EnableWebSecurity // Enables Spring Security
 @EnableMethodSecurity(jsr250Enabled = true, prePostEnabled = false) // Enables JSR 250 (JAX-RS) annotations
@@ -80,6 +82,7 @@ public class SecurityChainConfigurer implements ApplicationContextAware, Environ
 		healthCheckEndpointExpression = env.getProperty(HEALTH_CHECK_EXPRESSION_KEY, EXPRESSION_IS_LOCALHOST_OR_AUTHENTICATED);
 	}
 
+	@SuppressWarnings("java:S4502") // Suppress Sonar warning about disabling csrf
 	private SecurityFilterChain configureHttpSecurity(IAuthenticator authenticator, HttpSecurity http) throws Exception {
 		// Apply defaults to disable bloated filters, see DefaultSecurityFilterChain.getFilters for the actual list.
 		http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin)); // Allow same origin iframe request
@@ -115,11 +118,13 @@ public class SecurityChainConfigurer implements ApplicationContextAware, Environ
 					.requestMatchers(PathPatternRequestMatcher.pathPattern("/**/health"))
 					.access(new WebExpressionAuthorizationManager(healthCheckEndpointExpression))
 			);
+			APPLICATION_LOG.info("/**/health access restricted to ({})", healthCheckEndpointExpression);
 		} else { // When NoOpAuthenticator or healthCheckEndpointExpression is empty, you should be able to see the health endpoints.
 			http.authorizeHttpRequests(authorize -> authorize
 					.requestMatchers(PathPatternRequestMatcher.pathPattern("/**/health"))
 					.permitAll()
 			);
+			APPLICATION_LOG.info("/**/health access not restricted (permitAll)");
 		}
 
 		return authenticator.configureHttpSecurity(http);

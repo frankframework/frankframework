@@ -9,6 +9,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +28,7 @@ import org.frankframework.testutil.MatchUtils;
 import org.frankframework.testutil.TestFileUtils;
 
 public class JsonDirectoryInfoTest {
-	private String basePath;
+	private Path basePath;
 
 	private static final JsonWriterFactory WRITER_FACTORY;
 
@@ -41,7 +42,7 @@ public class JsonDirectoryInfoTest {
 	public void setup() throws URISyntaxException {
 		URL base = JsonDirectoryInfoTest.class.getResource("/ClassLoader/DirectoryClassLoaderRoot");
 		assertNotNull(base, "cannot find root directory");
-		basePath = Paths.get(base.toURI()).toString();
+		basePath = Paths.get(base.toURI());
 	}
 
 	@Test
@@ -58,6 +59,14 @@ public class JsonDirectoryInfoTest {
 
 		String json = jsonToString(map.toJson());
 		assertJsonEquals("/Util/JsonDirectoryInfo/listFilesAndFolders.json", json);
+	}
+
+	@Test
+	public void listFilesAndFoldersNoAccess() throws IOException {
+		JsonDirectoryInfo map = new JsonDirectoryInfo(basePath, "*", true, 100, e -> false);
+
+		String json = jsonToString(map.toJson());
+		assertJsonEquals("/Util/JsonDirectoryInfo/listNothing.json", json);
 	}
 
 	@Test
@@ -82,6 +91,22 @@ public class JsonDirectoryInfoTest {
 
 		String json = jsonToString(map.toJson());
 		assertJsonEquals("/Util/JsonDirectoryInfo/listFilesAndFoldersWithWildcard.json", json);
+	}
+
+	@Test // Should only return 3 files
+	public void listFilesWithIsUserInRole() throws IOException {
+		JsonDirectoryInfo map = new JsonDirectoryInfo(basePath, "*", false, 100, e -> e.contains("Root/ClassLoader"));
+
+		String json = jsonToString(map.toJson());
+		assertJsonEquals("/Util/JsonDirectoryInfo/listFilesWithIsUserInRole.json", json);
+	}
+
+	@Test // Should return a folder and 3 files
+	public void listFilesAndFoldersWithIsUserInRole() throws IOException {
+		JsonDirectoryInfo map = new JsonDirectoryInfo(basePath, "*", true, 100, e -> e.contains("Root/ClassLoader"));
+
+		String json = jsonToString(map.toJson());
+		assertJsonEquals("/Util/JsonDirectoryInfo/listFilesAndFoldersWithIsUserInRole.json", json);
 	}
 
 	@Test
@@ -134,8 +159,8 @@ public class JsonDirectoryInfoTest {
 
 	@Test
 	public void testFolderDoesNotExist() {
-		IOException e = assertThrows(IOException.class, () -> new JsonDirectoryInfo(basePath+"ik-besta-niet", "*", true, 100));
-		assertTrue(e.getMessage().contains("DirectoryClassLoaderRootik-besta-niet] does not exist or is not a valid directory"));
+		IOException e = assertThrows(IOException.class, () -> new JsonDirectoryInfo(basePath.resolve("ik-besta-niet"), "*", true, 100));
+		assertTrue(e.getMessage().contains("DirectoryClassLoaderRoot/ik-besta-niet] does not exist or is not a valid directory"));
 	}
 
 	private void assertJsonEquals(String expectedFile, String jsonResult) throws IOException {
@@ -144,7 +169,7 @@ public class JsonDirectoryInfoTest {
 	}
 
 	private String applyIgnores(String message) {
-		String normalizedPath = FilenameUtils.normalize(basePath, true);
+		String normalizedPath = FilenameUtils.normalize(basePath.toString(), true);
 		int i = normalizedPath.indexOf("/core/target/");
 		String workDir = normalizedPath.substring(0, i);
 		return message.replaceAll(workDir, "IGNORE").replaceAll("\\d{8,}", "\"IGNORE\"");
