@@ -16,6 +16,8 @@
 package org.frankframework.util;
 
 import java.io.Serializable;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
@@ -120,6 +122,19 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		return inSubMap.apply(parts.subKey, subMap);
 	}
 
+	protected <K, R> @Nullable R doWithKeyValue(@Nullable K key, @Nullable V value, @NonNull Function<K, R> inThisMap, @NonNull BiFunction<String, NestedLookupMap<V>, R> inSubMap) {
+		// TODO: This is WIP. Need this to better support some functions.
+		if (!(key instanceof String strKey)) return null;
+		V realValue = getRealValue(value);
+
+		if (!strKey.contains(".") && !(realValue instanceof NestedLookupMap nlm)) {
+			return inThisMap.apply(key);
+		}
+		KeyParts parts = KeyParts.of(strKey);
+		NestedLookupMap<V> subMap = subMaps.computeIfAbsent(parts.parentKey, NestedLookupMap::new);
+		return inSubMap.apply(parts.subKey, subMap);
+	}
+
 	/**
 	 * Overridden `get` method to supported dot-separated keys to get values from nested sub-maps.
 	 * @param key the key whose associated value is to be returned. A {@code NULL} key always returns value NULL.
@@ -202,7 +217,9 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 	@SuppressWarnings("java:S2638") // Sonar false positive: Sonar thinks Map interface method has @NonNull return type
 	@Override
 	public @Nullable V putIfAbsent(String key, @Nullable V value) {
-		return doWithKey(key, k -> backingMap.putIfAbsent(k, value),
+		V realValue = getRealValue(value);
+		//noinspection unchecked
+		return doWithKey(key, k -> realValue instanceof NestedLookupMap<?> nlm ? (V)subMaps.putIfAbsent(k, (NestedLookupMap<V>) nlm) : backingMap.putIfAbsent(k, value),
 				(strKey, subMap) -> subMap.putIfAbsent(strKey, value));
 	}
 
@@ -262,14 +279,27 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 			return NestedLookupMap.this.isEmpty();
 		}
 
+		@SuppressWarnings("SimplifyStreamApiCallChains")
 		@Override
 		public Object @NonNull [] toArray() {
-			throw new UnsupportedOperationException();
+			return this.stream().toArray();
 		}
 
+		@SuppressWarnings({ "SimplifyStreamApiCallChains", "unchecked" })
 		@Override
 		public <T> T @NonNull [] toArray(T @NonNull [] a) {
-			throw new UnsupportedOperationException();
+			try {
+				Constructor<T[]> constructor = (Constructor<T[]>) a.getClass().getConstructor(Integer.class);
+				return this.stream().toArray(sz -> {
+					try {
+						return constructor.newInstance(sz);
+					} catch (InstantiationException | InvocationTargetException | IllegalAccessException e) {
+						throw new UnsupportedOperationException(e);
+					}
+				});
+			} catch (NoSuchMethodException e) {
+				throw new UnsupportedOperationException(e);
+			}
 		}
 
 		@Override
@@ -466,5 +496,10 @@ public class NestedLookupMap<V> implements Map<@NonNull String, @NonNull V>, Ser
 		public @Nullable V setValue(@Nullable V value) {
 			throw new UnsupportedOperationException();
 		}
+	}
+
+	@FunctionalInterface
+	private interface MapUpdateFunction<V> {
+		@Nullable V apply(@NonNull Map<String, V> targetMap, @NonNull String key, @Nullable V item);
 	}
 }
