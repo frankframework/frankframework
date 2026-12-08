@@ -33,14 +33,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-
-import org.frankframework.dbms.DbmsException;
-import org.frankframework.functional.ThrowingConsumer;
-import org.frankframework.functional.ThrowingFunction;
-import org.frankframework.lifecycle.LifecycleException;
-import org.frankframework.util.AppConstants;
-import org.frankframework.util.ClassUtils;
-
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -53,10 +45,16 @@ import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.core.IPeekableListener;
 import org.frankframework.core.ListenerException;
 import org.frankframework.core.PipeLineSession;
+import org.frankframework.dbms.DbmsException;
 import org.frankframework.dbms.JdbcException;
+import org.frankframework.functional.ThrowingConsumer;
+import org.frankframework.functional.ThrowingFunction;
+import org.frankframework.lifecycle.LifecycleException;
 import org.frankframework.receivers.MessageWrapper;
 import org.frankframework.receivers.RawMessageWrapper;
 import org.frankframework.stream.Message;
+import org.frankframework.util.AppConstants;
+import org.frankframework.util.ClassUtils;
 import org.frankframework.util.JdbcUtil;
 import org.frankframework.util.StringUtil;
 
