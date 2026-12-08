@@ -533,7 +533,9 @@ public class JdbcUtil {
 	public static boolean isQueryResultEmpty(@NonNull Connection connection, @NonNull String query) throws JdbcException {
 		try (PreparedStatement stmt = connection.prepareStatement(query)) {
 			try (ResultSet rs = stmt.executeQuery()) {
-				return !rs.next(); // rs.isAfterLast() does not work properly when rs.next() has not yet been called
+				boolean isResultEmpty = !rs.next();
+				log.info("query [{}] result is empty: {}", query, isResultEmpty);
+				return isResultEmpty; // rs.isAfterLast() does not work properly when rs.next() has not yet been called
 			}
 		} catch (SQLException e) {
 			throw new JdbcException("could not obtain value using query [" + query + "]", e);
