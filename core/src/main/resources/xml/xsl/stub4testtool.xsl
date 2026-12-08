@@ -5,7 +5,7 @@
 	<xsl:param name="disableValidators"/>
 	<!--
 		This XSLT adjusts the Frank!Framework configuration as follows:
-		- disable all receiver elements, except those with childs JdbcQueryListener, DirectoryListener, JavaListener, WebServiceListener and RestListener
+		- disable all receiver elements, except those with childs JdbcQueryListener, DirectoryListener, JavaListener, WebServiceListener, RestListener and FrankListener.
 		- add a default receiver (name="testtool-[adapter name]") with a child JavaListener (serviceName="testtool-[adapter name]") to each adapter (and copy all attributes (except transactionAttribute=Mandatory, this is replaced with Required), errorStorage and messageLog from disabled receiver when present)
 		- disable all listener elements which have a parent pipe
 		- stub all sender elements, which have a parent pipe, by an IbisJavaSender (serviceName="testtool-[pipe name]"), except the ResultSet2FileSender, DirectQuerySender, FixedQuerySender, XmlQuerySender, DelaySender, EchoSender, IbisLocalSender, LogSender, ParallelSenders, SenderSeries, SenderWrapper, XsltSender, CommandSender, FixedResultSender, FileSender, JavascriptSender, MessageStoreSender and ZipWriterSender
@@ -46,7 +46,8 @@
 										or @className='org.frankframework.http.WebServiceListener'
 										or @className='org.frankframework.http.RestListener'
 										or @className='org.frankframework.jdbc.MessageStoreListener'
-										or @className='org.frankframework.http.rest.ApiListener']]">
+										or @className='org.frankframework.http.rest.ApiListener'
+										or @className='org.frankframework.receivers.FrankListener']]">
 		<xsl:call-template name="copy" />
 		<xsl:call-template name="stubReceiver"/>
 	</xsl:template>
