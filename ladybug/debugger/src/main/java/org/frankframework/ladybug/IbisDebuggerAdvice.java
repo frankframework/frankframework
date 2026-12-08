@@ -65,6 +65,7 @@ import org.frankframework.stream.Message;
 import org.frankframework.threading.ThreadConnector;
 import org.frankframework.threading.ThreadLifeCycleEventListener;
 import org.frankframework.util.AppConstants;
+import org.frankframework.util.ClassUtils;
 import org.frankframework.xml.IXmlDebugger;
 import org.frankframework.xml.PrettyPrintFilter;
 import org.frankframework.xml.XmlWriter;
@@ -101,7 +102,9 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 				throw new FatalBeanException("missing bean [LadybugDebugger]");
 			}
 			debugger.setIbisManager(ibisManager);
-			log.info("using Ladybug debugger [{}] and reportGenerator [{}]", debugger, reportGenerator);
+			log.info("using debugger [{}] and reportGenerator [{}]",
+					() -> ClassUtils.toHexString(debugger),
+					() -> ClassUtils.toHexString(reportGenerator));
 		}
 	}
 

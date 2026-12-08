@@ -84,8 +84,8 @@
 			</Policies>
 			<RolloverStrategy type="DefaultRolloverStrategy" max="5" fileIndex="min" />
 		</Appender>
-		<Appender name="ladybug" type="RollingFile" fileName="${ff:log.dir}/testtool4${ff:instance.name.lc}.log" filePattern="${ff:log.dir}/testtool4${ff:instance.name.lc}.log.%i">
-			<Layout type="PatternLayout" pattern="%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p [%t] %c %m%n"/>
+		<Appender name="ladybug" type="RollingFile" fileName="${ff:log.dir}/${ff:instance.name.lc}-ladybug.log" filePattern="${ff:log.dir}/${ff:instance.name.lc}-ladybug.log.%i">
+			<Layout type="PatternLayout" pattern="%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p %c{2} - %m%n%xEx"/>
 			<Policies>
 				<SizeBasedTriggeringPolicy size="${ff:log.maxFileSize}" />
 			</Policies>
@@ -153,14 +153,13 @@
 			<AppenderRef ref="leak-log-appender"/>
 		</Logger>
 
-		<Logger name="org.wearefrank.ladybug" additivity="false" level="INFO">
+		<Logger name="org.wearefrank.ladybug" additivity="false" level="WARN">
 			<AppenderRef ref="ladybug"/>
+			<AppenderRef ref="log-all-errors-to-application-log" />
 		</Logger>
-		<Logger name="org.wearefrank.ladybug.xmldecoder" additivity="false" level="INFO">
+		<Logger name="org.frankframework.ladybug" additivity="false" level="INFO">
 			<AppenderRef ref="ladybug"/>
-		</Logger>
-		<Logger name="org.frankframework.ibistesttool" additivity="false" level="INFO">
-			<AppenderRef ref="ladybug"/>
+			<AppenderRef ref="log-all-errors-to-application-log" />
 		</Logger>
 
 		<!-- This is an example of a custom logger that prints all log messages of the IbisContext class to sysout -->
