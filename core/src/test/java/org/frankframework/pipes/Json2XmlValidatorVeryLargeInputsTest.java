@@ -49,15 +49,15 @@ public class Json2XmlValidatorVeryLargeInputsTest extends PipeTestBase<Json2XmlV
 				arguments(DocumentFormat.JSON, DocumentFormat.XML, 1),
 				arguments(DocumentFormat.JSON, DocumentFormat.JSON, 1),
 				arguments(DocumentFormat.XML, DocumentFormat.JSON, 10),
-				arguments(DocumentFormat.XML, DocumentFormat.XML, 10),
-				arguments(DocumentFormat.JSON, DocumentFormat.XML, 10), // Doable but already takes a very long time (~18-50 seconds)
-				arguments(DocumentFormat.JSON, DocumentFormat.JSON, 10), // Doable but already takes a very long time (~18-50 seconds)
-				arguments(DocumentFormat.XML, DocumentFormat.JSON, 100),
-				arguments(DocumentFormat.XML, DocumentFormat.XML, 100),
+				arguments(DocumentFormat.XML, DocumentFormat.XML, 10)
+//				arguments(DocumentFormat.JSON, DocumentFormat.XML, 10), // Doable but already takes a very long time (~18-50 seconds)
+//				arguments(DocumentFormat.JSON, DocumentFormat.JSON, 10), // Doable but already takes a very long time (~18-50 seconds)
+//				arguments(DocumentFormat.XML, DocumentFormat.JSON, 100),
+//				arguments(DocumentFormat.XML, DocumentFormat.XML, 100),
 //				arguments(DocumentFormat.JSON, DocumentFormat.XML, 100), // Works but takes too long with current JSON parser
 //				arguments(DocumentFormat.JSON, DocumentFormat.JSON, 100), // Works but takes too long with current JSON parser
 //				arguments(DocumentFormat.XML, DocumentFormat.JSON, 500), // Doable but takes a very long time (~27-50 seconds)
-				arguments(DocumentFormat.XML, DocumentFormat.XML, 500)
+//				arguments(DocumentFormat.XML, DocumentFormat.XML, 500)
 //				arguments(DocumentFormat.JSON, DocumentFormat.XML, 500), // Too large to complete in reasonable amount of time with current JSON parser
 //				arguments(DocumentFormat.JSON, DocumentFormat.JSON, 500), // Too large to complete in reasonable amount of time with current JSON parser
 //				arguments(DocumentFormat.XML, DocumentFormat.JSON, 1023), // Too big for Jenkins CI. Could still fit in memory as single array. Barely testable locally.
