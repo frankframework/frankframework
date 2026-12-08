@@ -247,6 +247,16 @@
             "allowedVersions": "<=3.2.0"
         },
         {
+            "description": "Exclude Netty: newer versions break the build",
+            "matchManagers": [
+                "maven"
+            ],
+            "matchPackageNames": [
+                "/^io\\.netty:/"
+            ],
+            "enabled": false
+        },
+        {
             "description": "Disable JBOSS Docker image update",
             "matchFileNames": [
                 "docker/JBoss/Dockerfile"
