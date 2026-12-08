@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Compatibility XSD, internal use only! -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" version="10.3.0">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" version="10.3.1-SNAPSHOT">
   <xs:element name="Configuration" type="ConfigurationType" />
   <xs:complexType name="ConfigurationType">
     <xs:sequence>
@@ -93,7 +93,7 @@ is started. Default: &lt;code&gt;true&lt;/code&gt;</xs:documentation>
     </xs:attribute>
     <xs:attribute name="msgLogHidden" type="frankBoolean">
       <xs:annotation>
-        <xs:documentation>If set to &lt;code&gt;true&lt;/code&gt;, the length of the message is shown in the msg log instead of the content of the message Default: &lt;code&gt;false&lt;/code&gt;</xs:documentation>
+        <xs:documentation>If set to &lt;code&gt;true&lt;/code&gt;, the length of the message is shown in the msg log instead of the content of the message Default: &lt;code&gt;true&lt;/code&gt;</xs:documentation>
       </xs:annotation>
     </xs:attribute>
     <xs:attribute name="targetDesignDocument" type="xs:string">
@@ -6606,6 +6606,15 @@ Alternatively, warnings can be switched off using suppression properties Suppres
           </xs:complexContent>
         </xs:complexType>
       </xs:element>
+      <xs:element name="StatelessJdbcListener">
+        <xs:complexType>
+          <xs:complexContent>
+            <xs:extension base="StatelessJdbcListenerType">
+              <xs:attribute name="elementRole" type="xs:string" fixed="listener" />
+            </xs:extension>
+          </xs:complexContent>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="TibcoLogJmsListener">
         <xs:complexType>
           <xs:complexContent>
@@ -8674,6 +8683,123 @@ Stored in &lt;code&gt;java.security.krb5.realm&lt;/code&gt;</xs:documentation>
   </xs:attributeGroup>
   <xs:attributeGroup name="SimpleJdbcListenerCumulativeAttributeGroup">
     <xs:attributeGroup ref="SimpleJdbcListenerDeclaredAttributeGroup" />
+    <xs:attributeGroup ref="JdbcFacadeDeclaredAttributeGroup" />
+  </xs:attributeGroup>
+  <xs:complexType name="StatelessJdbcListenerType">
+    <xs:sequence>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:group ref="JdbcFacadeDeclaredChildGroup" />
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="StatelessJdbcListenerCumulativeAttributeGroup" />
+    <xs:attribute name="className" type="xs:string" fixed="org.frankframework.jdbc.StatelessJdbcListener" />
+  </xs:complexType>
+  <xs:attributeGroup name="StatelessJdbcListenerDeclaredAttributeGroup">
+    <xs:attribute name="afterSelectQuery" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>A SQL statement (&lt;code&gt;UPDATE&lt;/code&gt; or &lt;code&gt;DELETE&lt;/code&gt;) that can optionally be used to make sure the &lt;code&gt;SELECT&lt;/code&gt; query does not pick up the same row again. The
+&lt;code&gt;afterSelectQuery&lt;/code&gt; is executed immediately after the &lt;code&gt;SELECT&lt;/code&gt; query, before the pipeline is executed.
+&lt;br/&gt;
+The query can have up to 3 parameters, values of which are taken in order from the fields mapped to #setKeyField(String), #setMessageIdField(String)
+and #setCorrelationIdField(String) in the #setSelectQuery(String).
+&lt;p&gt;
+Deleting or updating the selected row immediately might reduce lock-contention on the table, however the row is not available anymore in the pipeline
+for other queries.
+&lt;/p&gt;
+&lt;p&gt;
+    If the org.frankframework.receivers.Receiver is transactional, and the pipeline fails, the transaction is rolled back so the
+    &lt;code&gt;afterSelectQuery&lt;/code&gt; is rolled back.
+&lt;/p&gt;</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="afterProcessQuery" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>A SQL statement (&lt;code&gt;UPDATE&lt;/code&gt; or &lt;code&gt;DELETE&lt;/code&gt;) that can optionally be used to make sure the &lt;code&gt;SELECT&lt;/code&gt; query does not pick up the same row again. The
+&lt;code&gt;afterProcessQuery&lt;/code&gt; is executed after the pipeline has finished.
+&lt;br/&gt;
+The query can have up to 3 parameters, values of which are taken in order from the fields mapped to #setKeyField(String), #setMessageIdField(String)
+and #setCorrelationIdField(String) in the #setSelectQuery(String).
+&lt;p&gt;
+Deleting or updating the selected row after processing in the pipeline is complete means the data of the row can be queried again in the pipeline, but
+also keeps the row locked for other queries outside the transaction.
+&lt;/p&gt;
+&lt;p&gt;
+    The &lt;code&gt;afterProcessQuery&lt;/code&gt; is executed only when the pipeline has finished successfully.
+&lt;/p&gt;
+&lt;p&gt;
+    If the org.frankframework.receivers.Receiver is transactional, and the transaction is rolled back, the
+    &lt;code&gt;afterProcessQuery&lt;/code&gt; is rolled back if it was executed.
+&lt;/p&gt;</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="selectQuery" type="xs:string" />
+  </xs:attributeGroup>
+  <xs:attributeGroup name="StatelessJdbcListenerCumulativeAttributeGroup">
+    <xs:attributeGroup ref="StatelessJdbcListenerDeclaredAttributeGroup" />
+    <xs:attributeGroup ref="AbstractJdbcListenerCumulativeAttributeGroup" />
+  </xs:attributeGroup>
+  <xs:attributeGroup name="AbstractJdbcListenerDeclaredAttributeGroup">
+    <xs:attribute name="peekUntransacted" type="frankBoolean">
+      <xs:annotation>
+        <xs:documentation>when true, then PollingListener container will execute getRawMessage() only when hasRawMessageAvailable() has returned true. This avoids rolling back a lot of XA transactions, that appears to be problematic on MS SQL Server Default: true</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="peekQuery" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>(only used when &lt;code&gt;peekUntransacted&lt;/code&gt;=&lt;code&gt;true&lt;/code&gt;) peek query to determine if the select query should be executed. Peek queries are, unlike select queries, executed without a transaction and without a rowlock Default: selectQuery</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="keyField" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>Primary key field of the table, used to identify and differentiate messages.
+&lt;b&gt;NB: there should be an index on this field!&lt;/b&gt;</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="messageField" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>Field containing the message data Default: &lt;i&gt;same as keyField&lt;/i&gt;</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="messageIdField" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>Field containing the &lt;code&gt;messageId&lt;/code&gt;.
+&lt;b&gt;NB: If this column is not, or set to a column which cannot be found in the query result, the default (primary key) keyField
+will be used as messageId!&lt;/b&gt; Default: &lt;i&gt;same as keyField&lt;/i&gt;</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="correlationIdField" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>Field containing the &lt;code&gt;correlationId&lt;/code&gt;.
+&lt;b&gt;NB: If this column is not set, or set to a column which cannot be found in the query result, the &lt;code&gt;messageId&lt;/code&gt; and &lt;code&gt;correlationId&lt;/code&gt;
+will be the same!&lt;/b&gt; Default: &lt;i&gt;same as messageIdField&lt;/i&gt;</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="additionalFields" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>Comma-separated list of additional fields to be loaded from the table, besides Message, Key, MessageID and CorrelationID. Any fields listed here will
+be added to the session as session-variables, with the prefix &lt;pre&gt;ADDITIONAL_QUERY_FIELDS_KEY&lt;/pre&gt;. So if for example you specify &lt;code&gt;additionalFields = &amp;quot;updated_at&amp;quot;&lt;/code&gt;,
+then in the session there will be a variable &lt;code&gt;ADDITIONAL_QUERY_FIELDS.updated_at&lt;/code&gt;.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="sqlDialect" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>If set, the SQL dialect in which the queries are written and should be translated from to the actual SQL dialect</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="blobsCompressed" type="frankBoolean">
+      <xs:annotation>
+        <xs:documentation>Controls whether BLOB is considered stored compressed in the database Default: true</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="blobSmartGet" type="frankBoolean">
+      <xs:annotation>
+        <xs:documentation>Controls automatically whether blobdata is stored compressed and/or serialized in the database. N.B. When set true, then the BLOB will be converted into a string Default: false</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="trace" type="frankBoolean" />
+  </xs:attributeGroup>
+  <xs:attributeGroup name="AbstractJdbcListenerCumulativeAttributeGroup">
+    <xs:attributeGroup ref="AbstractJdbcListenerDeclaredAttributeGroup" />
     <xs:attributeGroup ref="JdbcFacadeDeclaredAttributeGroup" />
   </xs:attributeGroup>
   <xs:complexType name="TibcoLogJmsListenerType">
