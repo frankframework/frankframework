@@ -25,7 +25,8 @@ import org.frankframework.receivers.RawMessageWrapper;
 /**
  * Defines listening behaviour of pulling receivers.
  * Pulling receivers are receivers that poll for a message, as opposed to pushing receivers
- * that are 'message driven'
+ * that are 'message driven'.
+ *
  * @param <M> the raw message type
  *
  * @author  Gerrit van Brakel

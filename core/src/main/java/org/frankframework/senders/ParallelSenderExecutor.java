@@ -49,6 +49,8 @@ public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 	@Override
 	@SuppressWarnings("java:S1181")
 	public void run() {
+		log.debug("executing sender [{}]", sender::getName);
+
 		try {
 			long startTime = System.currentTimeMillis();
 			try {

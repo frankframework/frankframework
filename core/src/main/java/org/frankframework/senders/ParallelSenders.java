@@ -69,28 +69,28 @@ public class ParallelSenders extends SenderSeries {
 		executor = createTaskExecutor();
 	}
 
+	protected ParallelSenderExecutor createThreadSafeParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, Phaser guard) throws SenderException {
+		final Message messageToSend;
+		try {
+			messageToSend = message.copyMessage();
+		} catch (IOException e) {
+			throw new SenderException("Cannot create copy of message", e);
+		}
+
+		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, messageToSend, session, getStatisticsKeeper(sender));
+		pse.setGuard(guard);
+		return pse;
+	}
+
 	@Override
 	public SenderResult doSendMessage(@NonNull Message message, @NonNull PipeLineSession session) throws SenderException {
 		Map<ISender, ParallelSenderExecutor> executorMap = new LinkedHashMap<>();
 		Phaser senderGuard = new Phaser(((List<ISender>) getSenders()).size() + 1); // Itself and all senders
 		for (ISender sender : getSenders()) {
-			// Create a new ParameterResolutionContext to be thread safe, see
-			// documentation on constructor of ParameterResolutionContext
-			// (parameter singleThreadOnly).
-			// Testing also showed that disabling caching is better for
-			// performance. At least when testing with a lot of large messages
-			// in parallel. This might be due to the fact that objects can be
-			// garbage collected earlier. OutOfMemoryErrors occur much
-			// faster when caching is enabled. Testing was done by sending 10
-			// messages of 1 MB concurrently to a pipeline which will process
-			// the message in parallel with 10 SenderWrappers (containing a
-			// XsltSender and IbisLocalSender).
-
-			ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, message, session, getStatisticsKeeper(sender));
-			pse.setGuard(senderGuard);
-			executorMap.put(sender, pse);
-			executor.execute(pse);
+			executorMap.put(sender, createThreadSafeParallelSenderExecutor(sender, message, session, senderGuard));
 		}
+
+		executorMap.values().forEach(executor::execute);
 		senderGuard.arriveAndAwaitAdvance();
 
 		boolean success = true;
