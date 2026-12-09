@@ -65,14 +65,14 @@ public class GetFromSessionPipe extends FixedForwardPipe {
 				//noinspection unchecked
 				Map<String, Object> items = (Map<String, Object>) result;
 				XmlBuilder itemsXml = new XmlBuilder("items");
-				items.forEach((item,value)->{
-					XmlBuilder itemXml = new XmlBuilder("item");
-					itemXml.addAttribute("name", item);
-					if (value != null) {
-						itemXml.setValue(value.toString());
-					}
-					itemsXml.addSubElement(itemXml);
-				});
+				try {
+					items.forEach((item,value) -> {
+						addItem(item, value, itemsXml);
+					});
+				} catch (Exception e) {
+					Throwable cause = e.getCause();
+					throw new PipeRunException(this, "cannot create items XML", cause != null ? cause : e);
+				}
 				result = itemsXml.asMessage();
 			}
 		}
@@ -85,6 +85,21 @@ public class GetFromSessionPipe extends FixedForwardPipe {
 		}
 
 		return new PipeRunResult(getSuccessForward(), result);
+	}
+
+	private static void addItem(String item, Object value, XmlBuilder itemsXml) {
+		try {
+			XmlBuilder itemXml = new XmlBuilder("item");
+			itemXml.addAttribute("name", item);
+			if (value instanceof Message msg) {
+				itemXml.setValue(msg.asString());
+			} else if (value != null) {
+				itemXml.setValue(value.toString());
+			}
+			itemsXml.addSubElement(itemXml);
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
 	}
 
 	/**
