@@ -142,7 +142,12 @@
                 <button class="btn btn-info btn-w-m font-bold" type="button" (click)="reset()">Reset</button>
               </div>
               <div class="col-sm-3 m-t-md">
-                <button class="btn btn-primary btn-w-m font-bold" type="submit" [ladda]="processingMessage">
+                <button
+                  data-cy="test-pipeline__send"
+                  class="btn btn-primary btn-w-m font-bold"
+                  type="submit"
+                  [ladda]="processingMessage"
+                >
                   Send
                 </button>
               </div>

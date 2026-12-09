@@ -25,7 +25,7 @@ describe('Test a Pipeline', () => {
     cy.get('[data-cy=test-pipeline__adapter__input]').type('WebServiceListener{enter}');
 
     cy.setMonacoValue("I've Played These Games Before!");
-    cy.get('[data-cy-test-pipeline=send]').click();
+    cy.get('[data-cy=test-pipeline__send]').click();
     cy.get('[data-cy=test-pipeline__result]').should('have.text', "I've Played These Games Before!");
     cy.get('[data-cy=test-pipeline__alert]').should('have.text', 'SUCCESS');
   });
