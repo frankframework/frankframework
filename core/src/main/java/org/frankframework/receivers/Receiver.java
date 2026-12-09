@@ -1864,8 +1864,8 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 				suspensionMessagePending=false;
 				throwEvent(RCV_RESUMED_MONITOR_EVENT);
 			}
-			if (currentBackoffDelayMs > 1) {
-				log.info("Resetting retry-delay from {} seconds to 125 milliseconds", currentBackoffDelayMs);
+			if (currentBackoffDelayMs > START_BACKOFF_DELAY_MS) {
+				log.info("Resetting retry-delay from {} milliseconds to 125 milliseconds", currentBackoffDelayMs);
 				currentBackoffDelayMs = START_BACKOFF_DELAY_MS;
 			}
 		}
@@ -1873,7 +1873,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 
 	public void increaseBackoffIntervalAndWait(@Nullable Throwable t, @NonNull String description) {
 		// Only delay if there are multiple consecutive errors
-		if (consecutiveErrors.get() <= CONSECUTIVE_ERRORS_BEFORE_BACKOFF_DELAY || maxBackoffDelayMs == 0L) {
+		if (consecutiveErrors.get() <= CONSECUTIVE_ERRORS_BEFORE_BACKOFF_DELAY || maxBackoffDelayMs == null || maxBackoffDelayMs == 0L) {
 			error(description, t);
 			return;
 		}
