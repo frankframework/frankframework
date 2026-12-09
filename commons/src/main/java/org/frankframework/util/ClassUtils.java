@@ -208,6 +208,17 @@ public class ClassUtils {
 		return StringUtils.isNotEmpty(simpleName) ? simpleName : clazz.getTypeName();
 	}
 
+	/**
+	 * Returns the SimpleClassName + its hashCode in hex format, or <unknown> if the object is null.
+	 */
+	public static String toHexString(@Nullable Object o) {
+		if (o == null) {
+			return "<unknown>";
+		}
+
+		return Objects.requireNonNull(StringUtil.concatStrings(classNameOf(o), "@", Integer.toHexString(o.hashCode())));
+	}
+
 	@SuppressWarnings("java:S1181") // Use Throwable to catch all when unable to load the class in any way or form.
 	public static boolean isClassPresent(String className) {
 		try {
