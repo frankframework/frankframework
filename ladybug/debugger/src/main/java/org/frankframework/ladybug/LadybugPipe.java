@@ -227,7 +227,10 @@ public class LadybugPipe extends FixedForwardPipe {
 	}
 
 	/**
-	 * Whether to write results to the ladybug logfile.
+	 * Whether to write results to the logfile.
+	 * The results are logged at INFO level, so make sure the log level is set accordingly.
+	 * You may change the loglevel via the FF! Console under `Logging > Log Settings`.
+	 *
 	 * @ff.default false
 	 */
 	public void setWriteToLog(boolean writeToLog) {
