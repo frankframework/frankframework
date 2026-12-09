@@ -96,6 +96,14 @@ public class OracleDbmsSupport extends GenericDbmsSupport {
 		}
 	}
 
+	@Override
+	public String prepareQueryTextForWorkQueuePeeking(int batchSize, String selectQuery, int wait) {
+		if (wait <= 0) {
+			return selectQuery + " FOR UPDATE SKIP LOCKED";
+		} else {
+			return selectQuery + " FOR UPDATE WAIT " + wait;
+		}
+	}
 
 	@Override
 	public String provideIndexHintAfterFirstKeyword(String tableName, String indexName) {

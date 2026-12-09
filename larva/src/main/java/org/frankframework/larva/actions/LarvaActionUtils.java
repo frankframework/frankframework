@@ -24,6 +24,9 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.apache.commons.lang3.StringUtils;
+
+import org.frankframework.parameters.Parameter;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.w3c.dom.Document;
@@ -111,6 +114,10 @@ public class LarvaActionUtils {
 				ParameterType paramType = StringUtils.isBlank(type) ? ParameterType.STRING : EnumUtils.parse(ParameterType.class, type);
 				IParameter parameter = ClassUtils.newInstance(paramType.getTypeClass());
 
+				// We need this to support some parameter-types like Binary, which we need to insert BLOB data from a Larva scenario
+				if (parameter instanceof Parameter p && p.getType() != paramType) {
+					p.setType(paramType);
+				}
 				parameter.setName(name);
 				parameter.setPattern(pattern);
 
