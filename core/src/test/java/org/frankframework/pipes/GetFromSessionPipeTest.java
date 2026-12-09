@@ -26,7 +26,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 
 	private PipeLineSession session;
 
-	private final String DUMMY_DATA = "dummy data";
+	private static final String DUMMY_DATA = "dummy data";
 
 	@BeforeEach
 	public void populateSession() {

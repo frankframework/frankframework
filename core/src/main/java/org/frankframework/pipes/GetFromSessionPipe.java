@@ -57,23 +57,30 @@ public class GetFromSessionPipe extends FixedForwardPipe {
 		}
 
 		Object result = session.get(key);
+		if (getType() == ParameterType.MAP) {
+			if (result == null) {
+				result = Map.of();
+			}
+			if (result instanceof Map) {
+				//noinspection unchecked
+				Map<String, Object> items = (Map<String, Object>) result;
+				XmlBuilder itemsXml = new XmlBuilder("items");
+				items.forEach((item,value)->{
+					XmlBuilder itemXml = new XmlBuilder("item");
+					itemXml.addAttribute("name", item);
+					if (value != null) {
+						itemXml.setValue(value.toString());
+					}
+					itemsXml.addSubElement(itemXml);
+				});
+				result = itemsXml.asMessage();
+			}
+		}
 
 		if (result == null) {
 			// why is null returned when nothing can be found?
 			log.warn("got null value from session under key [{}]", getSessionKey());
-		}
-		else {
-			if (getType()==ParameterType.MAP && result instanceof Map) {
-				Map<String, String> items = (Map<String, String>) result;
-				XmlBuilder itemsXml = new XmlBuilder("items");
-				for (String item : items.keySet()) {
-					XmlBuilder itemXml = new XmlBuilder("item");
-					itemXml.addAttribute("name", item);
-					itemXml.setValue(items.get(item));
-					itemsXml.addSubElement(itemXml);
-				}
-				result = itemsXml.asMessage();
-			}
+		} else {
 			log.debug("got [{}] from pipeLineSession under key [{}]", result, getSessionKey());
 		}
 
@@ -93,7 +100,19 @@ public class GetFromSessionPipe extends FixedForwardPipe {
 	}
 
 	/**
-	 * <ul><li><code>string</code>: Renders the contents.</li><li><code>map</code>: Converts a Map&lt;String, String&gt; object to an XML string (&lt;items&gt;&lt;item name='...'&gt;...&lt;/item&gt;&lt;item name='...'&gt;...&lt;/item&gt;&lt;/items&gt;).</li></ul>
+	 * <ul>
+	 *     <li>{@code string}: Renders the contents as string.</li>
+	 *     <li>
+	 *         {@code map}: Converts a {@code Map<<>String, Object>} to an XML string:
+	 *         <pre>{@code <items>
+	 *  <item name='...'>...</item>
+	 *  <item name='...'>...</item>
+	 *</items>}</pre>.
+	 *     </li>
+	 * </ul>
+	 * Starting with version 10.4 of the Frank!Framework, it is now easy to get any set of related keys with common prefix from the {@link PipeLineSession} as
+	 * a Map by specifying as session-key name everything before the '{@code .}'.
+	 *
 	 * @ff.default string
 	 */
 	public void setType(ParameterType type) {

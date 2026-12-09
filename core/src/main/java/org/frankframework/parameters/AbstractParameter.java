@@ -328,7 +328,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 					} else if (getType() == ParameterType.MAP && sourceObject instanceof Map) {
 						// larva can produce the sourceObject as map
 						@SuppressWarnings("unchecked")
-						Map<String, String> items = (Map<String, String>) sourceObject;
+						Map<String, ? extends Serializable> items = (Map<String, ? extends Serializable>) sourceObject;
 						source = buildMessageFromMap(items).asSource();
 					} else {
 						Message sourceMsg = Message.asMessage(sourceObject);
