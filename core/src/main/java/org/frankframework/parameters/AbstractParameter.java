@@ -516,12 +516,12 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 		if (CONTEXT_KEY_WILDCARD.equals(currentContextKey)) {
 			return buildMessageFromMap(sourceMsg.getContext().getAll());
 		}
-		Serializable value = sourceMsg.getContext().get(currentContextKey);
-		if (value instanceof Map) {
+		Serializable contextKeyValue = sourceMsg.getContext().get(currentContextKey);
+		if (contextKeyValue instanceof Map) {
 			//noinspection unchecked
-			return buildMessageFromMap((Map<String, Serializable>)value);
+			return buildMessageFromMap((Map<String, Serializable>)contextKeyValue);
 		}
-		return Message.asMessage(value);
+		return Message.asMessage(contextKeyValue);
 	}
 
 	private Message buildMessageFromMap(Map<String, ? extends Serializable> items) throws ParameterException {
