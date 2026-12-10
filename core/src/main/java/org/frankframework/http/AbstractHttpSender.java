@@ -453,7 +453,7 @@ public abstract class AbstractHttpSender extends AbstractHttpSession implements 
 		} catch (OAuthTokenException e) {
 			httpRequestBase.abort();
 
-			throw new SenderException(e);
+			throw new SenderException(e.getCause());
 		}
 
 		if (statusCode == -1){
