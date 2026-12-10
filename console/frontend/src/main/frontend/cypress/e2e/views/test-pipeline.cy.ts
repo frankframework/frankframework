@@ -5,6 +5,10 @@ describe('Test a Pipeline', () => {
     cy.get('[data-cy=test-pipeline__config__input]').type('HTTP{enter}');
   });
 
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Test a Pipeline').assertCompliance();
+  });
+
   it('runs the ApiListener_SimpleGet adapter successfully', () => {
     cy.get('[data-cy=test-pipeline__adapter__input]').type('ApiListener_SimpleGet{enter}{ctrl}{enter}');
     cy.get('[data-cy=test-pipeline__alert]').should('have.text', 'SUCCESS');
@@ -21,7 +25,7 @@ describe('Test a Pipeline', () => {
     cy.get('[data-cy=test-pipeline__adapter__input]').type('WebServiceListener{enter}');
 
     cy.setMonacoValue("I've Played These Games Before!");
-    cy.get('[data-cy-test-pipeline=send]').click();
+    cy.get('[data-cy=test-pipeline__send]').click();
     cy.get('[data-cy=test-pipeline__result]').should('have.text', "I've Played These Games Before!");
     cy.get('[data-cy=test-pipeline__alert]').should('have.text', 'SUCCESS');
   });

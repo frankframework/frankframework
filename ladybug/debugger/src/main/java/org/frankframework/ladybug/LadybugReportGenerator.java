@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,14 +38,12 @@ import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.parameters.IParameter;
 import org.frankframework.stream.Message;
-import org.frankframework.util.LogUtil;
 
 /**
  * Interface between the AOP config and the Ladybug. Takes care of boilerplate code such as report name, checkpoint names, pipe descriptions.
  */
 @Log4j2
 public class LadybugReportGenerator implements InitializingBean {
-	private static final Logger APPLICATION_LOG = LogUtil.getLogger("APPLICATION");
 
 	private static final String REPORT_PIPELINE_PREFIX = "Pipeline ";
 	private static final String REPORT_PARAMETER_PREFIX = "Parameter ";
@@ -59,14 +56,15 @@ public class LadybugReportGenerator implements InitializingBean {
 	@Autowired
 	public void setTestTool(TestTool testTool) {
 		this.testTool = testTool;
-		log.info("configuring TestTool on LadybugReportGenerator [{}]", testTool);
+		log.info("configuring TestTool [{}] on LadybugReportGenerator [{}]",
+				() -> org.frankframework.util.ClassUtils.toHexString(testTool),
+				() -> org.frankframework.util.ClassUtils.toHexString(this));
 	}
 
 	@Override
 	public void afterPropertiesSet() {
 		if(testTool == null || pipeDescriptionProvider == null) {
-			log.info("no TestTool or pipeDescriptionProvider found on classpath, skipping testtool wireing.");
-			APPLICATION_LOG.info("No TestTool or pipeDescriptionProvider found on classpath, skipping testtool wireing.");
+			log.warn("no TestTool or pipeDescriptionProvider found on classpath, unable to configure Ladybug");
 		}
 	}
 

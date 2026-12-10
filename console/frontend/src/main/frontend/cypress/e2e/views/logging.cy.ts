@@ -3,6 +3,10 @@ describe('Logging page', () => {
     cy.visit('/#/logging');
   });
 
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Logging').assertCompliance();
+  });
+
   it.skip('Navigation should work', () => {
     const logFile = 'frankapplication.log';
     const loggingPageUrlRegExp = /\/#\/logging$/;
@@ -29,6 +33,10 @@ describe('Logging page', () => {
 describe('Logging settings', () => {
   beforeEach(() => {
     cy.visit('/#/logging/settings');
+  });
+
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Logging settings').assertCompliance();
   });
 
   it('Adding a log defenition', () => {

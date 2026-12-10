@@ -59,7 +59,7 @@ import org.frankframework.util.XmlBuilder;
 @Forward(name = "success", description = "no errors and all tests passed")
 @Forward(name = "failure", description = "errors or failed tests")
 public class LadybugPipe extends FixedForwardPipe {
-	private static final Logger APPLICATION_LOG = LogUtil.getLogger("APPLICATION");
+	private static final Logger STD_OUT_LOG = LogUtil.getLogger("stdout");
 	private static final String FAILURE_FORWARD_NAME = "failure";
 
 	private PipeForward failureForward;
@@ -113,7 +113,7 @@ public class LadybugPipe extends FixedForwardPipe {
 		reportRunner.setTestTool(testTool);
 		reportRunner.setDebugStorage(debugStorage);
 
-		Collections.sort(reports, reportNameComparator);
+		reports.sort(reportNameComparator);
 		long startTime = System.currentTimeMillis();
 		boolean reportGeneratorEnabledOldValue = testTool.isReportGeneratorEnabled();
 		if(enableReportGenerator) {
@@ -165,7 +165,7 @@ public class LadybugPipe extends FixedForwardPipe {
 			results.addSubElement(result);
 			result.addSubElement("Path", report.getPath());
 			result.addSubElement("Name", report.getName());
-			result.addSubElement("OriginalDuration", "" + originalDuration);
+			result.addSubElement("OriginalDuration", originalDuration);
 			if(duration > -1) result.addSubElement("Duration", "" + duration);
 			result.addSubElement("Equal", "" + equal);
 			if(!error.isEmpty()) result.addSubElement("Error", error);
@@ -212,8 +212,7 @@ public class LadybugPipe extends FixedForwardPipe {
 			log.info(message);
 		}
 		if (writeToSystemOut) {
-			// Application log prints to std::out
-			APPLICATION_LOG.info(message);
+			STD_OUT_LOG.info(message);
 		}
 	}
 
@@ -228,7 +227,10 @@ public class LadybugPipe extends FixedForwardPipe {
 	}
 
 	/**
-	 * whether or not to write results to the logfile (testtool4&lt;instance.name&gt;)
+	 * Whether to write results to the logfile.
+	 * The results are logged at INFO level, so make sure the log level is set accordingly.
+	 * You may change the loglevel via the FF! Console under `Logging > Log Settings`.
+	 *
 	 * @ff.default false
 	 */
 	public void setWriteToLog(boolean writeToLog) {
