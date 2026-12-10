@@ -70,7 +70,9 @@ public class OAuthAuthenticationScheme extends BasicScheme {
 
 			return new BasicHeader(getHeaderName(), accessToken);
 		} catch (HttpAuthenticationException e) {
-			throw new AuthenticationException(e.getMessage(), e);
+			// If we throw an AuthenticationException here, it's caught by Apache http client's `org.apache.http.impl.auth.HttpAuthenticator`, it'll never
+			// bubble up to the AbstractHttpSender. So we wrap the original exception in a RuntimeException and specifically catch that in AbstractHttpSender.
+			throw new OAuthTokenException(e);
 		}
 	}
 

@@ -57,6 +57,7 @@ import org.frankframework.core.SenderException;
 import org.frankframework.core.SenderResult;
 import org.frankframework.core.TimeoutException;
 import org.frankframework.doc.Forward;
+import org.frankframework.http.authentication.OAuthTokenException;
 import org.frankframework.lifecycle.LifecycleException;
 import org.frankframework.parameters.IParameter;
 import org.frankframework.parameters.ParameterList;
@@ -449,6 +450,10 @@ public abstract class AbstractHttpSender extends AbstractHttpSession implements 
 				throw new TimeoutException(e);
 			}
 			throw new SenderException(e);
+		} catch (OAuthTokenException e) {
+			httpRequestBase.abort();
+
+			throw new SenderException(e.getCause());
 		}
 
 		if (statusCode == -1){
