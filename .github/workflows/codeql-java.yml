@@ -73,13 +73,6 @@ jobs:
         trap-caching: false
         languages: java
 
-      # Use credentials when using the proprietary profile.
-    - name: Create Maven settings.xml file
-      if: env.USE_PROPRIETARY == 'true'
-      uses: s4u/maven-settings-action@4cfd36368400327fd45dcb28f190ae7b85533deb # v4.1.0
-      with:
-        servers: '[{"id": "proprietary", "username": "${{ secrets.CI_USER }}", "password": "${{ secrets.CI_PASS }}"}]'
-
     # Use Maven Wrapper, so we can build with an older version of Maven, see PR #4579.
     - name: Build with Maven
       env:
