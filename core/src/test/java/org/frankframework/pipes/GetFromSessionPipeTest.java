@@ -19,14 +19,13 @@ import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
-import org.frankframework.parameters.ParameterType;
 import org.frankframework.util.StreamUtil;
 
 public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 
 	private PipeLineSession session;
 
-	private final String DUMMY_DATA = "dummy data";
+	private static final String DUMMY_DATA = "dummy data";
 
 	@BeforeEach
 	public void populateSession() {
@@ -103,7 +102,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 
 	@Test
 	public void retrieveEmptyMapFromSession() throws Exception {
-		pipe.setType(ParameterType.MAP);
+		pipe.setType(GetFromSessionPipe.ValueType.MAP);
 		pipe.setSessionKey("emptyMap");
 		pipe.configure();
 		pipe.start();
@@ -115,7 +114,7 @@ public class GetFromSessionPipeTest extends PipeTestBase<GetFromSessionPipe> {
 
 	@Test
 	public void retrieveMapFromSession() throws ConfigurationException, PipeRunException, IOException {
-		pipe.setType(ParameterType.MAP);
+		pipe.setType(GetFromSessionPipe.ValueType.MAP);
 		pipe.setSessionKey("map");
 		pipe.configure();
 		pipe.start();

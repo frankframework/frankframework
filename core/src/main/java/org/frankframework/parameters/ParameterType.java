@@ -87,11 +87,12 @@ public enum ParameterType {
 	 * Used for StoredProcedure OUT parameters when the database type is a {@code CURSOR} or {@link java.sql.JDBCType#REF_CURSOR}.
 	 * See also {@link org.frankframework.jdbc.StoredProcedureQuerySender}.
 	 * <br/>
-	 * DEPRECATED: Type LIST can also be used in larva test to Convert a List to an xml-string (&lt;items&gt;&lt;item&gt;...&lt;/item&gt;&lt;item&gt;...&lt;/item&gt;&lt;/items&gt;) */
+	 * DEPRECATED: Type LIST can also be used in larva test to Convert a List to an xml-string ({@code <items><item>...</item><item>...</item></items>}) */
 	LIST,
 
-	/** (Used in larva only) Converts a Map&lt;String, String&gt; object to a xml-string (&lt;items&gt;&lt;item name='...'&gt;...&lt;/item&gt;&lt;item name='...'&gt;...&lt;/item&gt;&lt;/items&gt;) */
-	@Deprecated
+	/** 
+	 * Converts a {@code Map<String, Object>} object to an xml-string ({@code <items><item name='...'>...</item><item name='...'>...</item></items>}) 
+	 */
 	MAP,
 
 	/**
