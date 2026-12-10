@@ -26,13 +26,12 @@ import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
 import org.frankframework.doc.EnterpriseIntegrationPattern;
 import org.frankframework.doc.EnterpriseIntegrationPattern.Type;
-import org.frankframework.parameters.ParameterType;
 import org.frankframework.stream.Message;
 import org.frankframework.util.XmlBuilder;
 
 /**
  * Gets the contents of the {@link PipeLineSession pipeLineSession} by a key specified by
- * <code>{@link #setSessionKey(String) sessionKey}</code>.
+ * the <code>{@link #setSessionKey(String) sessionKey}</code> attribute.
  *
  * @author Johan Verrips
  *
@@ -42,7 +41,7 @@ import org.frankframework.util.XmlBuilder;
 public class GetFromSessionPipe extends FixedForwardPipe {
 
 	private String sessionKey;
-	private ParameterType type = null;
+	private ValueType type = null;
 
 	@NonNull
 	@Override
@@ -57,7 +56,7 @@ public class GetFromSessionPipe extends FixedForwardPipe {
 		}
 
 		Object result = session.get(key);
-		if (getType() == ParameterType.MAP) {
+		if (getType() == ValueType.MAP) {
 			if (result == null) {
 				result = Map.of();
 			}
@@ -130,12 +129,19 @@ public class GetFromSessionPipe extends FixedForwardPipe {
 	 *
 	 * @ff.default string
 	 */
-	public void setType(ParameterType type) {
+	public void setType(ValueType type) {
 		this.type = type;
 	}
-	public ParameterType getType() {
+	public ValueType getType() {
 		return type;
 	}
 
-
+	public enum ValueType {
+		/** Renders the contents as string */
+		STRING,
+		/**
+		 * Converts a {@code Map<String, Object>} object to an xml-string ({@code <items><item name='...'>...</item><item name='...'>...</item></items>})
+		 */
+		MAP
+	}
 }
