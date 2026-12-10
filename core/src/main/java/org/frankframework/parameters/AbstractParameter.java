@@ -345,7 +345,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 						source = buildMessageFromMap(items).asSource();
 					} else {
 						Message sourceMsg = Message.asMessage(sourceObject);
-						sourceMsg = messageOrContextKeyValue(sourceMsg);
+						sourceMsg = getMessageOrContextKeyValue(sourceMsg);
 						if (!sourceMsg.isEmpty()) {
 							log.debug("Parameter [{}] using sessionvariable [{}] as source for transformation", this::getName, () -> requestedSessionKey);
 							source = sourceMsg.asSource();
@@ -364,7 +364,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 						source = null;
 					}
 				} else if (message != null) {
-						source = messageOrContextKeyValue(message).asSource();
+					source = getMessageOrContextKeyValue(message).asSource();
 				} else {
 					source = null;
 				}
@@ -409,7 +409,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 			} else if (StringUtils.isNotEmpty(getPattern())) {
 				input = formatPattern(alreadyResolvedParameters, session);
 			} else if (message != null) {
-				input = getParameterValueFromInputMessage(message);
+				input = getMessageOrContextKeyValue(message);
 			} else {
 				input = null;
 			}
@@ -439,7 +439,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 			} else if (getValue()!=null) {
 				result = getValue();
 			} else if (message != null) {
-				result = getParameterValueFromInputMessage(message);
+				result = getMessageOrContextKeyValue(message);
 			} else {
 				return null;
 			}
@@ -508,15 +508,15 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 		return result;
 	}
 
-	private Message messageOrContextKeyValue(Message sourceMsg) throws ParameterException {
-		String contextKey1 = getContextKey();
-		if (StringUtils.isEmpty(contextKey1)) {
+	private Message getMessageOrContextKeyValue(Message sourceMsg) throws ParameterException {
+		String currentContextKey = getContextKey();
+		if (StringUtils.isEmpty(currentContextKey)) {
 			return sourceMsg;
 		}
-		if (CONTEXT_KEY_WILDCARD.equals(contextKey1)) {
+		if (CONTEXT_KEY_WILDCARD.equals(currentContextKey)) {
 			return buildMessageFromMap(sourceMsg.getContext().getAll());
 		}
-		Serializable value = sourceMsg.getContext().get(contextKey1);
+		Serializable value = sourceMsg.getContext().get(currentContextKey);
 		if (value instanceof Map) {
 			//noinspection unchecked
 			return buildMessageFromMap((Map<String, Serializable>)value);
@@ -587,15 +587,11 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 		}
 	}
 
-	private Object getParameterValueFromInputMessage(Message message) throws ParameterException {
-		return messageOrContextKeyValue(message);
-	}
-
 	@Nullable
 	private Object getParameterValueFromSessionKey(PipeLineSession session, String requestedSessionKey) throws ParameterException {
 		Object input = session.get(requestedSessionKey);
 		if (input instanceof Message message1) {
-			input = messageOrContextKeyValue(message1);
+			input = getMessageOrContextKeyValue(message1);
 		} else if (input instanceof Map) {
 			//noinspection unchecked
 			input = buildMessageFromMap((Map<String, Serializable>)input);
