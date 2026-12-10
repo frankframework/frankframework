@@ -77,7 +77,8 @@ public class ParallelSenders extends SenderSeries {
 			throw new SenderException("Cannot create copy of message", e);
 		}
 
-		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, messageToSend, session, getStatisticsKeeper(sender));
+		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, messageToSend, new PipeLineSession(session), getStatisticsKeeper(sender));
+		pse.setShouldCloseSession(true);
 		pse.setGuard(guard);
 		return pse;
 	}
