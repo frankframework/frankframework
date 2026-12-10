@@ -25,7 +25,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.NotImplementedException;
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.LinkedCaseInsensitiveMap;
@@ -268,17 +267,17 @@ public class SynchronizedPipeLineSession extends PipeLineSession {
 	}
 
 	@Override
-	public synchronized Object computeIfPresent(String key, @NotNull BiFunction<? super String, ? super Object, ?> remappingFunction) {
+	public synchronized Object computeIfPresent(String key, @NonNull BiFunction<? super String, ? super Object, ?> remappingFunction) {
 		return super.computeIfPresent(key, remappingFunction);
 	}
 
 	@Override
-	public synchronized Object compute(String key, @NotNull BiFunction<? super String, ? super Object, ?> remappingFunction) {
+	public synchronized Object compute(String key, @NonNull BiFunction<? super String, ? super Object, ?> remappingFunction) {
 		return super.compute(key, remappingFunction);
 	}
 
 	@Override
-	public synchronized Object merge(String key, @NonNull Object value, @NotNull BiFunction<? super Object, ? super Object, ?> remappingFunction) {
+	public synchronized Object merge(String key, @NonNull Object value, @NonNull BiFunction<? super Object, ? super Object, ?> remappingFunction) {
 		return super.merge(key, value, remappingFunction);
 	}
 }
