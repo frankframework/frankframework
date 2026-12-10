@@ -13,7 +13,13 @@
             <div class="row form-group">
               <label for="service" class="col-sm-3 control-label label-height-30">Select a service</label>
               <div class="col-sm-9">
-                <app-combobox name="service" id="service" [options]="services" [(selectedOption)]="form.service" />
+                <app-combobox
+                  data-cy="test-service-listener__service__input"
+                  name="service"
+                  id="service"
+                  [options]="services"
+                  [(selectedOption)]="form.service"
+                />
               </div>
             </div>
             <div class="row form-group">
@@ -42,6 +48,7 @@
                 <app-monaco-editor
                   id="message"
                   class="form-control"
+                  data-cy="test-service-listener__message__input"
                   style="height: 200px"
                   [options]="{ language: 'text' }"
                   [actions]="editorActions"
@@ -70,7 +77,7 @@
             <h4>Result</h4>
           </div>
           <div class="ibox-content">
-            <pre class="ng-binding" contenteditable="true">{{ result }}</pre>
+            <pre class="ng-binding" contenteditable="true" data-cy="test-service-listener__result">{{ result }}</pre>
           </div>
         </div>
       </div>
