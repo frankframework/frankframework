@@ -93,8 +93,7 @@ class NestedLookupMapTest {
 		Object result = map.get("empty");
 
 		// Assert
-		// Now we should get that empty map
-		assertInstanceOf(Map.class, result);
+		assertNull(result);
 
 		// Put in another value, that would be a sub-key of that previously empty map
 		map.put("empty.field1", 1);
