@@ -70,7 +70,7 @@ public class OAuthAuthenticationScheme extends BasicScheme {
 
 			return new BasicHeader(getHeaderName(), accessToken);
 		} catch (HttpAuthenticationException e) {
-			throw new AuthenticationException(e.getMessage(), e);
+			throw new OAuthTokenException(e);
 		}
 	}
 
