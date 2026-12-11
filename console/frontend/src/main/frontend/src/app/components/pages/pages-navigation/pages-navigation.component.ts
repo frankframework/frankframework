@@ -88,8 +88,9 @@ export class PagesNavigationComponent implements OnChanges, AfterViewInit {
     () => this.appService.appConstants()['testtool.echo2.enabled'] === 'true',
   );
   protected encodedServerInfo: Signal<string> = computed(() => {
-    if (!this.serverInfoService.serverInfo()) return '';
-    return encodeURIComponent(this.serverInfoService.getMarkdownFormatedServerInfo());
+    return this.serverInfoService.serverInfo()
+      ? encodeURIComponent(this.serverInfoService.getMarkdownFormatedServerInfo())
+      : '';
   });
   protected githubIssueUrl: Signal<string> = computed(() => {
     return `https://github.com/frankframework/frankframework/issues/new?template=1-bug.yml&environment=${this.encodedServerInfo()}`;

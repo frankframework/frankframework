@@ -1,4 +1,4 @@
-<nav #navElem class="navbar-default navbar-static-side" role="navigation">
+<nav #navElem class="navbar-default navbar-static-side" aria-label="Main menu">
   <div class="sidebar-collapse">
     <cdk-accordion>
       <ul class="nav metismenu" id="side-menu" appSidebar>
@@ -24,19 +24,24 @@
           #accordionItemConfiguration="cdkAccordionItem"
           cdkAccordionItem
           class="nav-group"
-          tabindex="0"
-          [appHasAccessToLink]="['getConfigurationXML', 'manageConfiguration']"
           [attr.aria-expanded]="accordionItemConfiguration.expanded"
+          [appHasAccessToLink]="['getConfigurationXML', 'manageConfiguration']"
           [expanded]="
             getExpandedByRoute('configuration', { element: configuration, accordionItem: accordionItemConfiguration })
           "
           [ngClass]="getClassByRoute('active', 'configuration', accordionItemConfiguration.expanded)"
         >
-          <a tabindex="0" role="button" (click)="expandCollapse(accordionItemConfiguration, $event)"
-            ><fa-icon class="fa-blue" [icon]="faCogs" />
+          <button
+            tabindex="0"
+            role="button"
+            aria-controls="submenu-configuration"
+            [attr.aria-expanded]="accordionItemConfiguration.expanded"
+            (click)="expandCollapse(accordionItemConfiguration, $event)"
+          >
+            <fa-icon class="fa-blue" [icon]="faCogs" />
             <span class="nav-label">Configurations</span>
-            <fa-icon class="fa-arrow" [icon]="faAngleDown"
-          /></a>
+            <fa-icon class="fa-arrow" [icon]="faAngleDown" />
+          </button>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemConfiguration.expanded }">
             <li
               appHasAccessToLink="getConfigurationXML"
@@ -55,16 +60,20 @@
           #accordionItemLogging="cdkAccordionItem"
           cdkAccordionItem
           class="nav-group"
-          tabindex="0"
           [appHasAccessToLink]="['getLogDirectory', 'getLogConfiguration', 'getLogDefinitions']"
-          [attr.aria-expanded]="accordionItemLogging.expanded"
           [expanded]="getExpandedByRoute('logging', { element: logging, accordionItem: accordionItemLogging })"
           [ngClass]="getClassByRoute('active', 'logging', accordionItemLogging.expanded)"
         >
-          <a tabindex="0" role="button" (click)="expandCollapse(accordionItemLogging, $event)"
-            ><fa-icon [icon]="faLifeRing" /> <span class="nav-label">Logging</span>
-            <fa-icon class="fa-arrow" [icon]="faAngleDown"
-          /></a>
+          <button
+            tabindex="0"
+            role="button"
+            aria-controls="submenu-logging"
+            [attr.aria-expanded]="accordionItemLogging.expanded"
+            (click)="expandCollapse(accordionItemLogging, $event)"
+          >
+            <fa-icon [icon]="faLifeRing" /> <span class="nav-label">Logging</span>
+            <fa-icon class="fa-arrow" [icon]="faAngleDown" />
+          </button>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemLogging.expanded }">
             <li
               appHasAccessToLink="getLogDirectory"
@@ -88,17 +97,22 @@
           #accordionItemTesting="cdkAccordionItem"
           cdkAccordionItem
           class="nav-group"
-          tabindex="0"
-          [attr.aria-expanded]="accordionItemTesting.expanded"
           [expanded]="
             getExpandedByRoute(['testing', 'test-'], { element: testing, accordionItem: accordionItemTesting })
           "
           [ngClass]="getClassByRoute('active', ['testing', 'test-'], accordionItemTesting.expanded)"
         >
-          <a tabindex="0" role="button" data-cy-nav="testing" (click)="expandCollapse(accordionItemTesting, $event)"
-            ><fa-icon [icon]="faBug" /> <span class="nav-label">Testing</span>
-            <fa-icon class="fa-arrow" [icon]="faAngleDown"
-          /></a>
+          <button
+            tabindex="0"
+            role="button"
+            data-cy-nav="testing"
+            aria-controls="submenu-testing"
+            [attr.aria-expanded]="accordionItemTesting.expanded"
+            (click)="expandCollapse(accordionItemTesting, $event)"
+          >
+            <fa-icon [icon]="faBug" /> <span class="nav-label">Testing</span>
+            <fa-icon class="fa-arrow" [icon]="faAngleDown" />
+          </button>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemTesting.expanded }">
             <li data-cy-nav="testingLarva" routerLinkActive="active" appConditionalOnProperty="larva.enabled">
               <a routerLink="/testing/larva">Larva</a>
@@ -128,16 +142,20 @@
           #accordionItemJdbc="cdkAccordionItem"
           cdkAccordionItem
           class="nav-group"
-          tabindex="0"
           [appHasAccessToLink]="['executeJdbcQuery', 'browseJdbcTable', 'generateSQL', 'downloadScript']"
-          [attr.aria-expanded]="accordionItemJdbc.expanded"
           [expanded]="getExpandedByRoute(['jdbc', 'liquibase'], { element: jdbc, accordionItem: accordionItemJdbc })"
           [ngClass]="getClassByRoute('active', ['jdbc', 'liquibase'], accordionItemJdbc.expanded)"
         >
-          <a tabindex="0" role="button" (click)="expandCollapse(accordionItemJdbc, $event)"
-            ><fa-icon [icon]="faCubes" /> <span class="nav-label">JDBC</span
-            ><fa-icon class="fa-arrow" [icon]="faAngleDown"
-          /></a>
+          <button
+            tabindex="0"
+            role="button"
+            aria-controls="submenu-jdbc"
+            [attr.aria-expanded]="accordionItemJdbc.expanded"
+            (click)="expandCollapse(accordionItemJdbc, $event)"
+          >
+            <fa-icon [icon]="faCubes" /> <span class="nav-label">JDBC</span
+            ><fa-icon class="fa-arrow" [icon]="faAngleDown" />
+          </button>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemJdbc.expanded }">
             <li appHasAccessToLink="executeJdbcQuery" routerLinkActive="active">
               <a routerLink="/jdbc/execute-query">Execute Query</a>
@@ -155,16 +173,20 @@
           #accordionItemJms="cdkAccordionItem"
           cdkAccordionItem
           class="nav-group"
-          tabindex="0"
           [appHasAccessToLink]="['browseQueue', 'putJmsMessage']"
-          [attr.aria-expanded]="accordionItemJms.expanded"
           [expanded]="getExpandedByRoute('jms', { element: jms, accordionItem: accordionItemJms })"
           [ngClass]="getClassByRoute('active', 'jms', accordionItemJms.expanded)"
         >
-          <a tabindex="0" role="button" (click)="expandCollapse(accordionItemJms, $event)"
-            ><fa-icon class="fa-green" [icon]="faThLarge" /> <span class="nav-label">JMS</span>
-            <fa-icon class="fa-arrow" [icon]="faAngleDown"
-          /></a>
+          <button
+            tabindex="0"
+            role="button"
+            aria-controls="submenu-jms"
+            [attr.aria-expanded]="accordionItemJms.expanded"
+            (click)="expandCollapse(accordionItemJms, $event)"
+          >
+            <fa-icon class="fa-green" [icon]="faThLarge" /> <span class="nav-label">JMS</span>
+            <fa-icon class="fa-arrow" [icon]="faAngleDown" />
+          </button>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemJms.expanded }">
             <li appHasAccessToLink="browseQueue" routerLinkActive="active">
               <a routerLink="/jms/browse-queue">Browse Queue</a>
@@ -199,9 +221,7 @@
           #accordionItemOverview="cdkAccordionItem"
           cdkAccordionItem
           class="nav-group"
-          tabindex="0"
           [appHasAccessToLink]="['getConnections', 'getIbisStoreSummary', 'getMessageBrowsers']"
-          [attr.aria-expanded]="accordionItemOverview.expanded"
           [expanded]="
             getExpandedByRoute(['connections', 'ibisstore-', 'inlinestores'], {
               element: overview,
@@ -212,10 +232,16 @@
             getClassByRoute('active', ['connections', 'ibisstore-', 'inlinestores'], accordionItemOverview.expanded)
           "
         >
-          <a tabindex="0" role="button" (click)="expandCollapse(accordionItemOverview, $event)"
-            ><fa-icon [icon]="faSitemap" /> <span class="nav-label">Overview</span>
-            <fa-icon class="fa-arrow" [icon]="faAngleDown"
-          /></a>
+          <button
+            tabindex="0"
+            role="button"
+            aria-controls="submenu-overview"
+            [attr.aria-expanded]="accordionItemOverview.expanded"
+            (click)="expandCollapse(accordionItemOverview, $event)"
+          >
+            <fa-icon [icon]="faSitemap" /> <span class="nav-label">Overview</span>
+            <fa-icon class="fa-arrow" [icon]="faAngleDown" />
+          </button>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemOverview.expanded }">
             <li appHasAccessToLink="getConnections" routerLinkActive="active">
               <a routerLink="/connections">Connection Overview</a>
