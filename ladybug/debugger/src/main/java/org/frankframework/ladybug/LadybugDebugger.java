@@ -20,7 +20,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.InitializingBean;
@@ -54,7 +53,7 @@ import org.frankframework.management.bus.BusMessageUtils;
 import org.frankframework.management.bus.DebuggerStatusChangedEvent;
 import org.frankframework.stream.Message;
 import org.frankframework.util.AppConstants;
-import org.frankframework.util.LogUtil;
+import org.frankframework.util.ClassUtils;
 import org.frankframework.util.MessageUtils;
 import org.frankframework.util.RunState;
 
@@ -63,7 +62,6 @@ import org.frankframework.util.RunState;
  */
 @Log4j2
 public class LadybugDebugger implements ApplicationContextAware, ApplicationListener<DebuggerStatusChangedEvent>, ApplicationEventPublisherAware, Debugger, InitializingBean {
-	private static final Logger APPLICATION_LOG = LogUtil.getLogger("APPLICATION");
 	private static final String REPORT_ROOT_PREFIX = "Pipeline ";
 	private static final String LADYBUG_TESTTOOL_NAME = "testTool";
 
@@ -78,7 +76,7 @@ public class LadybugDebugger implements ApplicationContextAware, ApplicationList
 	protected final Set<String> inRerun = new HashSet<>();
 
 	/**
-	 * TestTool can't be wired by name or type. We must fetch it from a parent (SpringBoot) context.
+	 * TestTool can't be wired by name or type. We must fetch it from a parent Spring (Boot) context.
 	 */
 	@Override
 	public void afterPropertiesSet() {
@@ -87,11 +85,12 @@ public class LadybugDebugger implements ApplicationContextAware, ApplicationList
 			String instanceName = AppConstants.getInstance().getProperty("instance.name");
 			testtool.setApplication(instanceName);
 			testtool.setDebugger(this);
-			log.info("configuring debugger on TestTool [{}]", testtool);
+
+			log.info("configuring debugger [{}] on TestTool [{}]",
+					() -> ClassUtils.toHexString(this),
+					() -> ClassUtils.toHexString(testtool));
 		} else {
-			String message = "No Ladybug found on classpath, unable to load Ladybug debugger";
-			log.info(message);
-			APPLICATION_LOG.info(message);
+			log.warn("no Ladybug found on classpath, unable to load Ladybug");
 		}
 	}
 

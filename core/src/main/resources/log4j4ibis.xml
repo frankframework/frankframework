@@ -84,18 +84,14 @@
 			</Policies>
 			<RolloverStrategy type="DefaultRolloverStrategy" max="5" fileIndex="min" />
 		</Appender>
-		<Appender name="ladybug" type="RollingFile" fileName="${ff:log.dir}/testtool4${ff:instance.name.lc}.log" filePattern="${ff:log.dir}/testtool4${ff:instance.name.lc}.log.%i">
-			<Layout type="PatternLayout" pattern="%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p [%t] %c %m%n"/>
-			<Policies>
-				<SizeBasedTriggeringPolicy size="${ff:log.maxFileSize}" />
-			</Policies>
-			<RolloverStrategy type="DefaultRolloverStrategy" max="${ff:log.maxBackupIndex}" fileIndex="min" />
-		</Appender>
 	</Appenders>
 
 	<Loggers>
 		<Logger name="liquibase" level="INFO" />
 		<Logger name="org.frankframework.jdbc.migration.LiquibaseXmlChangeLogParser" level="INFO" /> <!-- to avoid stacktraces in DEBUG mode about "Cannot enable ACCESS_EXTERNAL_SCHEMA" -->
+		<Logger name="org.wearefrank.ladybug" level="WARN"/>
+		<!-- explicitly defined here so it's easy to change the loglevel via the FF! Console -->
+		<Logger name="org.frankframework.ladybug.LadybugPipe" level="INFO"/>
 		<Logger name="org.frankframework.larva" level="WARN" />
 		<Logger name="org.apache" level="INFO" />
 		<Logger name="org.apache.commons" level="WARN" />
@@ -151,16 +147,6 @@
 		</Logger>
 		<Logger name="LEAK_LOG" additivity="false" level="ERROR">
 			<AppenderRef ref="leak-log-appender"/>
-		</Logger>
-
-		<Logger name="org.wearefrank.ladybug" additivity="false" level="INFO">
-			<AppenderRef ref="ladybug"/>
-		</Logger>
-		<Logger name="org.wearefrank.ladybug.xmldecoder" additivity="false" level="INFO">
-			<AppenderRef ref="ladybug"/>
-		</Logger>
-		<Logger name="org.frankframework.ibistesttool" additivity="false" level="INFO">
-			<AppenderRef ref="ladybug"/>
 		</Logger>
 
 		<!-- This is an example of a custom logger that prints all log messages of the IbisContext class to sysout -->

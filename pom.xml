@@ -96,7 +96,7 @@
 		<spring-security.version>7.2.0</spring-security.version>
 		<spring-integration.version>7.2.0</spring-integration.version>
 		<spring.boot.version>4.2.0</spring.boot.version>
-		<tomcat.version>11.0.29</tomcat.version>
+		<tomcat.version>11.0.30</tomcat.version>
 		<tika.version>4.2.0</tika.version>
 		<mcp-sdk.version>2.2.0</mcp-sdk.version>
 
@@ -120,7 +120,7 @@
 		<mysql.driver.version>26.10.0</mysql.driver.version>
 		<mariadb.driver.version>4.0.0</mariadb.driver.version>
 		<postgresql.driver.version>42.7.15</postgresql.driver.version>
-		<mongodb.driver.version>5.15.0</mongodb.driver.version>
+		<mongodb.driver.version>5.16.0</mongodb.driver.version>
 
 		<!-- Other versions for building Docker images and running IAF-Test -->
 		<activemq.driver.version>6.4.0</activemq.driver.version>
@@ -791,7 +791,7 @@
 			<dependency>
 				<groupId>com.icegreen</groupId>
 				<artifactId>greenmail-junit5</artifactId>
-				<version>2.1.15</version>
+				<version>2.1.16</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -835,8 +835,11 @@
 			<url>https://repo.maven.apache.org/maven2/</url>
 		</repository>
 		<repository>
-			<id>frankframework</id>
-			<url>https://nexus.frankframework.org/content/groups/public</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+			<id>frankframework thirdparty libraries</id>
+			<url>https://nexus.frankframework.org/repository/thirdparty/</url>
 		</repository>
 	</repositories>
 

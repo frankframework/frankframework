@@ -11,6 +11,16 @@
 	<artifactId>frankframework-console-backend</artifactId>
 	<name>Frank Console Backend</name>
 
+	<dependencyManagement>
+		<dependencies>
+			<!-- lock micrometer version -->
+			<dependency>
+				<groupId>io.micrometer</groupId>
+				<artifactId>micrometer-commons</artifactId>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.frankframework</groupId>
@@ -171,14 +181,4 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<dependencyManagement>
-		<dependencies>
-			<!-- lock micrometer version -->
-			<dependency>
-				<groupId>io.micrometer</groupId>
-				<artifactId>micrometer-commons</artifactId>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 </project>

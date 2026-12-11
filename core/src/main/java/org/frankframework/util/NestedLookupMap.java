@@ -56,34 +56,14 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 
 	@Override
 	public @Nullable V put(@NonNull String key, @Nullable V value) {
-		// Special case for putting an empty map, if we put an empty map in session we should be able to retrieve it, empty
-		// This special case exists specifically to make this test work: org.frankframework.pipes.GetFromSessionPipeTest.retrieveEmptyMapFromSession
-		if (!(value instanceof Map<?,?> subMap) || subMap.isEmpty()) {
-			// Now we also need to deal with removing empty submap if we now put a dotted-key-value that overlaps with a key previously inserted as empty map... sob
-			// This is ugly but fixes test-case NestedLookupMapTest.testPutAndGetWithEmptyMap
-			if (key.contains(".")) {
-				String[] parts = key.split("\\.", 2);
-				String parentKey = parts[0];
-				if (super.containsKey(parentKey)) {
-					V existingValue = super.get(parentKey);
-					if (existingValue instanceof Map<?,?> subMap2 && subMap2.isEmpty()) {
-						super.remove(parentKey);
-					}
-				}
-			}
+		if (!(value instanceof Map<?,?> subMap)) {
 			return super.put(key, value);
-		}
-
-		// If there was earlier an empty submap inserted as placeholder that we now try to fill up, then we need to remove that empty submap
-		V prev = super.get(key);
-		if (prev instanceof Map<?,?> prevMap && prevMap.isEmpty()) {
-			super.remove(key);
 		}
 
 		String prefix = key + ".";
 		//noinspection unchecked
 		subMap.forEach((key1, value1) -> super.put(prefix + key1, (V) value1));
-		return prev;
+		return null;
 	}
 
 	@Override
