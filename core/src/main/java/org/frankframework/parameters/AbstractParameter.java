@@ -90,8 +90,21 @@ import org.frankframework.util.XmlUtils;
  * <p>
  * A parameter resembles an attribute. However, while attributes get their value at configuration-time,
  * parameters get their value at the time of processing the message. Value can be retrieved from the message itself,
- * a fixed value, or from the pipelineSession. If this does not result in a value (or if neither of these is specified), a default value
- * can be specified. If an XPathExpression, XSLT stylesheet or JSONPathExpression is specified, it will be applied to the message, the value retrieved
+ * a fixed value, or from the pipelineSession.
+ * </p>
+ * The value can also be retrieved from the MessageContext of the original Message, or from a Message that was stored in the PipeLineSession (such as the {@code originalMessage}).
+ * <p>
+ * If this does not result in a value (or if neither of these is specified), a default value can be specified.
+ * </p>
+ * <p>
+*  As of version 10.4 of the Frank!Framework, if the {@link PipeLineSession} or {@link Message} context contain values that share a common prefix ending with a '{@code .}', such as the session keys {@code HttpHeaders.Accept-Encoding},
+ *  {@code HttpHeaders.Content-Length}, {@code HttpHeaders.Content-Type} etc, you can treat them like a single value with the key {@code HttpHeaders} that returns a {@code Map}
+ *  with the keys {@code Accept-Encoding}, {@code Content-Length}, {@code Content-Type} etc.
+ *  <br/>
+ *  If the parameter is of type {@link ParameterType#JSON}, then the map will be returned as a JSON object. Otherwise, the map will be returned as XML.
+ * </p>
+ * <p>
+ * If an XPathExpression, XSLT stylesheet or JSONPathExpression is specified, it will be applied to the message, the value retrieved
  * from the pipelineSession or the fixed value specified. If the transformation produces no output, the default value
  * of the parameter is taken if provided.
  * </p>
@@ -117,7 +130,7 @@ import org.frankframework.util.XmlUtils;
  * N.B. to obtain a fixed value: a non-existing 'dummy' <code>sessionKey</code> in combination with the fixed value in <code>defaultValue</code> is used traditionally.
  * The current version of parameter supports the {@code value} attribute, that is sufficient to set a fixed value.
  * @author Gerrit van Brakel
- * @ff.parameters Parameters themselves can have parameters too, for instance if a XSLT transformation is used, that transformation can have parameters.
+ * @ff.parameters Parameters themselves can have parameters too, for instance if an XSLT transformation is used, that transformation can have parameters.
  */
 @SuppressWarnings("removal")
 @Log4j2
@@ -328,15 +341,11 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 					} else if (getType() == ParameterType.MAP && sourceObject instanceof Map) {
 						// larva can produce the sourceObject as map
 						@SuppressWarnings("unchecked")
-						Map<String, String> items = (Map<String, String>) sourceObject;
+						Map<String, ? extends Serializable> items = (Map<String, ? extends Serializable>) sourceObject;
 						source = buildMessageFromMap(items).asSource();
 					} else {
 						Message sourceMsg = Message.asMessage(sourceObject);
-						if (CONTEXT_KEY_WILDCARD.equals(getContextKey())) {
-							sourceMsg = buildMessageFromMap(sourceMsg.getContext().getAll());
-						} else if (StringUtils.isNotEmpty(getContextKey())) {
-							sourceMsg = Message.asMessage(sourceMsg.getContext().get(getContextKey()));
-						}
+						sourceMsg = getMessageOrContextKeyValue(sourceMsg);
 						if (!sourceMsg.isEmpty()) {
 							log.debug("Parameter [{}] using sessionvariable [{}] as source for transformation", this::getName, () -> requestedSessionKey);
 							source = sourceMsg.asSource();
@@ -355,13 +364,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 						source = null;
 					}
 				} else if (message != null) {
-					if (CONTEXT_KEY_WILDCARD.equals(getContextKey())) {
-						source = buildMessageFromMap(message.getContext().getAll()).asSource();
-					} else if (StringUtils.isNotEmpty(getContextKey())) {
-						source = Message.asMessage(message.getContext().get(getContextKey())).asSource();
-					} else {
-						source = message.asSource();
-					}
+					source = getMessageOrContextKeyValue(message).asSource();
 				} else {
 					source = null;
 				}
@@ -406,7 +409,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 			} else if (StringUtils.isNotEmpty(getPattern())) {
 				input = formatPattern(alreadyResolvedParameters, session);
 			} else if (message != null) {
-				input = getParameterValueFromInputMessage(message);
+				input = getMessageOrContextKeyValue(message);
 			} else {
 				input = null;
 			}
@@ -436,7 +439,7 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 			} else if (getValue()!=null) {
 				result = getValue();
 			} else if (message != null) {
-				result = getParameterValueFromInputMessage(message);
+				result = getMessageOrContextKeyValue(message);
 			} else {
 				return null;
 			}
@@ -505,6 +508,22 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 		return result;
 	}
 
+	private Message getMessageOrContextKeyValue(Message sourceMsg) throws ParameterException {
+		String currentContextKey = getContextKey();
+		if (StringUtils.isEmpty(currentContextKey)) {
+			return sourceMsg;
+		}
+		if (CONTEXT_KEY_WILDCARD.equals(currentContextKey)) {
+			return buildMessageFromMap(sourceMsg.getContext().getAll());
+		}
+		Serializable contextKeyValue = sourceMsg.getContext().get(currentContextKey);
+		if (contextKeyValue instanceof Map) {
+			//noinspection unchecked
+			return buildMessageFromMap((Map<String, Serializable>)contextKeyValue);
+		}
+		return Message.asMessage(contextKeyValue);
+	}
+
 	private Message buildMessageFromMap(Map<String, ? extends Serializable> items) throws ParameterException {
 		try {
 			MessageBuilder messageBuilder = new MessageBuilder();
@@ -568,27 +587,14 @@ public abstract class AbstractParameter<T> implements IConfigurable, IWithParame
 		}
 	}
 
-	private Object getParameterValueFromInputMessage(Message message) throws ParameterException {
-		Object input;
-		if (CONTEXT_KEY_WILDCARD.equals(getContextKey())) {
-			input = buildMessageFromMap(message.getContext().getAll());
-		} else if (StringUtils.isNotEmpty(getContextKey())) {
-			input = message.getContext().get(getContextKey());
-		} else {
-			input = message;
-		}
-		return input;
-	}
-
 	@Nullable
 	private Object getParameterValueFromSessionKey(PipeLineSession session, String requestedSessionKey) throws ParameterException {
 		Object input = session.get(requestedSessionKey);
 		if (input instanceof Message message1) {
-			if (CONTEXT_KEY_WILDCARD.equals(getContextKey())) {
-				input = buildMessageFromMap(message1.getContext().getAll());
-			} else if (StringUtils.isNotEmpty(getContextKey())) {
-				input = message1.getContext().get(getContextKey());
-			}
+			input = getMessageOrContextKeyValue(message1);
+		} else if (input instanceof Map) {
+			//noinspection unchecked
+			input = buildMessageFromMap((Map<String, Serializable>)input);
 		}
 		if (log.isDebugEnabled() && (input == null ||
 				((input instanceof String string) && string.isEmpty()) ||

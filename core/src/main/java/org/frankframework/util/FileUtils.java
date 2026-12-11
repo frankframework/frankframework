@@ -23,10 +23,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
+import lombok.experimental.UtilityClass;
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.ConfigurationException;
@@ -43,6 +45,7 @@ import org.frankframework.parameters.ParameterValueList;
  * @author John Dekker
  */
 @Log4j2
+@UtilityClass
 @SuppressWarnings("java:S899")
 public class FileUtils {
 
@@ -231,6 +234,7 @@ public class FileUtils {
 		targetFile.renameTo(backupFile);
 	}
 
+	// Only used in the Larva
 	public static File[] getFiles(String directory, String wildcard, String excludeWildcard, long minStability) {
 		WildCardFilter filter = new WildCardFilter(wildcard);
 		File dir = new File(directory);
@@ -284,24 +288,22 @@ public class FileUtils {
 		return fname.substring(0, idx);
 	}
 
-	@FunctionalInterface
-	public interface Authenticator {
-		boolean isUserInRole(String role);
-	}
+	public static boolean readAllowed(String rules, String fileName, Predicate<String> isUserInRole) {
 
-	public static boolean readAllowed(String rules, String fileName, Authenticator authenticator) {
+		final String canonicalFileName;
+		try {
+			canonicalFileName = new File(fileName).getCanonicalPath();
+		} catch(Exception e) {
+			log.error("cannot determine canonical path for file name [{}]", fileName, e);
+			return false;
+		}
+
 		String[] rulesList = rules.split("\\|");
 		for (String rule: rulesList) {
 			List<String> parts = Arrays.asList(rule.trim().split("\\s+"));
 			if (parts.size() != 3) {
 				log.debug("invalid rule '{}' contains {} part(s): {}", rule, parts.size(), parts);
 			} else {
-				String canonicalFileName = null;
-				try {
-					canonicalFileName = new File(fileName).getCanonicalPath();
-				} catch(Exception e) {
-					log.error("cannot determine canonical path for file name '{}'", fileName, e);
-				}
 				String canonicalPath = null;
 				if ("*".equals(parts.getFirst())) {
 					canonicalPath = parts.getFirst();
@@ -312,14 +314,14 @@ public class FileUtils {
 						log.error("cannot determine canonical path for first part '{}' of rule", parts.getFirst(), e);
 					}
 				}
-				if (canonicalFileName != null && canonicalPath != null) {
+				if (canonicalPath != null) {
 					String role = parts.get(1);
 					String type = parts.get(2);
 					log.trace("check allow read file '{}' with rule path '{}', role '{}' and type '{}'", canonicalFileName, canonicalPath, role, type);
 					if ("*".equals(canonicalPath) || Path.of(canonicalFileName).startsWith(Path.of(canonicalPath))) { // Path, not String: /logs must not match /logs-old
-						log.trace("path match");
-						if ("*".equals(role) || authenticator.isUserInRole(role)) {
-							log.trace("role match");
+						log.trace("path match on [{}]", canonicalFileName);
+						if ("*".equals(role) || isUserInRole.test(role)) {
+							log.trace("role match on type [{}]", type);
 							if ("allow".equals(type)) {
 								log.trace("allow");
 								return true;
@@ -334,7 +336,8 @@ public class FileUtils {
 				}
 			}
 		}
-		log.debug("deny");
+
+		log.debug("deny on {}", fileName);
 		return false;
 	}
 

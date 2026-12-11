@@ -16,7 +16,9 @@
 package org.frankframework.util;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.Strings;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.LinkedCaseInsensitiveMap;
@@ -39,26 +41,29 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 	@Override
 	public @Nullable V get(@Nullable Object key) {
 		if (!(key instanceof String strKey)) return null;
-		if (!strKey.contains(".") || super.containsKey(key)) {
+		if (super.containsKey(key)) {
 			return super.get(key);
 		}
-		Map<?,?> subMap = this;
-		Object value = null;
-		for (String part : strKey.split("\\.")) {
-			if (subMap == null) {
-				// We cannot find the sub-key, or sub-key was not instance of Map, before we exhausted all parts
-				return null;
-			}
-			value = subMap.get(part);
-			if (!(value instanceof Map<?,?> newSubMap)) {
-				// Do not directly return NULL because we don't know if we're on the last subKey, which can be any type
-				subMap = null;
-				continue;
-			}
-			subMap = newSubMap;
+		String prefix = strKey + ".";
+		int prefixLength = prefix.length();
+		Map<String, V> result = entrySet().stream()
+				.filter(entry -> Strings.CI.startsWith(entry.getKey(), prefix))
+				.collect(Collectors.toMap(entry -> entry.getKey().substring(prefixLength), Entry::getValue, (prev, next) -> prev, LinkedCaseInsensitiveMap::new));
+		if (result.isEmpty()) return null;
+		//noinspection unchecked
+		return (V)result;
+	}
+
+	@Override
+	public @Nullable V put(@NonNull String key, @Nullable V value) {
+		if (!(value instanceof Map<?,?> subMap)) {
+			return super.put(key, value);
 		}
-		//noinspection ReassignedVariable,unchecked
-		return (V)value;
+
+		String prefix = key + ".";
+		//noinspection unchecked
+		subMap.forEach((key1, value1) -> super.put(prefix + key1, (V) value1));
+		return null;
 	}
 
 	@Override
@@ -66,20 +71,8 @@ public class NestedLookupMap<V> extends LinkedCaseInsensitiveMap<@NonNull V> {
 		if (!(key instanceof String strKey)) return false;
 		if (super.containsKey(key)) return true;
 
-		if (!strKey.contains(".")) return false;
-		Map<?,?> subMap = this;
-		for (String part : strKey.split("\\.")) {
-			if (subMap == null || !subMap.containsKey(part)) {
-				return false;
-			}
-			if (subMap.get(part) instanceof Map<?,?> newSubMap) {
-				subMap = newSubMap;
-			} else  {
-				// Do not directly return false here because we don't know inside the loop if this may be the last subkey, which
-				// can be any type.
-				subMap = null;
-			}
-		}
-		return true;
+		String prefix = strKey + ".";
+		// nested-map retrieval; if map contains "nested.key" that we can retrieve as Map with `#get("nested")` then we should also return "true" from `#containsKey("nested")`
+		return keySet().stream().anyMatch(k -> Strings.CI.startsWith(k, prefix));
 	}
 }

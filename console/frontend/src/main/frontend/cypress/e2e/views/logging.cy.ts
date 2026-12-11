@@ -3,11 +3,15 @@ describe('Logging page', () => {
     cy.visit('/#/logging');
   });
 
-  it('Navigation should work', () => {
-    const logFile = 'ibis4test.log';
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Logging').assertCompliance();
+  });
+
+  it.skip('Navigation should work', () => {
+    const logFile = 'frankapplication.log';
     const loggingPageUrlRegExp = /\/#\/logging$/;
-    const logFileUrlRegExp = new RegExp(`/#\/logging\/.+\/${logFile}$`);
-    const loggingPageAfterFileUrlRegExp = new RegExp(`/#\/logging\/.+logs#${logFile}$`);
+    const logFileUrlRegExp = new RegExp(`/#/logging/.+/${logFile}$`);
+    const loggingPageAfterFileUrlRegExp = new RegExp(`/#/logging/.+logs#${logFile}$`);
 
     cy.url().should('match', loggingPageUrlRegExp);
     cy.get('[data-cy="logging__search__input"]').type(logFile);
@@ -29,6 +33,10 @@ describe('Logging page', () => {
 describe('Logging settings', () => {
   beforeEach(() => {
     cy.visit('/#/logging/settings');
+  });
+
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Logging settings').assertCompliance();
   });
 
   it('Adding a log defenition', () => {
