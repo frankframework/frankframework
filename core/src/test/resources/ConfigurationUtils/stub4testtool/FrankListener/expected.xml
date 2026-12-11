@@ -6,9 +6,6 @@
 		<receiver>
 			<listener name="FrankListener" className="org.frankframework.receivers.FrankListener"/>
 		</receiver>
-		<receiver name="testtool-FrankListener-1">
-			<listener className="org.frankframework.receivers.JavaListener" serviceName="testtool-FrankListener-1"/>
-		</receiver>
 		<pipeline firstPipe="EchoPipe">
 			<exits>
 				<exit name="EXIT" state="success"/>
