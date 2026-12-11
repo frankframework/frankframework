@@ -27,7 +27,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.apache.commons.codec.DecoderException;
 import org.apache.commons.codec.binary.Hex;
 import org.apache.commons.lang3.StringUtils;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -39,6 +39,7 @@ import org.jspecify.annotations.Nullable;
  * The secret is always encoded as UTF-8, so the result does not depend on the platform default charset.
  * </p>
  */
+@NullMarked
 public class HmacSignatureVerifier {
 
 	/** MAC algorithms considered suitable for authenticating a request. */
@@ -51,12 +52,12 @@ public class HmacSignatureVerifier {
 		HEX, BASE64
 	}
 
-	private final @NonNull HmacAlgorithm algorithm;
-	private final @NonNull SignatureEncoding encoding;
+	private final HmacAlgorithm algorithm;
+	private final SignatureEncoding encoding;
 	private final @Nullable String signaturePrefix;
 	private final byte[] secret;
 
-	public HmacSignatureVerifier(@NonNull HmacAlgorithm algorithm, @NonNull SignatureEncoding encoding, @Nullable String signaturePrefix, @NonNull String secret) {
+	public HmacSignatureVerifier(HmacAlgorithm algorithm, SignatureEncoding encoding, @Nullable String signaturePrefix, String secret) {
 		if (StringUtils.isEmpty(secret)) {
 			throw new IllegalArgumentException("secret may not be empty");
 		}
@@ -79,7 +80,7 @@ public class HmacSignatureVerifier {
 		return MessageDigest.isEqual(computeMac(body), supplied);
 	}
 
-	private @Nullable byte[] extractSignature(@Nullable String suppliedSignature) {
+	private byte @Nullable [] extractSignature(@Nullable String suppliedSignature) {
 		if (StringUtils.isBlank(suppliedSignature)) {
 			return null;
 		}
@@ -93,7 +94,7 @@ public class HmacSignatureVerifier {
 		return decode(value);
 	}
 
-	private @Nullable byte[] decode(String value) {
+	private byte @Nullable [] decode(String value) {
 		try {
 			return switch (encoding) {
 				case HEX -> Hex.decodeHex(value);

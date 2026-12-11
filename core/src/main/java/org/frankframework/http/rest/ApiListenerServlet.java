@@ -269,19 +269,16 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 
 			try {
 				/*
-				 * An HMAC signature covers the raw request body, so for that method the body has to be
-				 * read before the request is authenticated. Every other method keeps reading it later on.
+				 * Read the request body, and if applicable map multipart parts into the PipeLineSession.
+				 * This happens before authentication, since an HMAC signature covers the raw request body.
 				 */
-				Message body = null;
-				if (listener.getAuthenticationMethod() == ApiListener.AuthenticationMethods.HMAC) {
-					if (MultipartUtils.isMultipart(request)) {
-						LOG.warn("{} HMAC authentication is not supported for multipart requests", () -> createAbortMessage(remoteUser, HttpStatus.BAD_REQUEST.value()));
-						response.sendError(HttpStatus.BAD_REQUEST.value(), "HMAC authentication is not supported for multipart requests");
-						return;
-					}
-					body = parseMessageFromRequest(request, response, listener, pipelineSession, remoteUser);
-					if (body == null) return; // Error reading request
+				if (listener.getAuthenticationMethod() == ApiListener.AuthenticationMethods.HMAC && MultipartUtils.isMultipart(request)) {
+					LOG.warn("{} HMAC authentication is not supported for multipart requests", () -> createAbortMessage(remoteUser, HttpStatus.BAD_REQUEST.value()));
+					response.sendError(HttpStatus.BAD_REQUEST.value(), "HMAC authentication is not supported for multipart requests");
+					return;
 				}
+				Message body = parseMessageFromRequest(request, response, listener, pipelineSession, remoteUser);
+				if (body == null) return; // Error reading request
 
 				/*
 				 * Check authentication
@@ -347,14 +344,6 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 					pipelineSession.put("headers", extractHeaderParamsAsXml(request, listener));
 				}
 
-				/*
-				 * Process the request through the pipeline.
-				 * If applicable, map multipart parts into messageContext
-				 */
-				if (body == null) {
-					body = parseMessageFromRequest(request, response, listener, pipelineSession, remoteUser);
-					if (body == null) return; // Error reading request
-				}
 				pipelineSession.put("HttpHeaders", body.getContext().get("Header"));
 				/*
 				 * Compile Allow header
@@ -485,7 +474,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 		return false;
 	}
 
-	private @Nullable ApiPrincipal checkAuthorization(HttpServletRequest request, HttpServletResponse response, ApiListener listener, PipeLineSession pipelineSession, @Nullable Message body) throws IOException {
+	private @Nullable ApiPrincipal checkAuthorization(HttpServletRequest request, HttpServletResponse response, ApiListener listener, PipeLineSession pipelineSession, @NonNull Message body) throws IOException {
 		String authorizationToken = null;
 		Cookie authorizationCookie = null;
 		ApiPrincipal userPrincipal = null;
@@ -555,7 +544,7 @@ public class ApiListenerServlet extends AbstractHttpServlet {
 				break;
 			case HMAC:
 				try {
-					byte[] rawBody = body == null ? new byte[0] : body.asByteArray();
+					byte[] rawBody = body.asByteArray();
 					if (listener.getHmacVerifier().verify(rawBody, request.getHeader(listener.getHmacHeader()))) {
 						userPrincipal = new ApiPrincipal();
 					} else {
