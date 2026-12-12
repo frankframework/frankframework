@@ -53,7 +53,8 @@ import org.frankframework.util.TimeProvider;
 
 
 /**
- * Container that provides threads to execute pulling listeners.
+ * Container that provides threads to execute pulling listeners that poll for messages.
+ * In contrast to {@link org.frankframework.core.IPushingListener} which are message driven.
  *
  * @author  Tim van der Leeuw
  * @since   4.8

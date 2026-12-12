@@ -124,20 +124,6 @@ public class ShadowSender extends ParallelSenders {
 		return secondarySenderList;
 	}
 
-	protected void executeGuarded(ISender sender, Message message, PipeLineSession session, Phaser guard, Map<ISender, ParallelSenderExecutor> executorMap) throws SenderException {
-		Message messageToSend;
-		try {
-			messageToSend = isWaitForShadowsToFinish() ? message : message.copyMessage();
-		} catch (IOException e) {
-			if (guard != null) guard.arrive(); // Sign off the guard, to prevent deadlocks
-			throw new SenderException("Cannot create copy of message", e);
-		}
-		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, messageToSend, session, getStatisticsKeeper(sender));
-		pse.setGuard(guard);
-		executorMap.put(sender, pse);
-		getExecutor().execute(pse);
-	}
-
 	/**
 	 * Override this from the parallel sender as it should only execute the original and shadowsenders here!
 	 */
@@ -147,12 +133,14 @@ public class ShadowSender extends ParallelSenders {
 		Phaser shadowGuard = new Phaser(getSecondarySenders().size() + 1); // Itself and all secondary senders
 		Map<ISender, ParallelSenderExecutor> executorMap = new ConcurrentHashMap<>();
 
-		executeGuarded(originalSender, message, session, primaryGuard, executorMap);
-		// Loop through all senders and execute the message.
+		executorMap.put(originalSender, createThreadSafeParallelSenderExecutor(originalSender, message, session, primaryGuard));
+		// Loop through all senders.
 		for (ISender sender : getSecondarySenders()) {
-			executeGuarded(sender, message, session, shadowGuard, executorMap);
+			executorMap.put(sender, createThreadSafeParallelSenderExecutor(sender, message, session, shadowGuard));
 		}
 
+		// And execute the message.
+		executorMap.values().forEach(getExecutor()::execute);
 		// Wait till primary sender has replied.
 		log.debug("waiting for primary senders to finish. Left: {}", primaryGuard.getUnarrivedParties() - 1);
 		primaryGuard.arriveAndAwaitAdvance();
