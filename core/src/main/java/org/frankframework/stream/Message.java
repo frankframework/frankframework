@@ -184,6 +184,10 @@ public class Message implements Serializable {
 		return new MessageContext(getContext());
 	}
 
+	public MessageContext copyContextSynchronized() {
+		return new SynchronizedMessageContext(getContext());
+	}
+
 	/**
 	 * Representing a charset of binary requests
 	 *
@@ -608,9 +612,14 @@ public class Message implements Serializable {
 	 * @throws IOException If an I/O error occurs during the copying process.
 	 */
 	public Message copyMessage() throws IOException {
+		return copyMessage(false);
+	}
+
+	public Message copyMessage(boolean synchronizedCopy) throws IOException {
 		Object data = request.asRawObject();
+		MessageContext contextCopy = synchronizedCopy ? copyContextSynchronized() : copyContext();
 		if (!(data instanceof SerializableFileReference)) {
-			return new Message(copyContext(), data);
+			return new Message(contextCopy, data);
 		}
 		final SerializableFileReference newRef;
 		if (isBinary() || StreamUtil.AUTO_DETECT_CHARSET.equalsIgnoreCase(getCharset())) {
@@ -618,7 +627,7 @@ public class Message implements Serializable {
 		} else {
 			newRef = SerializableFileReference.of(asReader(), getCharset());
 		}
-		return new Message(copyContext(), newRef);
+		return new Message(contextCopy, newRef);
 	}
 
 	public static boolean isFormattedErrorMessage(@Nullable Message message) {

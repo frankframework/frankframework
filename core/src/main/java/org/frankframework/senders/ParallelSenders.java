@@ -36,6 +36,7 @@ import org.frankframework.core.ISender;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
 import org.frankframework.core.SenderResult;
+import org.frankframework.core.SynchronizedPipeLineSession;
 import org.frankframework.doc.Category;
 import org.frankframework.parameters.IParameter;
 import org.frankframework.stream.Message;
@@ -69,16 +70,8 @@ public class ParallelSenders extends SenderSeries {
 		executor = createTaskExecutor();
 	}
 
-	protected ParallelSenderExecutor createThreadSafeParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, Phaser guard) throws SenderException {
-		final Message messageToSend;
-		try {
-			messageToSend = message.copyMessage();
-		} catch (IOException e) {
-			throw new SenderException("Cannot create copy of message", e);
-		}
-
-		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, messageToSend, new PipeLineSession(session), getStatisticsKeeper(sender));
-		pse.setShouldCloseSession(true);
+	protected ParallelSenderExecutor createParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, Phaser guard) throws SenderException {
+		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, message, session, getStatisticsKeeper(sender));
 		pse.setGuard(guard);
 		return pse;
 	}
@@ -87,8 +80,15 @@ public class ParallelSenders extends SenderSeries {
 	public SenderResult doSendMessage(@NonNull Message message, @NonNull PipeLineSession session) throws SenderException {
 		Map<ISender, ParallelSenderExecutor> executorMap = new LinkedHashMap<>();
 		Phaser senderGuard = new Phaser(((List<ISender>) getSenders()).size() + 1); // Itself and all senders
+		SynchronizedPipeLineSession synchronizedPipeLineSession = new SynchronizedPipeLineSession(session);
+		Message synchronizedMessage;
+		try {
+			synchronizedMessage = message.copyMessage(true);
+		} catch (IOException e) {
+			throw new SenderException(e);
+		}
 		for (ISender sender : getSenders()) {
-			executorMap.put(sender, createThreadSafeParallelSenderExecutor(sender, message, session, senderGuard));
+			executorMap.put(sender, createParallelSenderExecutor(sender, synchronizedMessage, synchronizedPipeLineSession, senderGuard));
 		}
 
 		executorMap.values().forEach(executor::execute);

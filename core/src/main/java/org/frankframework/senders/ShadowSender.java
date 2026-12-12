@@ -133,10 +133,16 @@ public class ShadowSender extends ParallelSenders {
 		Phaser shadowGuard = new Phaser(getSecondarySenders().size() + 1); // Itself and all secondary senders
 		Map<ISender, ParallelSenderExecutor> executorMap = new ConcurrentHashMap<>();
 
-		executorMap.put(originalSender, createThreadSafeParallelSenderExecutor(originalSender, message, session, primaryGuard));
+		Message synchronizedMessage;
+		try {
+			synchronizedMessage = message.copyMessage(true);
+		} catch (IOException e) {
+			throw new SenderException(e);
+		}
+		executorMap.put(originalSender, createParallelSenderExecutor(originalSender, synchronizedMessage, session, primaryGuard));
 		// Loop through all senders.
 		for (ISender sender : getSecondarySenders()) {
-			executorMap.put(sender, createThreadSafeParallelSenderExecutor(sender, message, session, shadowGuard));
+			executorMap.put(sender, createParallelSenderExecutor(sender, synchronizedMessage, session, shadowGuard));
 		}
 
 		// And execute the message.
