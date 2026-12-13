@@ -32,17 +32,26 @@ import org.frankframework.stream.Message;
 public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 	private final ISender sender;
 	@Getter private final PipeLineSession session;
-	@Setter private boolean shouldCloseSession = false;
+	private final PipeLineSession originalSession;
+	private final boolean shouldCloseSession;
+	private final boolean shouldUseSessionCopy;
 	@Setter private ResourceLimiter threadLimiter; // support limiting the number of threads processing in parallel
 	@Setter private Phaser guard; // support waiting for all threads to end
 	private final DistributionSummary summary;
 	private @Getter long duration;
 
 	public ParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, DistributionSummary summary) {
+	    this(sender, message, session, false, false, summary);
+	}
+
+	public ParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, boolean shouldCloseSession, boolean shouldUseSessionCopy, DistributionSummary summary) {
 		super();
 		this.sender = sender;
+		this.shouldCloseSession = shouldCloseSession;
+		this.shouldUseSessionCopy = shouldUseSessionCopy;
 		request = message;
-		this.session = session;
+		this.session = shouldUseSessionCopy ? new PipeLineSession(session) : session;
+		this.originalSession = session;
 		this.summary = summary;
 	}
 
@@ -64,6 +73,14 @@ public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 			summary.record(duration);
 		} finally {
 			if (shouldCloseSession) {
+				// session and original session are same, so close only one of them
+				originalSession.close();
+			} else if (shouldUseSessionCopy) {
+				// Copy back modifications from session to original session in case any sender has returned session keys
+				synchronized (originalSession) {
+					originalSession.putAll(session);
+				}
+				// Now close the copy but not the original
 				session.close();
 			}
 			if (threadLimiter != null) {
