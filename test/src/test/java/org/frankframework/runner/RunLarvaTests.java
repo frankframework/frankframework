@@ -328,12 +328,15 @@ public class RunLarvaTests {
 		@Override
 		public void addLogLine(LogEvent logEvent, Supplier<String> logLineSupplier) {
 			if (currentScenario != null) {
-				scenarioOutput.add(now() + "   LOG   " + logLineSupplier.get());
+				synchronized (scenarioOutput) {
+					appendScenarioOutput(now() + "   LOG   " + logLineSupplier.get());
+				}
 			}
 		}
 
 		@Override
 		public void close() {
+			currentScenario = null;
 			larvaLogAppender.close();
 			scenarioOutput.clear();
 		}
@@ -344,40 +347,48 @@ public class RunLarvaTests {
 
 		@Override
 		public void startScenario(TestRunStatus testRunStatus, Scenario scenario) {
-			scenarioOutput.clear();
+			synchronized (scenarioOutput) {
+				scenarioOutput.clear();
+			}
 			currentScenario = scenario;
-			scenarioOutput.add(now() + "Starting " + scenario.getName());
+			appendScenarioOutput(now() + "Starting " + scenario.getName());
 			super.startScenario(testRunStatus, scenario);
+		}
+
+		private void appendScenarioOutput(String scenario) {
+			synchronized (scenarioOutput) {
+				scenarioOutput.add(scenario);
+			}
 		}
 
 		@Override
 		public void finishScenario(TestRunStatus testRunStatus, Scenario scenario, int scenarioResult, String scenarioResultMessage) {
-			scenarioOutput.add(now() + scenarioResultMessage);
+			appendScenarioOutput(now() + scenarioResultMessage);
 			currentScenario = null;
 			super.finishScenario(testRunStatus, scenario, scenarioResult, scenarioResultMessage);
 		}
 
 		@Override
 		public void startStep(TestRunStatus testRunStatus, Scenario scenario, Step step) {
-			scenarioOutput.add(now() + "Starting " + step.getDisplayName());
+			appendScenarioOutput(now() + "Starting " + step.getDisplayName());
 			super.startStep(testRunStatus, scenario, step);
 		}
 
 		@Override
 		public void finishStep(TestRunStatus testRunStatus, Scenario scenario, Step step, int stepResult, String stepResultMessage) {
-			scenarioOutput.add(now() + stepResultMessage);
+			appendScenarioOutput(now() + stepResultMessage);
 			super.finishStep(testRunStatus, scenario, step, stepResult, stepResultMessage);
 		}
 
 		@Override
 		public void stepMessage(Scenario scenario, Step step, String description, String stepMessage) {
-			scenarioOutput.add(now() + step.getDisplayName() + " " + description + " " + stepMessage);
+			appendScenarioOutput(now() + step.getDisplayName() + " " + description + " " + stepMessage);
 			super.stepMessage(scenario, step, description, stepMessage);
 		}
 
 		@Override
 		public void stepMessageFailed(Scenario scenario, Step step, String description, String stepExpectedResultMessage, String stepExpectedResultMessagePreparedForDiff, String stepActualResultMessage, String stepActualResultMessagePreparedForDiff) {
-			scenarioOutput.add(now() + step.getDisplayName() + " failed\nExpected:\n" + stepExpectedResultMessagePreparedForDiff + "\n\nActual:\n" + stepActualResultMessagePreparedForDiff + "\n");
+			appendScenarioOutput(now() + step.getDisplayName() + " failed\nExpected:\n" + stepExpectedResultMessagePreparedForDiff + "\n\nActual:\n" + stepActualResultMessagePreparedForDiff + "\n");
 			super.stepMessageFailed(scenario, step, description, stepExpectedResultMessage, stepExpectedResultMessagePreparedForDiff, stepActualResultMessage, stepActualResultMessagePreparedForDiff);
 		}
 

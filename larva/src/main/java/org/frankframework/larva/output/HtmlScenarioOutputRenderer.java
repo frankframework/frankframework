@@ -98,7 +98,9 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHan
 		if (currentScenario == null || currentStep == null) {
 			return;
 		}
-		logLines.add(currentStep, new LogLine(currentStep, logLineSupplier.get(), logEvent.getThreadName(), logEvent.getLoggerName(), logEvent.getLevel(), TimeProvider.nowAsMillis()));
+		synchronized (logLines) {
+			logLines.add(currentStep, new LogLine(currentStep, logLineSupplier.get(), logEvent.getThreadName(), logEvent.getLoggerName(), logEvent.getLevel(), TimeProvider.nowAsMillis()));
+		}
 	}
 
 	@Override
