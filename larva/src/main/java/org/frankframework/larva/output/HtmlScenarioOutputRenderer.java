@@ -17,14 +17,13 @@ package org.frankframework.larva.output;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.Strings;
@@ -43,7 +42,6 @@ import org.frankframework.larva.Step;
 import org.frankframework.larva.TestRunStatus;
 import org.frankframework.larva.log.LogCollector;
 import org.frankframework.larva.log.LogHandler;
-import org.frankframework.util.DateFormatUtils;
 import org.frankframework.util.TimeProvider;
 import org.frankframework.util.XmlEncodingUtils;
 
@@ -89,7 +87,7 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHan
 		logCollector = LogCollector.newBuilder()
 				.setLayout(PatternLayout.newBuilder()
 						.setDisableAnsi(true)
-						.setPattern("[%logger{36}] %msg %xEx")
+						.setPattern("%d{HH:mm:ss,SSS} [%t] %level [%logger{36}] %msg %xEx")
 						.build())
 				.logHander(this)
 				.build();
@@ -182,53 +180,47 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHan
 			writeHtml(LarvaLogLevel.SCENARIO_FAILED, "</div>", false);
 		}
 
+		// Close the <div> tag created in #startScenario
+		writeHtml(LarvaLogLevel.SCENARIO_FAILED,"</div>", true);
+
+		// Don't catch more log output while displaying it, because that could cause errors
+		currentStep = null;
+		currentScenario = null;
 		if (scenarioResult == LarvaTool.RESULT_ERROR) {
 			writeScenarioLogData(scenario, logLines);
 		}
 
-		// Close the <div> tag created in #startScenario
-		writeHtml(LarvaLogLevel.SCENARIO_FAILED,"</div>", true);
 		writer.setBufferOutputMessages(false);
-
-		currentStep = null;
-		currentScenario = null;
 		logLines.clear();
 	}
 
 	private void writeScenarioLogData(Scenario scenario, LinkedMultiValueMap<Step, LogLine> logLines) {
+		writeHtml("<div id='" + scenario.getId() + "-logs-container' class='logs'>");
+		writeHtml("<h2 class='failed'>Log Output captured during this scenario</h2>");
+		writeHtml("<p>(check log level settings in the Logging|Log Settings configuration page)</p>");
 		if (logLines.isEmpty()) {
+			writeHtml("<h2 class='failed'><i>No log out recorded</i></h2>");
+			writeHtml("</div>");
 			return;
 		}
 
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.systemDefault());
-
-		writeHtml("<div id='" + scenario.getId() + "-logs-container' class='container'>");
-		writeHtml("<h2>Log Output captured during this scenario</h2>");
-		writeHtml("<p>(check log level settings in the Logging|Log Settings configuration page)</p>");
-
-		writeHtml("<div id='" + scenario.getId() + "-logs' class='container'>");
-		writeHtml("<table class='scenario-table'>");
+		writeHtml("<div id='" + scenario.getId() + "-logs'>"); // TODO: Could make this collapsible but then we'd need to add some JavaScript triggers for that
 		for (Iterator<Map.Entry<Step, List<LogLine>>> iterator = logLines.entrySet().iterator(); iterator.hasNext(); ) {
 			Map.Entry<Step, List<LogLine>> entry = iterator.next();
-			writeHtml(TR_STARTING_TAG);
 			String status = iterator.hasNext() ? "passed" : "failed"; // Assume failing step is the last one for which we have logging
-			writeHtml("<th colspan='4'><h3 class='" + status + "'>" + entry.getKey() + "</h3></th>");
-			writeHtml(TR_CLOSING_TAG);
-			for (LogLine logLine : entry.getValue()) {
-				writeHtml(TR_STARTING_TAG);
+			writeHtml("<h3 class='" + status + "'>" + entry.getKey() + "</h3>");
 
-				writeHtml(TD_STARTING_TAG + DateFormatUtils.format(logLine.timeStamp, formatter) + TD_CLOSING_TAG);
-				writeHtml(TD_STARTING_TAG + logLine.threadName + TD_CLOSING_TAG);
-				writeHtml(TD_STARTING_TAG + logLine.level + TD_CLOSING_TAG);
-				writeHtml(TD_STARTING_TAG + logLine.line + TD_CLOSING_TAG);
+			String logMessage = entry.getValue().stream()
+					.map(LogLine::line)
+					.collect(Collectors.joining("\\n"));
 
-				writeHtml(TR_CLOSING_TAG);
-			}
+			writeHtml("<textarea id='" + scenario.getId() + entry.getKey().getBaseKey() + "' class='message container'>");
+			writeHtml(logMessage);
+			writeHtml("</textarea>");
 		}
-		writeHtml(TABLE_CLOSING_TAG);
 
-		writeHtml("</div>", true);
-		writeHtml("</div>", true);
+		writeHtml("</div>", false);
+		writeHtml("</div>", false);
 	}
 
 	@Override
