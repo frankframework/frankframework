@@ -1,5 +1,5 @@
 /*
-   Copyright 2025 WeAreFrank!
+   Copyright 2025-2026 WeAreFrank!
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -17,11 +17,21 @@ package org.frankframework.larva.output;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.layout.PatternLayout;
+import org.springframework.util.LinkedMultiValueMap;
 
 import lombok.extern.log4j.Log4j2;
 
@@ -31,6 +41,10 @@ import org.frankframework.larva.LarvaTool;
 import org.frankframework.larva.Scenario;
 import org.frankframework.larva.Step;
 import org.frankframework.larva.TestRunStatus;
+import org.frankframework.larva.log.LogCollector;
+import org.frankframework.larva.log.LogHandler;
+import org.frankframework.util.DateFormatUtils;
+import org.frankframework.util.TimeProvider;
 import org.frankframework.util.XmlEncodingUtils;
 
 /**
@@ -44,7 +58,7 @@ import org.frankframework.util.XmlEncodingUtils;
  * </p>
  */
 @Log4j2
-public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
+public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHandler {
 
 	private static final String TR_STARTING_TAG="<tr>";
 	private static final String TR_CLOSING_TAG="</tr>";
@@ -54,6 +68,12 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 
 	private final LarvaHtmlConfig config;
 	private final LarvaHtmlWriter writer;
+
+	private final LinkedMultiValueMap<Step, LogLine> logLines = new LinkedMultiValueMap<>();
+	private Scenario currentScenario;
+	private Step currentStep;
+
+	private LogCollector logCollector;
 
 	private boolean evenStep = false;
 
@@ -66,6 +86,21 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 	@Override
 	public void startTestSuiteExecution(TestRunStatus testRunStatus) {
 		printHtmlForm(testRunStatus);
+		logCollector = LogCollector.newBuilder()
+				.setLayout(PatternLayout.newBuilder()
+						.setDisableAnsi(true)
+						.setPattern("[%logger{36}] %msg %xEx")
+						.build())
+				.logHander(this)
+				.build();
+	}
+
+	@Override
+	public void addLogLine(LogEvent logEvent, Supplier<String> logLineSupplier) {
+		if (currentScenario == null || currentStep == null) {
+			return;
+		}
+		logLines.add(currentStep, new LogLine(currentStep, logLineSupplier.get(), logEvent.getThreadName(), logEvent.getLoggerName(), logEvent.getLevel(), TimeProvider.nowAsMillis()));
 	}
 
 	@Override
@@ -74,6 +109,9 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 		printHtmlForm(testRunStatus);
 		writeHtml("",  true);
 		writer.flush();
+		logCollector.close();
+		logCollector = null;
+		logLines.clear();
 	}
 
 	@Override
@@ -104,7 +142,10 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 
 	@Override
 	public void startScenario(TestRunStatus testRunStatus, Scenario scenario) {
-		evenStep = false;
+		this.currentStep = null;
+		this.currentScenario = scenario;
+		this.logLines.clear();
+		this.evenStep = false;
 
 		writer.setBufferOutputMessages(true);
 		writeHtml(LarvaLogLevel.SCENARIO_FAILED, "<br/><br/><div id='" + scenario.getId() + "' class='scenario'>", false);
@@ -115,15 +156,19 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 
 		LarvaLogLevel resultLogLevel;
 		StringBuilder outputMessage = new StringBuilder();
-		if (scenarioResult == LarvaTool.RESULT_OK) {
-			outputMessage.append("<h2 class='passed'>");
-			resultLogLevel = LarvaLogLevel.SCENARIO_PASSED_FAILED;
-		} else if (scenarioResult == LarvaTool.RESULT_AUTOSAVED) {
-			outputMessage.append("<h2 class='autosaved'>");
-			resultLogLevel = LarvaLogLevel.SCENARIO_PASSED_FAILED;
-		} else {
-			outputMessage.append("<h2 class='failed'>");
-			resultLogLevel = LarvaLogLevel.SCENARIO_FAILED;
+		switch (scenarioResult) {
+			case LarvaTool.RESULT_OK -> {
+				outputMessage.append("<h2 class='passed'>");
+				resultLogLevel = LarvaLogLevel.SCENARIO_PASSED_FAILED;
+			}
+			case LarvaTool.RESULT_AUTOSAVED -> {
+				outputMessage.append("<h2 class='autosaved'>");
+				resultLogLevel = LarvaLogLevel.SCENARIO_PASSED_FAILED;
+			}
+			default -> {
+				outputMessage.append("<h2 class='failed'>");
+				resultLogLevel = LarvaLogLevel.SCENARIO_FAILED;
+			}
 		}
 		outputMessage.append(LarvaHtmlWriter.encodeForHtml(scenarioResultMessage)).append("</h2>");
 		writeHtml(resultLogLevel, outputMessage.toString(), false);
@@ -137,13 +182,58 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 			writeHtml(LarvaLogLevel.SCENARIO_FAILED, "</div>", false);
 		}
 
+		if (scenarioResult == LarvaTool.RESULT_ERROR) {
+			writeScenarioLogData(scenario, logLines);
+		}
+
 		// Close the <div> tag created in #startScenario
 		writeHtml(LarvaLogLevel.SCENARIO_FAILED,"</div>", true);
 		writer.setBufferOutputMessages(false);
+
+		currentStep = null;
+		currentScenario = null;
+		logLines.clear();
+	}
+
+	private void writeScenarioLogData(Scenario scenario, LinkedMultiValueMap<Step, LogLine> logLines) {
+		if (logLines.isEmpty()) {
+			return;
+		}
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.systemDefault());
+
+		writeHtml("<div id='" + scenario.getId() + "-logs-container' class='container'>");
+		writeHtml("<h2>Log Output captured during this scenario</h2>");
+		writeHtml("<p>(check log level settings in the Logging|Log Settings configuration page)</p>");
+
+		writeHtml("<div id='" + scenario.getId() + "-logs' class='container'>");
+		writeHtml("<table class='scenario-table'>");
+		for (Iterator<Map.Entry<Step, List<LogLine>>> iterator = logLines.entrySet().iterator(); iterator.hasNext(); ) {
+			Map.Entry<Step, List<LogLine>> entry = iterator.next();
+			writeHtml(TR_STARTING_TAG);
+			String status = iterator.hasNext() ? "passed" : "failed"; // Assume failing step is the last one for which we have logging
+			writeHtml("<th colspan='4'><h3 class='" + status + "'>" + entry.getKey() + "</h3></th>");
+			writeHtml(TR_CLOSING_TAG);
+			for (LogLine logLine : entry.getValue()) {
+				writeHtml(TR_STARTING_TAG);
+
+				writeHtml(TD_STARTING_TAG + DateFormatUtils.format(logLine.timeStamp, formatter) + TD_CLOSING_TAG);
+				writeHtml(TD_STARTING_TAG + logLine.threadName + TD_CLOSING_TAG);
+				writeHtml(TD_STARTING_TAG + logLine.level + TD_CLOSING_TAG);
+				writeHtml(TD_STARTING_TAG + logLine.line + TD_CLOSING_TAG);
+
+				writeHtml(TR_CLOSING_TAG);
+			}
+		}
+		writeHtml(TABLE_CLOSING_TAG);
+
+		writeHtml("</div>", true);
+		writeHtml("</div>", true);
 	}
 
 	@Override
 	public void startStep(TestRunStatus testRunStatus, Scenario scenario, Step step) {
+		this.currentStep = step;
 		// Create a div for the step. Will be closed in finishStep().
 		if (evenStep) {
 			writeHtml("<div class='even'>");
@@ -158,12 +248,10 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 	public void finishStep(TestRunStatus testRunStatus, Scenario scenario, Step step, int stepResult, String stepResultMessage) {
 		if (writer.shouldWriteLevel(LarvaLogLevel.STEP_PASSED_FAILED)) {
 			StringBuilder outputMessage = new StringBuilder();
-			if (stepResult == LarvaTool.RESULT_OK) {
-				outputMessage.append("<h3 class='passed'>");
-			} else if (stepResult == LarvaTool.RESULT_AUTOSAVED) {
-				outputMessage.append("<h3 class='autosaved'>");
-			} else {
-				outputMessage.append("<h3 class='failed'>");
+			switch (stepResult) {
+				case LarvaTool.RESULT_OK -> outputMessage.append("<h3 class='passed'>");
+				case LarvaTool.RESULT_AUTOSAVED -> outputMessage.append("<h3 class='autosaved'>");
+				default -> outputMessage.append("<h3 class='failed'>");
 			}
 			outputMessage.append(LarvaHtmlWriter.encodeForHtml(stepResultMessage)).append("</h3>");
 			writeHtml(LarvaLogLevel.STEP_PASSED_FAILED, outputMessage.toString(), false);
@@ -354,7 +442,7 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 	}
 
 	private String normalizeScenarioName(String scenarioName) {
-		return XmlEncodingUtils.encodeChars(StringUtils.prependIfMissing(FilenameUtils.normalize(scenarioName, true), "/"));
+		return XmlEncodingUtils.encodeChars(Strings.CS.prependIfMissing(FilenameUtils.normalize(scenarioName, true), "/"));
 	}
 
 	private void writeCheckboxOptionBox(String description, String fieldName, boolean isChecked) {
@@ -389,4 +477,6 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver {
 		writeHtml(TR_CLOSING_TAG);
 		writeHtml(TABLE_CLOSING_TAG);
 	}
+
+	private record LogLine(Step step, String line, String threadName, String loggerName, Level level, long timeStamp) {}
 }
