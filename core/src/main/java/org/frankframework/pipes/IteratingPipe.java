@@ -307,8 +307,7 @@ public abstract class IteratingPipe<I> extends MessageSendingPipe {
 				try {
 					DistributionSummary senderStatistics = getStatisticsKeeper(sender.getName());
 					if (isParallel()) {
-						ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, message, childSession, senderStatistics);
-						pse.setShouldCloseSession(true);
+						ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, message, childSession, true, false, senderStatistics);
 						pse.setThreadLimiter(childLimiter);
 						if (isCollectResults()) {
 							executorList.add(pse);
