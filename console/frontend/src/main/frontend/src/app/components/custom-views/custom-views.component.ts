@@ -40,22 +40,23 @@ export class CustomViewsComponent implements OnInit, OnDestroy {
     const appConstants: AppConstants = this.appService.appConstants();
     const customViews = appConstants['customViews.names'] as string | undefined;
     if (typeof customViews !== 'string') return;
+    this.customViews = [];
 
-    if (customViews.length > 0) {
-      const views = customViews.split(',');
-      for (const index in views) {
-        const viewId = views[index];
-        const name = appConstants[`customViews.${viewId}.name`] as string;
-        const url = appConstants[`customViews.${viewId}.url`] as string;
-        const target = appConstants[`customViews.${viewId}.target`] as string | null;
-        if (name && url)
-          this.customViews.push({
-            view: viewId,
-            name: name,
-            url: url,
-            ...(target && { target }),
-          });
-      }
+    if (customViews.length === 0) return;
+
+    const views = customViews.split(',');
+    for (const index in views) {
+      const viewId = views[index];
+      const name = appConstants[`customViews.${viewId}.name`] as string;
+      const url = appConstants[`customViews.${viewId}.url`] as string;
+      const target = appConstants[`customViews.${viewId}.target`] as string | null;
+      if (name && url)
+        this.customViews.push({
+          view: viewId,
+          name: name,
+          url: url,
+          ...(target && { target }),
+        });
     }
   }
 }
