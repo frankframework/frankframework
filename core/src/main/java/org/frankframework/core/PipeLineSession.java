@@ -119,8 +119,7 @@ public class PipeLineSession extends NestedLookupMap<Object> implements AutoClos
 	}
 
 	/**
-	 * Copy specified keys from the {@code from} {@link PipeLineSession} to the parent
-	 * {@link PipeLineSession} or {@link Map} {@code to}.
+	 * Copy specified keys from this {@link PipeLineSession} instance {@code parentSession}.
 	 * Any keys present in both parent and child session will be unregistered from closing
 	 * on the closing of the child session.
 	 * <p>
