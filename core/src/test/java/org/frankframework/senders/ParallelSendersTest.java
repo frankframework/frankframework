@@ -183,6 +183,11 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 		sender.addSender(sender1);
 		sender.addSender(sender2);
 
+		// Accommodate test-reuse by ShadowSenderTest which needs extra configuration to succeed
+		if (sender instanceof ShadowSender shadowSender) {
+			shadowSender.setWaitForShadowsToFinish(true);
+		}
+
 		sender.configure();
 		sender.start();
 
@@ -196,6 +201,9 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 		assertThat(session.getString("sessionKey1")).isEqualTo("value1");
 		assertThat(session.getString("sessionKey2")).isEqualTo("value2");
 		assertThat(result.isSuccess()).isTrue();
+
+		// After
+		closeConfiguration(); // Not closing configuration will cause other tests to fail b/c of the new adapters
 	}
 
 	@Test
