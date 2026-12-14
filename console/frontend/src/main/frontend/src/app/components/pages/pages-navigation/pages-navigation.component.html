@@ -31,7 +31,7 @@
           "
           [ngClass]="getClassByRoute('active', 'configuration', accordionItemConfiguration.expanded)"
         >
-          <button
+          <a
             tabindex="0"
             role="button"
             aria-controls="submenu-configuration"
@@ -41,7 +41,7 @@
             <fa-icon class="fa-blue" [icon]="faCogs" />
             <span class="nav-label">Configurations</span>
             <fa-icon class="fa-arrow" [icon]="faAngleDown" />
-          </button>
+          </a>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemConfiguration.expanded }">
             <li
               appHasAccessToLink="getConfigurationXML"
@@ -64,7 +64,7 @@
           [expanded]="getExpandedByRoute('logging', { element: logging, accordionItem: accordionItemLogging })"
           [ngClass]="getClassByRoute('active', 'logging', accordionItemLogging.expanded)"
         >
-          <button
+          <a
             tabindex="0"
             role="button"
             aria-controls="submenu-logging"
@@ -73,7 +73,7 @@
           >
             <fa-icon [icon]="faLifeRing" /> <span class="nav-label">Logging</span>
             <fa-icon class="fa-arrow" [icon]="faAngleDown" />
-          </button>
+          </a>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemLogging.expanded }">
             <li
               appHasAccessToLink="getLogDirectory"
@@ -102,7 +102,7 @@
           "
           [ngClass]="getClassByRoute('active', ['testing', 'test-'], accordionItemTesting.expanded)"
         >
-          <button
+          <a
             tabindex="0"
             role="button"
             data-cy-nav="testing"
@@ -112,7 +112,7 @@
           >
             <fa-icon [icon]="faBug" /> <span class="nav-label">Testing</span>
             <fa-icon class="fa-arrow" [icon]="faAngleDown" />
-          </button>
+          </a>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemTesting.expanded }">
             <li data-cy-nav="testingLarva" routerLinkActive="active" appConditionalOnProperty="larva.enabled">
               <a routerLink="/testing/larva">Larva</a>
@@ -146,7 +146,7 @@
           [expanded]="getExpandedByRoute(['jdbc', 'liquibase'], { element: jdbc, accordionItem: accordionItemJdbc })"
           [ngClass]="getClassByRoute('active', ['jdbc', 'liquibase'], accordionItemJdbc.expanded)"
         >
-          <button
+          <a
             tabindex="0"
             role="button"
             aria-controls="submenu-jdbc"
@@ -155,7 +155,7 @@
           >
             <fa-icon [icon]="faCubes" /> <span class="nav-label">JDBC</span
             ><fa-icon class="fa-arrow" [icon]="faAngleDown" />
-          </button>
+          </a>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemJdbc.expanded }">
             <li appHasAccessToLink="executeJdbcQuery" routerLinkActive="active">
               <a routerLink="/jdbc/execute-query">Execute Query</a>
@@ -177,7 +177,7 @@
           [expanded]="getExpandedByRoute('jms', { element: jms, accordionItem: accordionItemJms })"
           [ngClass]="getClassByRoute('active', 'jms', accordionItemJms.expanded)"
         >
-          <button
+          <a
             tabindex="0"
             role="button"
             aria-controls="submenu-jms"
@@ -186,7 +186,7 @@
           >
             <fa-icon class="fa-green" [icon]="faThLarge" /> <span class="nav-label">JMS</span>
             <fa-icon class="fa-arrow" [icon]="faAngleDown" />
-          </button>
+          </a>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemJms.expanded }">
             <li appHasAccessToLink="browseQueue" routerLinkActive="active">
               <a routerLink="/jms/browse-queue">Browse Queue</a>
@@ -232,7 +232,7 @@
             getClassByRoute('active', ['connections', 'ibisstore-', 'inlinestores'], accordionItemOverview.expanded)
           "
         >
-          <button
+          <a
             tabindex="0"
             role="button"
             aria-controls="submenu-overview"
@@ -241,7 +241,7 @@
           >
             <fa-icon [icon]="faSitemap" /> <span class="nav-label">Overview</span>
             <fa-icon class="fa-arrow" [icon]="faAngleDown" />
-          </button>
+          </a>
           <ul class="nav nav-second-level collapse" [ngClass]="{ in: accordionItemOverview.expanded }">
             <li appHasAccessToLink="getConnections" routerLinkActive="active">
               <a routerLink="/connections">Connection Overview</a>
