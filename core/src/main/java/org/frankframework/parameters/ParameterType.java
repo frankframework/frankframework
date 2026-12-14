@@ -90,8 +90,8 @@ public enum ParameterType {
 	 * DEPRECATED: Type LIST can also be used in larva test to Convert a List to an xml-string ({@code <items><item>...</item><item>...</item></items>}) */
 	LIST,
 
-	/** 
-	 * Converts a {@code Map<String, Object>} object to an xml-string ({@code <items><item name='...'>...</item><item name='...'>...</item></items>}) 
+	/**
+	 * Converts a {@code Map<String, Object>} object to an xml-string ({@code <items><item name='...'>...</item><item name='...'>...</item></items>})
 	 */
 	MAP,
 

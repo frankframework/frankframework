@@ -300,4 +300,10 @@ public class ShadowSenderTest extends ParallelSendersTest {
 		// Test not suited for ShadowSender
 	}
 
+	@Test
+	@Override
+	@Disabled("Test not suited for ShadowSender")
+	public void testReturnedSessionKeys() throws Exception {
+		// Test not suited for ShadowSender
+	}
 }
