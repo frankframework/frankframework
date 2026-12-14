@@ -23,7 +23,10 @@ import java.io.PrintStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.Enumeration;
+import java.util.stream.Stream;
 
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.io.IoBuilder;
@@ -101,7 +104,11 @@ public class FileSender implements IConfigurable, FrankElement {
 		} else {
 			if (deletePath) {
 				if (file.exists()) {
-					recursiveDelete(file);
+					try {
+						recursiveDelete(file.toPath());
+					} catch (IOException e) {
+						throw new SenderException("could not delete path [" + file + "]", e);
+					}
 				}
 			} else if (createPath) {
 				if (file.exists()) {
@@ -185,17 +192,13 @@ public class FileSender implements IConfigurable, FrankElement {
 		}
 	}
 
-	private boolean recursiveDelete(File path) {
-		String[] dirList = path.list();
-		for (String s : dirList) {
-			File newFile = new File(path, s);
-			if (newFile.isDirectory()) {
-				recursiveDelete(path);
-			} else {
-				newFile.delete();
+	private void recursiveDelete(Path path) throws IOException {
+		try (Stream<Path> paths = Files.walk(path)) {
+			// Delete the deepest entries first so directories are empty when they are deleted.
+			for (Path entry : paths.sorted(Comparator.reverseOrder()).toList()) {
+				Files.delete(entry);
 			}
 		}
-		return path.delete();
 	}
 
 	/**

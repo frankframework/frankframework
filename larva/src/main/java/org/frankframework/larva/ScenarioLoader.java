@@ -128,7 +128,7 @@ public class ScenarioLoader {
 	 */
 	public @NonNull RawScenarioData readScenarioProperties(@NonNull File scenarioFile, @NonNull AppConstants appConstants) throws IOException {
 		RawScenarioData scenarioData = readScenarioProperties(scenarioFile, appConstants, true);
-		String scenarioDirectory = scenarioFile.getParentFile().getAbsolutePath();
+		String scenarioDirectory = scenarioFile.getAbsoluteFile().getParent();
 		addAbsolutePathProperties(scenarioDirectory, scenarioData.properties);
 		return scenarioData;
 	}
@@ -138,7 +138,7 @@ public class ScenarioLoader {
 		if (!root && scenarioFileCache.containsKey(scenarioFile)) {
 			return scenarioFileCache.get(scenarioFile);
 		}
-		String scenarioDirectory = scenarioFile.getParentFile().getAbsolutePath();
+		String scenarioDirectory = scenarioFile.getAbsoluteFile().getParent();
 		PropertyLoader properties = new PropertyLoader(scenarioFile, appConstants);
 		fixLegacyClassnames(properties);
 

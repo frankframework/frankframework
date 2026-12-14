@@ -29,6 +29,7 @@ import org.frankframework.doc.FrankDocGroupValue;
  *
  * @author Peter Leeuwenburgh
  */
+//NOSONAR
 @FrankDocGroup(FrankDocGroupValue.OTHER)
 public class DirectoryCleaner {
 	protected Logger log = LogUtil.getLogger(this);
@@ -73,7 +74,8 @@ public class DirectoryCleaner {
 				}
 			}
 			if (deleteEmptySubdirectories) {
-				if (file.list().length == 0) {
+				String[] remainingFiles = file.list();
+				if (remainingFiles != null && remainingFiles.length == 0) {
 					if (file.delete()) {
 						log.info("deleted empty subdirectory [{}]", file.getAbsolutePath());
 					} else {
