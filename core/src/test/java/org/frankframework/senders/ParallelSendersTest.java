@@ -11,6 +11,7 @@ import java.io.IOException;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import org.frankframework.core.Adapter;
 import org.frankframework.core.PipeLine;
@@ -23,6 +24,7 @@ import org.frankframework.testutil.MessageTestUtils;
 import org.frankframework.testutil.TestFileUtils;
 import org.frankframework.util.SpringUtils;
 
+@Isolated
 public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 	private static final String BASEPATH = "/Senders/ParallelSenders/";
