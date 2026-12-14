@@ -185,11 +185,6 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 		sender.addSender(sender1);
 		sender.addSender(sender2);
 
-		// Accommodate test-reuse by ShadowSenderTest which needs extra configuration to succeed
-		if (sender instanceof ShadowSender shadowSender) {
-			shadowSender.setWaitForShadowsToFinish(true);
-		}
-
 		sender.configure();
 		sender.start();
 
