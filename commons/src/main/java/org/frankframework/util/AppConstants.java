@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
@@ -137,7 +138,7 @@ public final class AppConstants extends PropertyLoader {
 	 * Returns a list of {@link AppConstants#getInstance() AppConstants} which names begin with the keyBase
 	 */
 	public static Properties getAppConstants(String keyBase, boolean useSystemProperties, boolean useEnvironmentVariables) {
-		final String propertyPrefix = keyBase + (!keyBase.endsWith(".") ? "." : "");
+		final String propertyPrefix = Strings.CI.appendIfMissing(keyBase, ".");
 
 		AppConstants constants = getInstance();
 		if(useSystemProperties)

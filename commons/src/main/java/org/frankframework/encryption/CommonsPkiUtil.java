@@ -67,9 +67,9 @@ public class CommonsPkiUtil {
 		} else {
 			log.debug("using configured KeyManager algorithm [{}]", algorithm);
 		}
-		KeyManagerFactory kmfactory = KeyManagerFactory.getInstance(StringUtils.isEmpty(algorithm) ? KeyManagerFactory.getDefaultAlgorithm() : algorithm);
-		kmfactory.init(keystore, password != null ? password.toCharArray() : null);
-		return kmfactory.getKeyManagers();
+		KeyManagerFactory kmFactory = KeyManagerFactory.getInstance(StringUtils.isEmpty(algorithm) ? KeyManagerFactory.getDefaultAlgorithm() : algorithm);
+		kmFactory.init(keystore, password != null ? password.toCharArray() : null);
+		return kmFactory.getKeyManagers();
 	}
 
 	public static TrustManager[] createTrustManagers(final KeyStore keystore, String algorithm) throws KeyStoreException, NoSuchAlgorithmException {
