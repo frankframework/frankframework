@@ -81,20 +81,29 @@ public class LadybugReportGenerator implements InitializingBean {
 		return REPORT_PIPELINE_PREFIX + configName + "/" + adapterName;
 	}
 
-	public Message pipelineInput(PipeLine pipeLine, String correlationId, Message input) {
-		return testTool.startpoint(correlationId, classNameOf(pipeLine), getName(pipeLine), input, extractMessageContext(input));
-	}
-
+	/**
+	 * Extracts the message-context from the input, if it is a {@link Message}.
+	 * If not, returns an empty map. Null values are filtered out.
+	 */
 	@NonNull
 	private Map<String, Object> extractMessageContext(Object input) {
-		if (input instanceof Message message) {
+		if (!(input instanceof Message message)) {
+			return Collections.emptyMap();
+		}
+
+		try {
 			return message.getContext().entrySet()
 					.stream()
 					.filter(e -> e.getValue() != null) // Filter out null values
-					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+					.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> b));
+		} catch (Exception e) {
+			log.warn("failed to extract message-context from input [{}]", input, e);
+			return Collections.emptyMap();
 		}
+	}
 
-		return Collections.emptyMap();
+	public Message pipelineInput(PipeLine pipeLine, String correlationId, Message input) {
+		return testTool.startpoint(correlationId, classNameOf(pipeLine), getName(pipeLine), input, extractMessageContext(input));
 	}
 
 	public Message pipelineOutput(PipeLine pipeLine, String correlationId, Message output) {
