@@ -40,12 +40,22 @@ public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 	private final DistributionSummary summary;
 	private @Getter long duration;
 
-	public ParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, DistributionSummary summary) {
-	    this(sender, message, session, false, false, summary);
-	}
-
+	/**
+	 * Create instance of executor for ParallelSender. Executes a {@link ISender} in separate thread.
+	 * @param sender Sender to call
+	 * @param message Input message for the sender; be aware of possible thread synchronisation issues.
+	 * @param session Session to use for invoking the Sender. If the session instance is shared with other threads, pass {@code shouldUseSessionCopy=true}
+	 * @param shouldCloseSession If session is unique for this sender and should be closed, pass {@code true}. The session will be closed after the Sender has finished.
+	 *                           Cannot be {@code true} when {@code shouldUseSessionCopy} is also {@code true}.
+	 * @param shouldUseSessionCopy If the session is shared with other threads, pass {@code true} and the session will be copied. Any changes made to the session
+	 *                             in execution of the sender will be copied back to the original session after the sender has finished.
+	 * @param summary {@link DistributionSummary} for metrics, to record the duration of sender-execution
+	 */
 	public ParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, boolean shouldCloseSession, boolean shouldUseSessionCopy, DistributionSummary summary) {
 		super();
+		if (shouldCloseSession && shouldUseSessionCopy) {
+			throw new IllegalArgumentException("Cannot create ParallelSenderExecutor when [shouldCloseSession] and [shouldUseSessionCopy] are both true.");
+		}
 		this.sender = sender;
 		this.shouldCloseSession = shouldCloseSession;
 		this.shouldUseSessionCopy = shouldUseSessionCopy;
@@ -72,16 +82,16 @@ public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 			duration = endTime - startTime;
 			summary.record(duration);
 		} finally {
-			if (shouldCloseSession) {
-				// session and original session are same, so close only one of them
-				originalSession.close();
-			} else if (shouldUseSessionCopy) {
+			if (shouldUseSessionCopy) {
 				// Copy back modifications from session to original session in case any sender has returned session keys
 				synchronized (originalSession) {
 					originalSession.putAll(session);
 				}
 				// Now close the copy but not the original
 				session.close();
+			} else if (shouldCloseSession) {
+				// session and original session are same, so close only one of them
+				originalSession.close();
 			}
 			if (threadLimiter != null) {
 				threadLimiter.release();
