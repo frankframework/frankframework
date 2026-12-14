@@ -35,6 +35,7 @@ import org.frankframework.lifecycle.LifecycleException;
 import org.frankframework.pipes.PipeTestBase;
 import org.frankframework.stream.Message;
 import org.frankframework.stream.UrlMessage;
+import org.frankframework.util.SpringUtils;
 
 public abstract class SenderTestBase<S extends ISender> extends ConfiguredTestBase {
 
@@ -50,7 +51,7 @@ public abstract class SenderTestBase<S extends ISender> extends ConfiguredTestBa
 		session.put(PipeLineSession.MESSAGE_ID_KEY, testMessageId);
 		session.put(PipeLineSession.CORRELATION_ID_KEY, testCorrelationId);
 		sender = createSender();
-		getConfiguration().autowireByType(sender);
+		SpringUtils.autowireByType(adapter, sender);
 	}
 
 	@AfterEach
