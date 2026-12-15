@@ -302,8 +302,8 @@ public class ShadowSenderTest extends ParallelSendersTest {
 
 	@Test
 	@Override
-	@Disabled("Test not suited for ShadowSender")
 	public void testReturnedSessionKeys() throws Exception {
-		// Test not suited for ShadowSender
+		((ShadowSender)sender).setWaitForShadowsToFinish(true);
+		super.testReturnedSessionKeys();
 	}
 }
