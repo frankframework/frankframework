@@ -2,6 +2,7 @@ package org.frankframework.senders;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.frankframework.testutil.TestAssertions.assertEqualsIgnoreCRLF;
+import static org.frankframework.testutil.mock.WaitUtils.waitForState;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,6 +24,7 @@ import org.frankframework.pipes.PutInSessionPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.testutil.MessageTestUtils;
 import org.frankframework.testutil.TestFileUtils;
+import org.frankframework.util.RunState;
 import org.frankframework.util.SpringUtils;
 
 @Isolated
@@ -195,6 +197,9 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 		sender.configure();
 		sender.start();
+
+		waitForState(adapter1, RunState.STARTED);
+		waitForState(adapter2, RunState.STARTED);
 
 		// Act
 		SenderResult result = sender.sendMessage(new Message("fakeInput"), session);
