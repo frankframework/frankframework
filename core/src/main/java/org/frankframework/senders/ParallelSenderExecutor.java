@@ -85,9 +85,9 @@ public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 			if (shouldUseSessionCopy) {
 				// Copy back modifications from session to original session in case any sender has returned session keys
 				synchronized (originalSession) {
-					log.debug("session keys: " + session);
+					log.debug("parallel sender session: {}, merging into original session: {}", session, originalSession);
 					session.mergeToParentSession("*", originalSession);
-					log.debug("original session keys after merge: " + originalSession);
+					log.debug("original session after merge: {}", originalSession);
 				}
 				// Now close the copy but not the original
 				session.close();
