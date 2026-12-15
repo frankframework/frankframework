@@ -119,18 +119,17 @@ public class PipeLineSession extends NestedLookupMap<Object> implements AutoClos
 	}
 
 	/**
-	 * Copy specified keys from the {@code from} {@link PipeLineSession} to the parent
-	 * {@link PipeLineSession} or {@link Map} {@code to}.
+	 * Copy specified keys from this {@link PipeLineSession} instance {@code parentSession}.
 	 * Any keys present in both parent and child session will be unregistered from closing
 	 * on the closing of the child session.
 	 * <p>
 	 *     The keys which will be copied are specified in parameter {@code keysToCopy}.
 	 *     Keys names are separated by , or ; symbols.
-	 *     If that parameter is {@code null} then all keys will be copied, if it is an
+	 *     If that parameter is {@code null} or {@code *} then all keys will be copied, if it is an
 	 *     empty string then no keys will be copied.
 	 * </p>
 	 * @param keysToCopy Keys to be copied, separated by {@literal ,} or {@literal ;}.
-	 *                   If {@code null} then all keys will be copied.
+	 *                   If {@code null} or {@code *} then all keys will be copied.
 	 *                   If an empty string then no keys will be copied.
 	 * @param parentSession Parent {@link PipeLineSession}.
 	 */
