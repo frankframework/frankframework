@@ -12,6 +12,7 @@ import java.io.IOException;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -101,6 +102,7 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 	}
 
 	@Test
+	@Tag("slow")
 	public void test5wrappersWith10SubSenders() throws Exception {
 		long startTime = System.currentTimeMillis();
 
