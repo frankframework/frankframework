@@ -26,10 +26,15 @@ public abstract class ConfiguredTestBase {
 	private static TestConfiguration configuration;
 
 	protected TestConfiguration getConfiguration() {
-		if(configuration == null) {
+		if (configuration == null) {
 			configuration = new TestConfiguration();
 		}
 		return configuration;
+	}
+
+	protected void closeConfiguration() {
+		CloseUtils.closeSilently(configuration);
+		configuration = null;
 	}
 
 	@BeforeEach
