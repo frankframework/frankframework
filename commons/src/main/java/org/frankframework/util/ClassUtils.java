@@ -235,7 +235,7 @@ public class ClassUtils {
 	public static void invokeSetters(Object clazz, Properties properties) {
 		for (Method method : clazz.getClass().getMethods()) {
 			// Fail fast before doing string computes / map retrieval.
-			if(!(method.getName().startsWith("set") || properties.containsKey(method.getName())) || method.getParameterTypes().length != 1)
+			if(method.getParameterTypes().length != 1  && !(method.getName().startsWith("set") || properties.containsKey(method.getName())))
 				continue;
 
 			String setter = StringUtil.lcFirst(method.getName().substring(3));

@@ -46,7 +46,7 @@ public class PropertiesUtil {
 	 * @return New {@link Properties} instance with only the filtered properties, the {@code keyBase} prefix removed.
 	 */
 	public static Properties getSubProperties(Properties properties, String keyBase) {
-		final String propertyPrefix = Strings.CI.appendIfMissing(keyBase, ".");
+		final String propertyPrefix = Strings.CS.appendIfMissing(keyBase, ".");
 		int prefixLength = propertyPrefix.length();
 		return properties.stringPropertyNames().stream()
 				.filter(key -> key.startsWith(propertyPrefix))

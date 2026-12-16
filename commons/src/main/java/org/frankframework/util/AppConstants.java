@@ -138,7 +138,7 @@ public final class AppConstants extends PropertyLoader {
 	 * Returns a list of {@link AppConstants#getInstance() AppConstants} which names begin with the keyBase
 	 */
 	public static Properties getAppConstants(String keyBase, boolean useSystemProperties, boolean useEnvironmentVariables) {
-		final String propertyPrefix = Strings.CI.appendIfMissing(keyBase, ".");
+		final String propertyPrefix = Strings.CS.appendIfMissing(keyBase, ".");
 
 		AppConstants constants = getInstance();
 		if(useSystemProperties)
