@@ -1718,7 +1718,7 @@
 						<updatePolicy>always</updatePolicy>
 					</snapshots>
 					<id>frankframework</id>
-					<url>https://nexus.frankframework.org/content/groups/public</url>
+					<url>https://nexus.frankframework.org/repository/snapshots</url>
 				</pluginRepository>
 			</pluginRepositories>
 			<build>
