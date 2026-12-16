@@ -51,6 +51,7 @@ public class LogCollector extends AbstractAppender implements AutoCloseable {
 	@Override
 	public void close() {
 		removeAppender(logger, this);
+		stop();
 	}
 
 	private static void removeAppender(@NonNull Logger logger, @NonNull LogCollector appender) {
