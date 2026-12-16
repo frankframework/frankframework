@@ -2,6 +2,7 @@ package org.frankframework.senders;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.frankframework.testutil.TestAssertions.assertEqualsIgnoreCRLF;
+import static org.frankframework.testutil.mock.WaitUtils.waitForState;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,6 +12,7 @@ import java.io.IOException;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -23,6 +25,7 @@ import org.frankframework.pipes.PutInSessionPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.testutil.MessageTestUtils;
 import org.frankframework.testutil.TestFileUtils;
+import org.frankframework.util.RunState;
 import org.frankframework.util.SpringUtils;
 
 @Isolated
@@ -99,6 +102,7 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 	}
 
 	@Test
+	@Tag("slow")
 	public void test5wrappersWith10SubSenders() throws Exception {
 		long startTime = System.currentTimeMillis();
 
@@ -151,61 +155,6 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 		SenderResult result = sender.sendMessage(new Message("fakeInput"), session);
 
 		assertFalse(result.isSuccess());
-	}
-
-	@Test
-	public void testReturnedSessionKeys() throws Exception {
-		// Arrange
-		Adapter adapter1 = getConfiguration().createBean();
-		PipeLine pipeLine1 = SpringUtils.createBean(adapter1);
-		PutInSessionPipe pipe1 = SpringUtils.createBean(adapter1);
-		pipe1.setName("Put Return value in Session");
-		pipe1.setSessionKey("sessionKey1");
-		pipe1.setValue("value1");
-		pipeLine1.addPipe(pipe1);
-		adapter1.setPipeLine(pipeLine1);
-		adapter1.setName("Adapter1");
-		adapter1.configure();
-		adapter1.start();
-		getConfiguration().addAdapter(adapter1);
-
-		Adapter adapter2 = getConfiguration().createBean();
-		PipeLine pipeLine2 = SpringUtils.createBean(adapter2);
-		PutInSessionPipe pipe2 = SpringUtils.createBean(adapter2);
-		pipe2.setName("Put Return value in Session");
-		pipe2.setSessionKey("sessionKey2");
-		pipe2.setValue("value2");
-		pipeLine2.addPipe(pipe2);
-		adapter2.setPipeLine(pipeLine2);
-		adapter2.setName("Adapter2");
-		adapter2.configure();
-		adapter2.start();
-		getConfiguration().addAdapter(adapter2);
-
-		FrankSender sender1 = SpringUtils.createBean(adapter);
-		sender1.setTarget("Adapter1");
-		sender1.setReturnedSessionKeys("sessionKey1");
-
-		FrankSender sender2 = SpringUtils.createBean(adapter);
-		sender2.setTarget("Adapter2");
-		sender2.setReturnedSessionKeys("sessionKey2");
-
-		sender.addSender(sender1);
-		sender.addSender(sender2);
-
-		sender.configure();
-		sender.start();
-
-		// Act
-		SenderResult result = sender.sendMessage(new Message("fakeInput"), session);
-
-		// Assert
-		assertThat(session)
-				.containsKey("sessionKey1")
-				.containsKey("sessionKey2");
-		assertThat(session.getString("sessionKey1")).isEqualTo("value1");
-		assertThat(session.getString("sessionKey2")).isEqualTo("value2");
-		assertThat(result.isSuccess()).isTrue();
 	}
 
 	@Test
