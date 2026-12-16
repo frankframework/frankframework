@@ -48,6 +48,7 @@ public class SpringSecurityHandler implements ISecurityHandler, Serializable {
 			log.info("no authentication object found");
 			return false;
 		}
+		log.trace("authentication object found [{}]", () -> authentication);
 
 		log.info("validating if user [{}] contains role [{}]", authentication::getPrincipal, () -> role);
 		return authentication.getAuthorities().stream()

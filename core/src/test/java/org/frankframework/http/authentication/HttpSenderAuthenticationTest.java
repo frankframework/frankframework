@@ -258,7 +258,7 @@ public class HttpSenderAuthenticationTest extends SenderTestBase<HttpSender> {
 		sender.configure();
 		sender.start();
 
-		assertThrows(TimeoutException.class, () -> sender.sendMessage(new Message(""), session));
+		assertThrows(SenderException.class, () -> sender.sendMessage(new Message(""), session));
 		assertNull(session.getString(RESULT_STATUS_CODE_SESSIONKEY));
 	}
 

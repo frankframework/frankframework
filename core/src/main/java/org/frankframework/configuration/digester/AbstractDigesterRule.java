@@ -35,7 +35,7 @@ import lombok.Setter;
 
 import org.frankframework.configuration.ApplicationWarnings;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.configuration.classloaders.IConfigurationClassLoader;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.CanUseSharedResource;
@@ -98,9 +98,9 @@ public abstract class AbstractDigesterRule implements ApplicationContextAware {
 	 * suppressed in the configuration.
 	 *
 	 * @param msg Message to add
-	 * @param suppressionKey {@link SuppressKeys} to check.
+	 * @param suppressionKey {@link SuppressKey} to check.
 	 */
-	protected final void addSuppressibleWarning(String msg, SuppressKeys suppressionKey) {
+	protected final void addSuppressibleWarning(String msg, SuppressKey suppressionKey) {
 		String adapterName = currentAdapter != null ? currentAdapter.getName() : null;
 		configurationWarnings.add(getBean(), log, getLocationString() + msg, suppressionKey, adapterName);
 	}

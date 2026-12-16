@@ -17,16 +17,21 @@ export class HasAccessToLinkDirective implements OnInit {
   }
 
   ngOnInit(): void {
-    this.elementRef.nativeElement.classList.add(this.noAccessToLinkClassName);
-    this.elementRef.nativeElement.style.pointerEvents = 'none';
+    const element = this.elementRef.nativeElement;
+    element.classList.add(this.noAccessToLinkClassName);
+    element.style.pointerEvents = 'none';
+    element.tabIndex = -1;
+    element.setAttribute('aria-disabled', 'true');
 
     this.authService.loadPermissions().then(() => {
       const hasAccess = this.linkNames.some((name) => this.authService.hasAccessToLink(name));
 
-      if (hasAccess) {
-        this.elementRef.nativeElement.classList.remove(this.noAccessToLinkClassName);
-        this.elementRef.nativeElement.style.removeProperty('pointer-events');
-      }
+      if (!hasAccess) return;
+
+      element.classList.remove(this.noAccessToLinkClassName);
+      element.style.removeProperty('pointer-events');
+      element.tabIndex = 0;
+      element.removeAttribute('aria-disabled');
     });
   }
 }

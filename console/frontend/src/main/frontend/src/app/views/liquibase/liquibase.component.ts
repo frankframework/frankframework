@@ -9,6 +9,8 @@ import { AppService, Configuration, ServerErrorResponse } from '../../app.servic
 import { JdbcService } from '../jdbc/jdbc.service';
 import { InputFileUploadComponent } from '../../components/input-file-upload/input-file-upload.component';
 import { QuickSubmitFormDirective } from '../../components/quick-submit-form.directive';
+import { HasAccessToLinkDirective } from '../../components/has-access-to-link.directive';
+import { AuthService } from '../../services/auth.service';
 
 type Form = {
   configuration: string;
@@ -16,7 +18,14 @@ type Form = {
 
 @Component({
   selector: 'app-liquibase',
-  imports: [FormsModule, InputFileUploadComponent, LaddaModule, QuickSubmitFormDirective, FaIconComponent],
+  imports: [
+    FormsModule,
+    InputFileUploadComponent,
+    LaddaModule,
+    QuickSubmitFormDirective,
+    FaIconComponent,
+    HasAccessToLinkDirective,
+  ],
   templateUrl: './liquibase.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./liquibase.component.scss'],
@@ -36,12 +45,16 @@ export class LiquibaseComponent {
 
   private readonly appService: AppService = inject(AppService);
   private readonly jdbcService: JdbcService = inject(JdbcService);
+  private readonly authService: AuthService = inject(AuthService);
 
   download(): void {
     window.open(`${this.appService.getServerPath()}iaf/api/jdbc/liquibase`);
   }
 
   submit(formData: Form): void {
+    // The form can also be submitted with ctrl+enter, which the disabled button does not catch.
+    if (!this.authService.hasAccessToLink('generateSQL')) return;
+
     if (!formData) formData = { configuration: '' };
     const fd = new FormData();
     this.generateSql = true;

@@ -179,7 +179,9 @@ public abstract class AbstractJdbcListener extends JdbcFacade implements IPeekab
 				JdbcUtil.setParameter(stmt, i++, parameter, getDbmsSupport().isParameterTypeMatchSupported(), parameterMetaData);
 			}
 
-			return stmt.executeUpdate() > 0;
+			int recordsModified = stmt.executeUpdate();
+			log.info("Query [{}] modified {} records", query, recordsModified);
+			return recordsModified > 0;
 		} catch (SQLException e) {
 			throw new ListenerException(getLogPrefix()+"exception executing statement ["+query+"]",e);
 		}

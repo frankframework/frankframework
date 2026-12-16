@@ -43,7 +43,7 @@ import org.frankframework.management.bus.BusException;
  * Catch all {@link MessageHandlingException} even when they are not thrown from our own sources.
  * We need to prioritize this so our handler is used before Spring's own ExceptionHandler.
  */
-@RestControllerAdvice
+@RestControllerAdvice("org.frankframework.console")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Log4j2
 public class SpringBusExceptionHandler {

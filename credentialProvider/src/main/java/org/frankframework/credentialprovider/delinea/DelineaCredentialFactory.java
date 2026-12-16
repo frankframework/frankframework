@@ -165,10 +165,6 @@ public class DelineaCredentialFactory implements ISecretProvider {
 		DelineaSecretDto secret = configuredAliases.computeIfAbsentOrExpired(alias.getName(), aliasToRetrieve ->
 				Objects.requireNonNull(delineaClient).getSecret(aliasToRetrieve, Objects.requireNonNull(delineaClientSettings).autoCommentValue()));
 
-		if (secret == null) {
-			throw new NoSuchElementException();
-		}
-
 		return new DelineaSecret(alias, secret);
 	}
 

@@ -1,0 +1,44 @@
+<Configuration
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://schemas.frankframework.org/FrankConfig.xsd">
+	<Adapter name="ApiListener_SimpleGet">
+		<Receiver processResultCacheSize="0">
+			<ApiListener
+				name="SimpleGetListener"
+				uriPattern="get"
+				allowAllParams="false"
+			/>
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit state="SUCCESS" name="EXIT" />
+			</Exits>
+
+			<!-- Verify that the spring security context integration works as intended -->
+			<IsUserInRolePipe name="verifyInRole" role="IbisTester">
+				<Forward name="notInRole" path="EXIT" />
+			</IsUserInRolePipe>
+
+			<EchoPipe name="echo" getInputFromFixedValue="&lt;success/&gt;" />
+		</Pipeline>
+	</Adapter>
+	<Adapter name="WebServiceListener" description="Test the functioning of the WebServiceListener">
+		<Receiver>
+			<WebServiceListener	name="urn:ws" />
+		</Receiver>
+		<Pipeline>
+			<Exits>
+				<Exit name="EXIT" state="SUCCESS" />
+			</Exits>
+
+			<!-- Verify that the spring security context integration works as intended -->
+			<IsUserInRolePipe name="verifyInRole" role="IbisTester">
+				<Forward name="notInRole" path="EXIT" />
+			</IsUserInRolePipe>
+
+			<EchoPipe name="EchoPipe">
+				<Forward name="success" path="EXIT" />
+			</EchoPipe>
+		</Pipeline>
+	</Adapter>
+</Configuration>

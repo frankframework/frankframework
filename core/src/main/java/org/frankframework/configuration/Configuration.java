@@ -220,6 +220,10 @@ public class Configuration extends ClassPathXmlApplicationContext implements Con
 			if (errorMessageFormatter instanceof IConfigurable configurableErrorMessageFormatter) {
 				configurableErrorMessageFormatter.configure();
 			}
+
+			if (getConfigurationWarnings() != null && !getConfigurationWarnings().getFoundEnforcedConfigWarnings().isEmpty()) {
+				throw new ConfigurationException("Configuration cannot be started because it contains the following configuration-warnings which are not suppressed, and which are being enforced: " + getConfigurationWarnings().getFoundEnforcedConfigWarnings());
+			}
 		} catch (BeansException | ConfigurationException e) {
 			state = RunState.STOPPED;
 			publishEvent(new ConfigurationMessageEvent(this, "aborted starting; " + e.getMessage(), MessageEventLevel.WARN));

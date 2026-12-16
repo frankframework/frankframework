@@ -25,7 +25,7 @@ import org.xml.sax.SAXException;
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.xml.FullXmlFilter;
 import org.frankframework.xml.WritableAttributes;
 
@@ -82,7 +82,7 @@ public class ClassNameRewriter extends FullXmlFilter {
 		if (configWarning == null) {
 			log.warn(message);
 		} else {
-			configWarning.add(null, log, message, SuppressKeys.DEPRECATION_SUPPRESS_KEY, null);
+			configWarning.add(null, log, message, SuppressKey.DEPRECATION, null);
 		}
 	}
 

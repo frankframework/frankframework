@@ -22,7 +22,7 @@ import org.apache.xerces.xni.parser.XMLParseException;
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.HasApplicationContext;
 
 @Log4j2
@@ -37,21 +37,21 @@ class XercesValidationErrorHandler implements XMLErrorHandler {
 
 	@Override
 	public void warning(String domain, String key, XMLParseException e) throws XNIException {
-		handleException(e, SuppressKeys.XSD_VALIDATION_WARNINGS_SUPPRESS_KEY);
+		handleException(e, SuppressKey.XSD_VALIDATION_WARNINGS);
 	}
 
 	@Override
 	public void error(String domain, String key, XMLParseException e) throws XNIException {
-		handleException(e, SuppressKeys.XSD_VALIDATION_ERROR_SUPPRESS_KEY);
+		handleException(e, SuppressKey.XSD_VALIDATION_ERROR);
 	}
 
 	@Override
 	public void fatalError(String domain, String key, XMLParseException e) throws XNIException {
-		handleException(e, SuppressKeys.XSD_VALIDATION_FATAL_ERROR_SUPPRESS_KEY);
+		handleException(e, SuppressKey.XSD_VALIDATION_FATAL_ERROR);
 		throw e;
 	}
 
-	private void handleException(XMLParseException e, SuppressKeys suppressKey) {
+	private void handleException(XMLParseException e, SuppressKey suppressKey) {
 		if (suppressKey!=null) {
 			if (allowConsoleWarnings) {
 				ConfigurationWarnings.add(source, log, e.toString(), suppressKey);

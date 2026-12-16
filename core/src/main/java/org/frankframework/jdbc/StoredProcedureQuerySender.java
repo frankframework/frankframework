@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
 import org.frankframework.dbms.JdbcException;
@@ -166,7 +166,7 @@ public class StoredProcedureQuerySender extends FixedQuerySender {
 		}
 
 		if (getQueryType() == QueryType.OTHER && getOutputFormat() != null) {
-			ConfigurationWarnings.add(this, log, "When queryType is OTHER, the setting for outputFormat is currently ignored.", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "When queryType is OTHER, the setting for outputFormat is currently ignored.", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 
 		super.configure();
@@ -179,14 +179,14 @@ public class StoredProcedureQuerySender extends FixedQuerySender {
 
 		outputParameters = buildOutputParameterMap(getParameterList(), getQuery());
 		if (isScalar() && outputParameters.size() > 1) {
-			ConfigurationWarnings.add(this, log, "When result should be scalar, only the first output parameter is used. Others are ignored.", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "When result should be scalar, only the first output parameter is used. Others are ignored.", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 		if (getQueryType() == QueryType.SELECT && !outputParameters.isEmpty()) {
-			ConfigurationWarnings.add(this, log, "OUT parameters are ignored when QueryType = SELECT", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "OUT parameters are ignored when QueryType = SELECT", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 
 		if (!getQuery().matches("(?i)^\\s*(call|exec|\\{\\s*\\?(\\{\\w+\\})?\\s*=\\s*call)\\s+.*")) {
-			ConfigurationWarnings.add(this, log, "Stored Procedure query should start with CALL or EXEC SQL statement", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "Stored Procedure query should start with CALL or EXEC SQL statement", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 	}
 

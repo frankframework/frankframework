@@ -405,7 +405,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: {
       breadcrumbs: 'JDBC > Liquibase Script',
-      linkName: 'generateSQL',
+      linkName: ['generateSQL', 'downloadScript'],
     },
   },
   {

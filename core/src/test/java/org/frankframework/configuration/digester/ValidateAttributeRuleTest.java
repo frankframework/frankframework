@@ -40,7 +40,7 @@ import lombok.Setter;
 
 import org.frankframework.configuration.ConfigurationWarning;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.HasName;
 import org.frankframework.core.NameAware;
 import org.frankframework.doc.Protected;
@@ -54,12 +54,12 @@ public class ValidateAttributeRuleTest {
 
 	@BeforeAll
 	public static void beforeAll() {
-		AppConstants.setGlobalProperty(SuppressKeys.DEFAULT_VALUE_SUPPRESS_KEY.getKey(), false);
+		AppConstants.setGlobalProperty(SuppressKey.DEFAULT_VALUE.getKey(), false);
 	}
 
 	@AfterAll
 	public static void afterAll() {
-		AppConstants.setGlobalProperty(SuppressKeys.DEFAULT_VALUE_SUPPRESS_KEY.getKey(), true);
+		AppConstants.setGlobalProperty(SuppressKey.DEFAULT_VALUE.getKey(), true);
 	}
 
 	// Convenience method to create an Attribute list to be parsed
@@ -327,7 +327,7 @@ public class ValidateAttributeRuleTest {
 		loadAppConstants(configuration);
 
 		// This test has a different value for this property than the other tests in this class
-		AppConstants.setGlobalProperty(SuppressKeys.DEFAULT_VALUE_SUPPRESS_KEY.getKey(), true);
+		AppConstants.setGlobalProperty(SuppressKey.DEFAULT_VALUE.getKey(), true);
 
 		try {
 			Map<String, String> attr = new LinkedHashMap<>();
@@ -342,7 +342,7 @@ public class ValidateAttributeRuleTest {
 		} finally {
 			// After
 			// Restore the value that other tests in the class have
-			AppConstants.setGlobalProperty(SuppressKeys.DEFAULT_VALUE_SUPPRESS_KEY.getKey(), false);
+			AppConstants.setGlobalProperty(SuppressKey.DEFAULT_VALUE.getKey(), false);
 		}
 
 
@@ -580,7 +580,7 @@ public class ValidateAttributeRuleTest {
 		configuration = new TestConfiguration("testConfigurationWithDigester.xml");
 		configuration.setId("TestSuppressDeprecationWarningsConfiguration");
 		AppConstants appConstants = loadAppConstants(configuration);
-		appConstants.setProperty(SuppressKeys.DEPRECATION_SUPPRESS_KEY.getKey(), true);
+		appConstants.setProperty(SuppressKey.DEPRECATION.getKey(), true);
 
 		try {
 			// Act
@@ -593,7 +593,7 @@ public class ValidateAttributeRuleTest {
 
 		} finally {
 			// Cleanup so we don't crash other tests
-			appConstants.setProperty(SuppressKeys.DEPRECATION_SUPPRESS_KEY.getKey(), false);
+			appConstants.setProperty(SuppressKey.DEPRECATION.getKey(), false);
 		}
 	}
 
