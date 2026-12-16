@@ -237,6 +237,26 @@
             "minimumReleaseAge": "7 days"
         },
         {
+            "description": "Pin springdoc to 3.2.0: 3.2.1+ requires swagger-core 3 (Jackson 3), which clashes with swagger-core-jakarta 2.x used by core's swagger-parser",
+            "matchManagers": [
+                "maven"
+            ],
+            "matchPackageNames": [
+                "/^org\\.springdoc:/"
+            ],
+            "allowedVersions": "<=3.2.0"
+        },
+        {
+            "description": "Exclude Netty: newer versions break the build",
+            "matchManagers": [
+                "maven"
+            ],
+            "matchPackageNames": [
+                "/^io\\.netty:/"
+            ],
+            "enabled": false
+        },
+        {
             "description": "Disable JBOSS Docker image update",
             "matchFileNames": [
                 "docker/JBoss/Dockerfile"

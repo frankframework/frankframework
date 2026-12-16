@@ -18,6 +18,7 @@ import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.tomcat.unittest.TesterContext;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +42,7 @@ public class RoleGroupMapperTest {
 	private RoleToGroupMappingJndiRealm setupRoleToGroupMappingJndiRealm(@Nullable Context context, @Nullable String pathname) {
 		RoleToGroupMappingJndiRealm realm = new RoleToGroupMappingJndiRealm() {
 			@Override
-			protected InputStream getResourceAsStream(String resource) throws IOException {
+			protected InputStream getResourceAsStream(@NonNull String resource) throws IOException {
 				String removeProtocol = "/" + StringUtils.substringAfter(resource, "classpath:");
 				URL url = RoleGroupMapperTest.class.getResource(removeProtocol);
 				if (url == null) {

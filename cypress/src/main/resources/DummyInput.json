@@ -1,0 +1,10 @@
+{
+    "dummy": "This is a dummy input file for testing purposes.",
+    "data": [
+        {
+            "id": 1,
+            "name": "John Doe",
+            "email": "john.doe@example.com"
+        }
+    ]
+}

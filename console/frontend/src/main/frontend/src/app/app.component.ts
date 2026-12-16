@@ -136,10 +136,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.router.events.pipe(filter((event) => event instanceof NavigationSkipped)).subscribe(() => {
       const childRoute = this.route.children.at(-1);
-      if (childRoute) {
-        this.routeQueryParams = childRoute.snapshot.queryParamMap;
-        this.routeData = childRoute.snapshot.data;
-      }
+      if (!childRoute) return;
+      this.routeQueryParams = childRoute.snapshot.queryParamMap;
+      this.routeData = childRoute.snapshot.data;
     });
 
     this.router.events.pipe(filter((event) => event instanceof NavigationCancel)).subscribe(() => {
@@ -148,17 +147,17 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
       const childRoute = this.route.children.at(-1);
-      if (childRoute) {
-        this.handleQueryParams(childRoute.snapshot.queryParamMap);
-        this.routeData = childRoute.snapshot.data;
-        if (this.router.url === '/login') {
-          this.isLoginView = true;
-          this.renderer.addClass(document.body, 'gray-bg');
-        } else {
-          this.isLoginView = false;
-          this.renderer.removeClass(document.body, 'gray-bg');
-        }
+      if (!childRoute) return;
+
+      this.handleQueryParams(childRoute.snapshot.queryParamMap);
+      this.routeData = childRoute.snapshot.data;
+      if (this.router.url === '/login') {
+        this.isLoginView = true;
+        this.renderer.addClass(document.body, 'gray-bg');
+        return;
       }
+      this.isLoginView = false;
+      this.renderer.removeClass(document.body, 'gray-bg');
     });
 
     this.reloadSubscription = this.appService.reload$.subscribe(() => this.onAppReload());
@@ -274,12 +273,11 @@ export class AppComponent implements OnInit, OnDestroy {
       this.sessionService.remove('IAF-Release');
 
       const version = this.miscService.compare_version(newVersion, currentVersion) ?? 0;
-      if (+version > 0) {
-        this.sessionService.set('IAF-Release', release);
-        this.notificationService.add(faExclamationCircle, 'FF! update available!', false, () => {
-          this.router.navigate(['iaf-update']);
-        });
-      }
+      if (+version < 1) return;
+      this.sessionService.set('IAF-Release', release);
+      this.notificationService.add(faExclamationCircle, 'FF! update available!', false, () => {
+        this.router.navigate(['iaf-update']);
+      });
     });
   }
 
@@ -373,15 +371,15 @@ export class AppComponent implements OnInit, OnDestroy {
       }
 
       configuration.messageLevel = existingConfiguration?.messageLevel ?? 'INFO';
-      if (configuration.messages) {
-        configuration.messages = configuration.messages.toSorted(
-          (a: ConfigurationMessage, b: ConfigurationMessage) => b.date - a.date,
-        );
-        for (const x in configuration.messages) {
-          const level = configuration.messages[x].level;
-          if (level == 'WARN' && configuration.messageLevel != 'ERROR') configuration.messageLevel = 'WARN';
-          if (level == 'ERROR') configuration.messageLevel = 'ERROR';
-        }
+      if (!configuration.messages) continue;
+
+      configuration.messages = configuration.messages.toSorted(
+        (a: ConfigurationMessage, b: ConfigurationMessage) => b.date - a.date,
+      );
+      for (const x in configuration.messages) {
+        const level = configuration.messages[x].level;
+        if (level == 'WARN' && configuration.messageLevel != 'ERROR') configuration.messageLevel = 'WARN';
+        if (level == 'ERROR') configuration.messageLevel = 'ERROR';
       }
     }
 
@@ -481,12 +479,11 @@ export class AppComponent implements OnInit, OnDestroy {
       for (const index in adapter.receivers) {
         const adapterReceiver = adapter.receivers[+index];
         if (adapterReceiver.state != 'started') adapter.status = 'warning';
+        if (!adapterReceiver.transactionalStores) continue;
 
-        if (adapterReceiver.transactionalStores) {
-          const store = adapterReceiver.transactionalStores['ERROR'];
-          if (store && store.numberOfMessages > 0) {
-            adapter.status = 'warning';
-          }
+        const store = adapterReceiver.transactionalStores['ERROR'];
+        if (store && store.numberOfMessages > 0) {
+          adapter.status = 'warning';
         }
       }
     }

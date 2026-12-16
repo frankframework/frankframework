@@ -65,6 +65,7 @@ import org.frankframework.stream.Message;
 import org.frankframework.threading.ThreadConnector;
 import org.frankframework.threading.ThreadLifeCycleEventListener;
 import org.frankframework.util.AppConstants;
+import org.frankframework.util.ClassUtils;
 import org.frankframework.xml.IXmlDebugger;
 import org.frankframework.xml.PrettyPrintFilter;
 import org.frankframework.xml.XmlWriter;
@@ -101,7 +102,9 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 				throw new FatalBeanException("missing bean [LadybugDebugger]");
 			}
 			debugger.setIbisManager(ibisManager);
-			log.info("using Ladybug debugger [{}] and reportGenerator [{}]", debugger, reportGenerator);
+			log.info("using debugger [{}] and reportGenerator [{}]",
+					() -> ClassUtils.toHexString(debugger),
+					() -> ClassUtils.toHexString(reportGenerator));
 		}
 	}
 
@@ -522,12 +525,28 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 			this.threadConnector = new ThreadConnector<>(parallelSenderExecutor, "Debugger", threadLifeCycleEventListener, null, parallelSenderExecutor.getSession());
 		}
 
+		/**
+		 * The wrapped executor must always run, even when Ladybug fails.
+		 */
 		@Override
 		public void run() {
-			threadConnector.startThread(requestReplyExecutor.getRequest());
+			try {
+				threadConnector.startThread(requestReplyExecutor.getRequest());
+			} catch (Exception e) {
+				log.warn("unable to start Ladybug thread report, continuing without it", e);
+			}
+
+			// Continue and run the executor, even when Ladybug fails, so that the
+			// original behaviour (without the ladybug) is preserved.
 			try {
 				requestReplyExecutor.run();
 			} finally {
+				cleanupAndEndThread();
+			}
+		}
+
+		private void cleanupAndEndThread() {
+			try {
 				Throwable throwable = requestReplyExecutor.getThrowable();
 				if (throwable == null) {
 					SenderResult reply = requestReplyExecutor.getReply();
@@ -537,6 +556,8 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 					throwable = threadConnector.abortThread(throwable);
 					requestReplyExecutor.setThrowable(throwable);
 				}
+			} catch (Exception e) {
+				log.warn("unable to end Ladybug thread report", e);
 			}
 		}
 	}

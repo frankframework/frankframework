@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.frankframework.credentialprovider.CredentialFactory;
+import org.frankframework.testutil.TestAppender;
 import org.frankframework.util.AppConstants;
 
 @Isolated
@@ -177,8 +178,7 @@ public class AppConstantsValidatorTest {
 				.anySatisfy(warning -> assertThat(warning).contains("DEPRECATED: legacy classnames from package [")) // Partial match
 				.contains("DEPRECATED: [configurations.autoDatabaseClassLoader] is set to [not-empty]", // full match
 						"DEPRECATED: [ADDITIONAL.PROPERTIES.FILE.SUFFIX] is set to [.propmap]",
-						"DEPRECATED: [jdbc.convertFieldnamesToUppercase] is set to [false]")
-				;
+						"DEPRECATED: [jdbc.convertFieldnamesToUppercase] is set to [false]");
 	}
 
 	@Test
@@ -186,16 +186,19 @@ public class AppConstantsValidatorTest {
 		// Arrange
 		appConstants.setProperty(ConfigurationWarnings.ENFORCE_WARNINGS_KEY, "xsd.error,oops1,warnings.suppress.xslt.streaming,oops2,SQL_INJECTION");
 
-		// Act
-		IllegalStateException illegalStateException = assertThrows(IllegalStateException.class, AppConstantsValidator::validate);
+		// Act & Assert
+		try (TestAppender testAppender = TestAppender.newBuilder().build()) {
+			assertThrows(IllegalStateException.class, AppConstantsValidator::validate);
 
-		// Assert
-		String message = illegalStateException.getMessage();
-		assertThat(message).contains("Valid values are:");
+			String errorLine = testAppender.getLogLines().stream()
+					.filter(line -> line.contains("Valid values are:"))
+					.findFirst()
+					.orElseThrow(() -> new AssertionError("Expected an error log line containing 'Valid values are:'"));
 
-		String messageErrorPart =  message.substring(0, message.indexOf("Valid values are"));
-		assertThat(messageErrorPart)
-				.contains("oops1", "oops2")
-				.doesNotContain("xsd.error", "warnings.suppress.xslt.streaming", "SQL_INJECTION");
+			String messageErrorPart = errorLine.substring(0, errorLine.indexOf("Valid values are"));
+			assertThat(messageErrorPart)
+					.contains("oops1", "oops2")
+					.doesNotContain("xsd.error", "warnings.suppress.xslt.streaming", "SQL_INJECTION");
+		}
 	}
 }

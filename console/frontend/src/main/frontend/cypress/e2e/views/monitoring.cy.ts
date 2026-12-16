@@ -1,25 +1,25 @@
 const monitorName = 'HAL 9000';
 
-const findMonitor = () => {
+const findMonitor = (): Cypress.Chainable<JQuery<HTMLElement>> => {
   return cy
     .get('[data-cy="monitors__monitor__ibox"]')
     .contains('[data-cy="monitors__monitor__ibox__title"]', monitorName)
     .parentsUntil('[data-cy="monitors__monitor__ibox"]');
 };
 
-const editMonitor = () => {
+const editMonitor = (): void => {
   findMonitor().find('[data-cy="monitors__edit-monitor-button"]').click();
 };
 
-const raiseMonitor = () => {
+const raiseMonitor = (): void => {
   findMonitor().find('[data-cy="monitors__raise-monitor-button"]').click();
 };
 
-const clearMonitor = () => {
+const clearMonitor = (): void => {
   findMonitor().find('[data-cy="monitors__clear-monitor-button"]').click();
 };
 
-const deleteTrigger = () => {
+const deleteTrigger = (): void => {
   findMonitor()
     .parent()
     .find('[data-cy="monitors__monitor__trigger__row"]')
@@ -27,7 +27,7 @@ const deleteTrigger = () => {
     .click();
 };
 
-const deleteMonitor = () => {
+const deleteMonitor = (): void => {
   editMonitor();
   cy.get('[data-cy="monitors__delete-monitor-button"]').click();
 };
@@ -37,10 +37,15 @@ describe('Monitoring page', () => {
     cy.visit('/#/monitors?configuration=TX');
   });
 
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Monitoring').assertCompliance();
+  });
+
   it('Add monitor with trigger', () => {
     // Add a monitor
     cy.get('[data-cy="monitors__add-monitor-button"]').click();
     cy.get('[data-cy="monitors-new__name__input"]').click();
+    // eslint-disable-next-line unicorn/no-incorrect-template-string-interpolation
     cy.get('[data-cy="monitors-new__name__input"]').type(`${monitorName}{ctrl}{enter}`);
 
     // Add a trigger
