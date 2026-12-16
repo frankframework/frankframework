@@ -284,11 +284,4 @@ public class ShadowSenderTest extends ParallelSendersTest {
 	public void testExceptionHandling() {
 		// Test not suited for ShadowSender
 	}
-
-	@Test
-	@Override
-	public void testReturnedSessionKeys() throws Exception {
-		((ShadowSender)sender).setWaitForShadowsToFinish(true);
-		super.testReturnedSessionKeys();
-	}
 }
