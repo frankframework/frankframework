@@ -19,6 +19,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
 
 import lombok.Getter;
 
@@ -101,8 +102,9 @@ public class FixedQuerySender extends AbstractJdbcQuerySender<QueryExecutionCont
 					result1.getStatement().clearBatch();
 				}
 				result = result1;
-			} catch (JdbcException | SQLException e) {
-				throw new SenderException("cannot getQueryExecutionContext",e);
+			} catch (JdbcException | SQLException | RuntimeException e) {
+				closeConnectionForSendMessage(connection, session);
+				throw new SenderException("cannot getQueryExecutionContext", e);
 			}
 			return result;
 		} catch (JdbcException e) {
@@ -121,7 +123,7 @@ public class FixedQuerySender extends AbstractJdbcQuerySender<QueryExecutionCont
 	}
 
 	@Override
-	protected void closeStatementSet(QueryExecutionContext statementSet) {
+	protected void closeStatementSet(@NonNull QueryExecutionContext statementSet) {
 		// postpone close to closeBlock()
 	}
 

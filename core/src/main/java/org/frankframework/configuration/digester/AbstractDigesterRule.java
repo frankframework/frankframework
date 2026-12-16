@@ -22,6 +22,7 @@ import java.util.Map.Entry;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Logger;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -34,7 +35,7 @@ import lombok.Setter;
 
 import org.frankframework.configuration.ApplicationWarnings;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.configuration.classloaders.IConfigurationClassLoader;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.CanUseSharedResource;
@@ -97,9 +98,9 @@ public abstract class AbstractDigesterRule implements ApplicationContextAware {
 	 * suppressed in the configuration.
 	 *
 	 * @param msg Message to add
-	 * @param suppressionKey {@link SuppressKeys} to check.
+	 * @param suppressionKey {@link SuppressKey} to check.
 	 */
-	protected final void addSuppressibleWarning(String msg, SuppressKeys suppressionKey) {
+	protected final void addSuppressibleWarning(String msg, SuppressKey suppressionKey) {
 		String adapterName = currentAdapter != null ? currentAdapter.getName() : null;
 		configurationWarnings.add(getBean(), log, getLocationString() + msg, suppressionKey, adapterName);
 	}
@@ -142,14 +143,14 @@ public abstract class AbstractDigesterRule implements ApplicationContextAware {
 	 * @param value or values to resolve
 	 * @return The resolved value(s) using the configuration AppConstants
 	 */
-	protected final String resolveValue(String value) {
+	protected final @NonNull String resolveValue(@NonNull String value) {
 		String result = StringResolver.substVars(value, AppConstants.getInstance(getClassLoader()));
-		log.trace("resolved [{}] to [{}] using ClassLoader [{}]", ()->value, ()->result, ()->getClassLoader());
+		log.trace("resolved [{}] to [{}] using ClassLoader [{}]", ()->value, ()->result, this::getClassLoader);
 		return result;
 	}
 
-	@SuppressWarnings("deprecation")
-	public final void begin(String elementName, Attributes attributes) throws Exception {
+	@SuppressWarnings({"deprecation", "java:S112" }) // Allow generic-exceptions
+	public final void begin(Attributes attributes) throws Exception {
 		Object top = getBean();
 
 		Map<String, String> map = copyAttrsToMap(attributes);

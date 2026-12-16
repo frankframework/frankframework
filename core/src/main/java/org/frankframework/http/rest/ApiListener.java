@@ -33,9 +33,11 @@ import com.nimbusds.jose.proc.SecurityContext;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.frankframework.configuration.AdapterAware;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
+import org.frankframework.core.Adapter;
 import org.frankframework.core.DestinationType;
 import org.frankframework.core.HasPhysicalDestination;
 import org.frankframework.core.PipeLineSession;
@@ -45,14 +47,15 @@ import org.frankframework.http.HttpEntityType;
 import org.frankframework.http.PushingListenerAdapter;
 import org.frankframework.http.mime.HttpEntityFactory;
 import org.frankframework.http.mime.MultipartUtils;
+import org.frankframework.http.rest.HmacSignatureVerifier.HmacAlgorithm;
+import org.frankframework.http.rest.HmacSignatureVerifier.SignatureEncoding;
 import org.frankframework.jwt.JwtValidator;
 import org.frankframework.lifecycle.LifecycleException;
 import org.frankframework.lifecycle.ServletManager;
 import org.frankframework.lifecycle.servlets.ServletConfiguration;
 import org.frankframework.receivers.Receiver;
-import org.frankframework.receivers.ReceiverAware;
-import org.frankframework.stream.Message;
 import org.frankframework.util.AppConstants;
+import org.frankframework.util.CredentialFactory;
 import org.frankframework.util.StringUtil;
 
 /**
@@ -97,7 +100,7 @@ import org.frankframework.util.StringUtil;
  * @author Niels Meijer
  */
 @DestinationType(DestinationType.Type.HTTP)
-public class ApiListener extends PushingListenerAdapter implements HasPhysicalDestination, ReceiverAware<Message> {
+public class ApiListener extends PushingListenerAdapter implements HasPhysicalDestination, AdapterAware {
 
 	private static final Pattern VALID_URI_PATTERN_RE = Pattern.compile("([^/]\\*|\\*[^/\\n])");
 	private static final Pattern URI_PATTERN_VARIABLES_RE = Pattern.compile("/\\{(.+?)}(?=/|$)");
@@ -125,7 +128,8 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 	private @Getter MimeType contentType;
 	private String multipartBodyName = null;
 
-	private @Getter @Setter Receiver<Message> receiver;
+	// Required for OpenApiSpec generator
+	private @Getter @Setter Adapter adapter;
 
 	private @Getter String messageIdHeader = AppConstants.getInstance(getConfigurationClassLoader()).getString("apiListener.messageIdHeader", AbstractHttpSender.MESSAGE_ID_HEADER);
 	private @Getter String correlationIdHeader = AppConstants.getInstance(getConfigurationClassLoader()).getString("apiListener.correlationIdHeader", AbstractHttpSender.CORRELATION_ID_HEADER);
@@ -147,6 +151,15 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 	private @Getter String principalNameClaim = "sub";
 	private @Getter String physicalDestinationName = null;
 
+	// for hmac validation
+	private @Getter String hmacHeader = null;
+	private @Getter HmacAlgorithm hmacAlgorithm = HmacAlgorithm.HmacSHA256;
+	private @Getter SignatureEncoding hmacEncoding = SignatureEncoding.HEX;
+	private @Getter String hmacSignaturePrefix = null;
+	private @Getter String hmacSecret = null;
+	private @Getter String hmacAuthAlias = null;
+	private @Getter HmacSignatureVerifier hmacVerifier;
+
 	private @Getter JwtValidator<SecurityContext> jwtValidator;
 	private @Setter ServletManager servletManager;
 
@@ -160,7 +173,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 	private @Getter HttpEntityFactory responseEntityBuilder;
 
 	public enum AuthenticationMethods {
-		NONE, COOKIE, HEADER, AUTHROLE, JWT;
+		NONE, COOKIE, HEADER, AUTHROLE, JWT, HMAC;
 	}
 
 	/**
@@ -175,12 +188,13 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 		if (StringUtils.isEmpty(getUriPattern()))
 			throw new ConfigurationException("uriPattern cannot be empty");
 
+		// getCleanPattern can only be null if UriPattern is empty, which is already checked above.
 		if (!isValidUriPattern(getCleanPattern())) {
 			throw new ConfigurationException("uriPattern contains invalid wildcards");
 		}
 
 		if (getUriPattern().endsWith("/**")) {
-			ConfigurationWarnings.add(this, log, "When using /** patterns in an ApiListener the generated OpenAPI spec might be incomplete", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "When using /** patterns in an ApiListener the generated OpenAPI spec might be incomplete", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 
 		if (getConsumes() != MediaTypes.ANY) {
@@ -189,6 +203,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 			if (hasMethod(HttpMethod.DELETE))
 				throw new ConfigurationException("cannot set consumes attribute when using method [DELETE]");
 		}
+
 		if (getConsumes() == MediaTypes.DETECT) {
 			throw new ConfigurationException("cannot set consumes attribute to [DETECT]");
 		}
@@ -203,6 +218,18 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 			validateClaimAttribute(exactMatchClaims, "exactMatchClaims");
 		}
 
+		if (getAuthenticationMethod() == AuthenticationMethods.HMAC) {
+			if (StringUtils.isEmpty(getHmacHeader())) {
+				throw new ConfigurationException("hmacHeader cannot be empty when authenticationMethod is HMAC");
+			}
+			CredentialFactory credentials = new CredentialFactory(getHmacAuthAlias(), null, getHmacSecret());
+			String secret = credentials.getPassword();
+			if (StringUtils.isEmpty(secret)) {
+				throw new ConfigurationException("either hmacSecret or hmacAuthAlias must be specified when authenticationMethod is HMAC");
+			}
+			hmacVerifier = new HmacSignatureVerifier(getHmacAlgorithm(), getHmacEncoding(), getHmacSignaturePrefix(), secret);
+		}
+
 		contentType = produces.getMimeType(charset);
 
 		buildPhysicalDestinationName();
@@ -210,6 +237,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 		if (responseType == null) {
 			responseType = HttpEntityType.BINARY;
 		}
+
 		responseEntityBuilder = HttpEntityFactory.Builder.create()
 				.entityType(responseType)
 				.multipartXmlSessionKey(responseMultipartXmlSessionKey)
@@ -225,17 +253,19 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 				ConfigurationWarnings.add(this, log, "[responseResultBodyPartName] should only be set when [responseType] is [MTOM] or [FORMDATA]");
 			}
 		}
+
 		if (responseType != HttpEntityType.MTOM && StringUtils.isNotBlank(responseMtomContentTransferEncoding)) {
 			ConfigurationWarnings.add(this, log, "[responseMtomContentTransferEncoding] should only be set when [responseType] is [MTOM]");
 		}
 
-		if (StringUtils.isNotEmpty(multipartBodyName)) {
+		// Only add if allow all params is not set because that relies on an empty set of allowed parameters.
+		if (StringUtils.isNotEmpty(multipartBodyName) && !isAllowAllParams()) {
 			allowedParameterSet.add(multipartBodyName);
 		}
 
 		// Make sure allowedParameters or allowAll is explicitly set
 		if (allowedParameterSet.isEmpty() && allowAllParams == null) {
-			ConfigurationWarnings.add(this, log, "SECURITY RISK: All path parameters and query parameters will be copied into the session. Specify [allowedParameters] for your pipeline, or explicitly set [allowAllParams] to 'true'.", SuppressKeys.UNSAFE_ATTRIBUTE_SUPPRESS_KEY);
+			ConfigurationWarnings.add(this, log, "SECURITY RISK: All path parameters and query parameters will be copied into the session. Specify [allowedParameters] for your pipeline, or explicitly set [allowAllParams] to 'true'.", SuppressKey.UNSAFE_ATTRIBUTE);
 			allowAllParams = true;
 		}
 
@@ -243,7 +273,7 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 		Set<String> paramsFromBlacklist = new HashSet<>(allowedParameterSet);
 		paramsFromBlacklist.retainAll(RESERVED_NAMES);
 		if (!paramsFromBlacklist.isEmpty()) {
-			ConfigurationWarnings.add(this, log, "[allowedParameters] contains reserved names that are not allowed as HTTP parameter names, these are removed: [" + paramsFromBlacklist + "]", SuppressKeys.UNSAFE_ATTRIBUTE_SUPPRESS_KEY);
+			ConfigurationWarnings.add(this, log, "[allowedParameters] contains reserved names that are not allowed as HTTP parameter names, these are removed: [" + paramsFromBlacklist + "]", SuppressKey.UNSAFE_ATTRIBUTE);
 			allowedParameterSet.removeAll(paramsFromBlacklist);
 		}
 		if (StringUtils.isNotEmpty(getUriPattern())) {
@@ -620,6 +650,50 @@ public class ApiListener extends PushingListenerAdapter implements HasPhysicalDe
 	/** Claim name which specifies the principal name (maps to <code>GetPrincipalPipe</code>) */
 	public void setPrincipalNameClaim(String principalNameClaim) {
 		this.principalNameClaim = principalNameClaim;
+	}
+
+	/**
+	 * Header that carries the HMAC signature of the request body, for example <code>X-Hub-Signature-256</code>.
+	 * Mandatory when <code>authenticationMethod</code> is <code>HMAC</code>.
+	 */
+	public void setHmacHeader(String hmacHeader) {
+		this.hmacHeader = hmacHeader;
+	}
+
+	/**
+	 * MAC algorithm the calling party signs with.
+	 *
+	 * @ff.default HmacSHA256
+	 */
+	public void setHmacAlgorithm(HmacAlgorithm hmacAlgorithm) {
+		this.hmacAlgorithm = hmacAlgorithm;
+	}
+
+	/**
+	 * Text encoding of the signature in the header.
+	 *
+	 * @ff.default HEX
+	 */
+	public void setHmacEncoding(SignatureEncoding hmacEncoding) {
+		this.hmacEncoding = hmacEncoding;
+	}
+
+	/**
+	 * Literal prefix the calling party puts before the signature, for example <code>sha256=</code>.
+	 * The prefix is required to be present and is removed before the signature is decoded.
+	 */
+	public void setHmacSignaturePrefix(String hmacSignaturePrefix) {
+		this.hmacSignaturePrefix = hmacSignaturePrefix;
+	}
+
+	/** Shared secret to verify the signature with. Prefer <code>hmacAuthAlias</code> over putting the secret in the configuration. */
+	public void setHmacSecret(String hmacSecret) {
+		this.hmacSecret = hmacSecret;
+	}
+
+	/** Alias used to obtain the shared secret to verify the signature with, from the password field. */
+	public void setHmacAuthAlias(String hmacAuthAlias) {
+		this.hmacAuthAlias = hmacAuthAlias;
 	}
 
 	/**

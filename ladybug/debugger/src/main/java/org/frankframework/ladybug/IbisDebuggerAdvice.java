@@ -57,7 +57,6 @@ import org.frankframework.parameters.ParameterValueList;
 import org.frankframework.processors.CacheSenderWrapperProcessor;
 import org.frankframework.processors.InputOutputPipeProcessor;
 import org.frankframework.processors.LimitingParallelExecutionPipeProcessor;
-import org.frankframework.processors.PipeLineProcessor;
 import org.frankframework.receivers.Receiver;
 import org.frankframework.scheduler.job.SendMessageJob.SendMessageJobSender;
 import org.frankframework.senders.AbstractSenderWrapper;
@@ -66,6 +65,7 @@ import org.frankframework.stream.Message;
 import org.frankframework.threading.ThreadConnector;
 import org.frankframework.threading.ThreadLifeCycleEventListener;
 import org.frankframework.util.AppConstants;
+import org.frankframework.util.ClassUtils;
 import org.frankframework.xml.IXmlDebugger;
 import org.frankframework.xml.PrettyPrintFilter;
 import org.frankframework.xml.XmlWriter;
@@ -102,30 +102,46 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 				throw new FatalBeanException("missing bean [LadybugDebugger]");
 			}
 			debugger.setIbisManager(ibisManager);
-			log.info("using Ladybug debugger [{}] and reportGenerator [{}]", debugger, reportGenerator);
+			log.info("using debugger [{}] and reportGenerator [{}]",
+					() -> ClassUtils.toHexString(debugger),
+					() -> ClassUtils.toHexString(reportGenerator));
 		}
 	}
 
 	/**
-	 * Provides advice for {@link PipeLineProcessor#processPipeLine(org.frankframework.receivers.Receiver, PipeLine, String, Message, PipeLineSession, String)}
+	 * Wrap all PipeLineSession values via the TestTool inputpoint, so that they can be logged and/or replaced by the TestTool.
 	 */
-	@SuppressWarnings({ "java:S1172", "unused" }) // The unused parameters are needed to make the AOP work
-	public PipeLineResult debugPipeLineInputOutputAbort(ProceedingJoinPoint proceedingJoinPoint, Receiver<?> receiver, PipeLine pipeLine, String messageId, Message message, PipeLineSession pipeLineSession) throws Throwable {
-		if (!isEnabled()) {
-			return (PipeLineResult)proceedingJoinPoint.proceed();
+	private void logAllPipelineSessionValues(PipeLineSession pipeLineSession) {
+		if (reportGenerator == null) {
+			return;
 		}
-		String correlationId = getCorrelationId(pipeLineSession);
-		reportGenerator.pipelineInput(pipeLine, correlationId, message);
+
 		TreeSet<String> keys = new TreeSet<>(pipeLineSession.keySet());
+		String correlationId = getCorrelationId(pipeLineSession);
 		for (String sessionKey : keys) {
 			Object sessionValue = reportGenerator.sessionInputPoint(correlationId, sessionKey, pipeLineSession.get(sessionKey));
 			pipeLineSession.put(sessionKey, sessionValue);
 		}
+	}
+
+	/**
+	 * Provides advice for {@link org.frankframework.processors.PipeLineProcessor#processPipeLine(Receiver, PipeLine, Message, PipeLineSession, String)}	 */
+	@SuppressWarnings({ "java:S1172", "unused" }) // The unused parameters are needed to make the AOP work
+	public PipeLineResult debugPipeLineInputOutputAbort(ProceedingJoinPoint proceedingJoinPoint, Receiver<?> receiver, PipeLine pipeLine, Message message, PipeLineSession pipeLineSession) throws Throwable {
+		if (!isEnabled()) {
+			return (PipeLineResult)proceedingJoinPoint.proceed();
+		}
+		String correlationId = getCorrelationId(pipeLineSession);
+		Message pipelineInput = reportGenerator.pipelineInput(pipeLine, correlationId, message);
+
+		logAllPipelineSessionValues(pipeLineSession);
+
 		PipeLineResult pipeLineResult;
 		try {
 			PipeLineSession pipeLineSessionDebugger = PipeLineSessionDebugger.newInstance(pipeLineSession, reportGenerator);
 			Object[] args = proceedingJoinPoint.getArgs();
-			args[4] = pipeLineSessionDebugger;
+			args[2] = pipelineInput;
+			args[3] = pipeLineSessionDebugger;
 			pipeLineResult = (PipeLineResult)proceedingJoinPoint.proceed(args);
 		} catch (Throwable throwable) {
 			throw reportGenerator.pipelineAbort(pipeLine, correlationId, throwable);
@@ -135,15 +151,16 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 			reportGenerator.showOutputValue(correlationId, "exitCode", Integer.toString(pipeLineResult.getExitCode()));
 		}
 
+		Message result;
 		if (!pipeLineResult.isSuccessful()) {
-			reportGenerator.pipelineAbort(pipeLine, correlationId, pipeLineResult.getResult());
+			result = reportGenerator.pipelineAbort(pipeLine, correlationId, pipeLineResult.getResult());
 		} else {
-			Message result = reportGenerator.pipelineOutput(pipeLine, correlationId, pipeLineResult.getResult());
-			if (Message.isNull(result) && !Message.isNull(pipeLineResult.getResult())) {
-				log.info("debugger returned NULL, pipeline result was: [{}]", pipeLineResult.getResult());
-			}
-			pipeLineResult.setResult(result);
+			result = reportGenerator.pipelineOutput(pipeLine, correlationId, pipeLineResult.getResult());
 		}
+		if (Message.isNull(result) && Message.isNotNull(pipeLineResult.getResult())) {
+			log.info("debugger returned NULL, pipeline result was: [{}]", pipeLineResult.getResult());
+		}
+		pipeLineResult.setResult(result);
 
 		return pipeLineResult;
 	}
@@ -508,12 +525,28 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 			this.threadConnector = new ThreadConnector<>(parallelSenderExecutor, "Debugger", threadLifeCycleEventListener, null, parallelSenderExecutor.getSession());
 		}
 
+		/**
+		 * The wrapped executor must always run, even when Ladybug fails.
+		 */
 		@Override
 		public void run() {
-			threadConnector.startThread(requestReplyExecutor.getRequest());
+			try {
+				threadConnector.startThread(requestReplyExecutor.getRequest());
+			} catch (Exception e) {
+				log.warn("unable to start Ladybug thread report, continuing without it", e);
+			}
+
+			// Continue and run the executor, even when Ladybug fails, so that the
+			// original behaviour (without the ladybug) is preserved.
 			try {
 				requestReplyExecutor.run();
 			} finally {
+				cleanupAndEndThread();
+			}
+		}
+
+		private void cleanupAndEndThread() {
+			try {
 				Throwable throwable = requestReplyExecutor.getThrowable();
 				if (throwable == null) {
 					SenderResult reply = requestReplyExecutor.getReply();
@@ -523,6 +556,8 @@ public class IbisDebuggerAdvice implements InitializingBean, ThreadLifeCycleEven
 					throwable = threadConnector.abortThread(throwable);
 					requestReplyExecutor.setThrowable(throwable);
 				}
+			} catch (Exception e) {
+				log.warn("unable to end Ladybug thread report", e);
 			}
 		}
 	}

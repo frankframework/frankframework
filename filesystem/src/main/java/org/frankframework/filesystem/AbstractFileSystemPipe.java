@@ -110,7 +110,7 @@ public abstract class AbstractFileSystemPipe<F, FS extends IBasicFileSystem<F>> 
 
 		Message result;
 		try {
-			result = actor.doAction(message, pvl, session);
+			result = actor.doAction(message, pvl);
 		} catch (FileSystemException e) {
 			String forwardName = e.getForward().getForwardName();
 			PipeForward forward = findForward(forwardName);
@@ -119,7 +119,7 @@ public abstract class AbstractFileSystemPipe<F, FS extends IBasicFileSystem<F>> 
 			}
 			throw new PipeRunException(this, "cannot perform action", e);
 		}
-		if (!Message.isNull(result)) {
+		if (Message.isNotNull(result)) {
 			return new PipeRunResult(getSuccessForward(), result);
 		}
 		return new PipeRunResult(getSuccessForward(), message);

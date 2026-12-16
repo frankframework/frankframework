@@ -283,7 +283,7 @@ public class MessageSendingPipe extends FixedForwardPipe implements HasSender, A
 		registerEvent(PIPE_EXCEPTION_MONITOR_EVENT);
 	}
 
-	private void configureSpecialPipes() throws ConfigurationException {
+	private void configureSpecialPipes() {
 		IValidator inputValidator = getInputValidator();
 		IValidator outputValidator = getOutputValidator();
 		if (outputValidator == null && inputValidator instanceof IDualModeValidator validator && validator.isConfiguredForMixedValidation()) {
@@ -384,6 +384,10 @@ public class MessageSendingPipe extends FixedForwardPipe implements HasSender, A
 				}
 				throw new PipeRunException(this, "caught timeout-exception", toe);
 
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				throwEvent(PIPE_EXCEPTION_MONITOR_EVENT);
+				throw new PipeRunException(this, "Sending thread interrupted", e);
 			} catch (Exception e) {
 				throwEvent(PIPE_EXCEPTION_MONITOR_EVENT);
 				throw new PipeRunException(this, "caught exception", e);

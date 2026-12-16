@@ -32,23 +32,44 @@ import org.frankframework.stream.Message;
 public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 	private final ISender sender;
 	@Getter private final PipeLineSession session;
-	@Setter private boolean shouldCloseSession = false;
+	private final PipeLineSession originalSession;
+	private final boolean shouldCloseSession;
+	private final boolean shouldUseSessionCopy;
 	@Setter private ResourceLimiter threadLimiter; // support limiting the number of threads processing in parallel
 	@Setter private Phaser guard; // support waiting for all threads to end
 	private final DistributionSummary summary;
 	private @Getter long duration;
 
-	public ParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, DistributionSummary summary) {
+	/**
+	 * Create instance of executor for ParallelSender. Executes a {@link ISender} in separate thread.
+	 * @param sender Sender to call
+	 * @param message Input message for the sender; be aware of possible thread synchronisation issues.
+	 * @param session Session to use for invoking the Sender. If the session instance is shared with other threads, pass {@code shouldUseSessionCopy=true}
+	 * @param shouldCloseSession If session is unique for this sender and should be closed, pass {@code true}. The session will be closed after the Sender has finished.
+	 *                           Cannot be {@code true} when {@code shouldUseSessionCopy} is also {@code true}.
+	 * @param shouldUseSessionCopy If the session is shared with other threads, pass {@code true} and the session will be copied. Any changes made to the session
+	 *                             in execution of the sender will be copied back to the original session after the sender has finished.
+	 * @param summary {@link DistributionSummary} for metrics, to record the duration of sender-execution
+	 */
+	public ParallelSenderExecutor(ISender sender, Message message, PipeLineSession session, boolean shouldCloseSession, boolean shouldUseSessionCopy, DistributionSummary summary) {
 		super();
+		if (shouldCloseSession && shouldUseSessionCopy) {
+			throw new IllegalArgumentException("Cannot create ParallelSenderExecutor when [shouldCloseSession] and [shouldUseSessionCopy] are both true.");
+		}
 		this.sender = sender;
+		this.shouldCloseSession = shouldCloseSession;
+		this.shouldUseSessionCopy = shouldUseSessionCopy;
 		request = message;
-		this.session = session;
+		this.session = shouldUseSessionCopy ? new PipeLineSession(session) : session;
+		this.originalSession = session;
 		this.summary = summary;
 	}
 
 	@Override
 	@SuppressWarnings("java:S1181")
 	public void run() {
+		log.debug("executing sender [{}]", sender::getName);
+
 		try {
 			long startTime = System.currentTimeMillis();
 			try {
@@ -61,8 +82,18 @@ public class ParallelSenderExecutor extends AbstractRequestReplyExecutor {
 			duration = endTime - startTime;
 			summary.record(duration);
 		} finally {
-			if (shouldCloseSession) {
+			if (shouldUseSessionCopy) {
+				// Copy back modifications from session to original session in case any sender has returned session keys
+				synchronized (originalSession) {
+					log.debug("parallel sender session: {}, merging into original session: {}", session, originalSession);
+					session.mergeToParentSession("*", originalSession);
+					log.debug("original session after merge: {}", originalSession);
+				}
+				// Now close the copy but not the original
 				session.close();
+			} else if (shouldCloseSession) {
+				// session and original session are same, so close only one of them
+				originalSession.close();
 			}
 			if (threadLimiter != null) {
 				threadLimiter.release();

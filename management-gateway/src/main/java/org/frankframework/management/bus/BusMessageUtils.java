@@ -26,6 +26,7 @@ import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.MediaType;
+import org.springframework.lang.Contract;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.security.core.Authentication;
@@ -138,7 +139,8 @@ public class BusMessageUtils {
 		return getHeader(message, headerName, String.class);
 	}
 
-	public static String getHeader(Message<?> message, String headerName, @Nullable String defaultValue) {
+	@Contract(value = "_, _, !null -> !null")
+	public static @Nullable String getHeader(Message<?> message, String headerName, @Nullable String defaultValue) {
 		String headerValue = getHeader(message, headerName, String.class);
 		return StringUtils.isNotBlank(headerValue) ? headerValue : defaultValue;
 	}
@@ -194,13 +196,17 @@ public class BusMessageUtils {
 	 * See AuthorityAuthorizationManager#ROLE_PREFIX
 	 */
 	public static boolean hasRole(String role) {
-		for (GrantedAuthority grantedAuthority : getAuthorities()) {
-			String authority = grantedAuthority.getAuthority();
-			if (authority == null) continue;
-			String authorityName = authority.substring(5); // Chomp off the AuthorityAuthorizationManager#ROLE_PREFIX
-			if (authorityName.equals(role)) {
-				return true;
+		try {
+			for (GrantedAuthority grantedAuthority : getAuthorities()) {
+				String authority = grantedAuthority.getAuthority();
+				if (authority == null) continue;
+				String authorityName = authority.substring(5); // Chomp off the AuthorityAuthorizationManager#ROLE_PREFIX
+				if (authorityName.equals(role)) {
+					return true;
+				}
 			}
+		} catch (Exception e) {
+			LOG.warn("Could not check user roles", e);
 		}
 		return false;
 	}

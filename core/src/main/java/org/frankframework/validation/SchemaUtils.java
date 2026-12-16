@@ -59,7 +59,7 @@ import javanet.staxutils.events.StartElementEvent;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.HasApplicationContext;
 import org.frankframework.core.IScopeProvider;
 import org.frankframework.util.XmlUtils;
@@ -289,7 +289,7 @@ public class SchemaUtils {
 						if (xsd2.getImportParent() != null) {
 							duplicateXsdError.append(" imported from '").append(xsd2.getImportParent().getResourceTarget()).append("'");
 						}
-						ConfigurationWarnings.add(aware, LOG, duplicateXsdError.toString(), SuppressKeys.XSD_VALIDATION_ERROR_SUPPRESS_KEY);
+						ConfigurationWarnings.add(aware, LOG, duplicateXsdError.toString(), SuppressKey.XSD_VALIDATION_ERROR);
 					}
 				}
 			}
@@ -634,6 +634,7 @@ public class SchemaUtils {
 		return new StringReader(toString(wsdlDefinition, wsdlSchema));
 	}
 
+	@SuppressWarnings({ "SynchronizationOnLocalVariableOrMethodParameter", "java:S2445" }) // I believe this synch on parameter is OK here
 	public static String toString(javax.wsdl.Definition wsdlDefinition, javax.wsdl.extensions.schema.Schema wsdlSchema) throws javax.wsdl.WSDLException {
 		StringWriter w = new StringWriter();
 		PrintWriter res = new PrintWriter(w);

@@ -44,7 +44,7 @@ import org.xml.sax.SAXParseException;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.HasApplicationContext;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
@@ -145,21 +145,21 @@ public class JavaxXmlValidator extends AbstractXmlValidator {
 			factory.setErrorHandler(new ErrorHandler() {
 				@Override
 				public void warning(SAXParseException e) {
-					handleException(e, SuppressKeys.XSD_VALIDATION_WARNINGS_SUPPRESS_KEY);
+					handleException(e, SuppressKey.XSD_VALIDATION_WARNINGS);
 				}
 
 				@Override
 				public void error(SAXParseException e) {
-					handleException(e, SuppressKeys.XSD_VALIDATION_ERROR_SUPPRESS_KEY);
+					handleException(e, SuppressKey.XSD_VALIDATION_ERROR);
 				}
 
 				@Override
 				public void fatalError(SAXParseException e) throws SAXException {
-					handleException(e, SuppressKeys.XSD_VALIDATION_FATAL_ERROR_SUPPRESS_KEY);
+					handleException(e, SuppressKey.XSD_VALIDATION_FATAL_ERROR);
 					throw e;
 				}
 
-				private void handleException(SAXParseException e, SuppressKeys suppressKey) {
+				private void handleException(SAXParseException e, SuppressKey suppressKey) {
 					if (suppressKey != null) {
 						ConfigurationWarnings.add(getOwner(), log, e.toString(), suppressKey);
 					} else {

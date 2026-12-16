@@ -40,7 +40,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.frankframework.configuration.ConfigurationException;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.FrankElement;
 import org.frankframework.core.HasApplicationContext;
 import org.frankframework.core.PipeLineSession;
@@ -326,7 +326,7 @@ public abstract class AbstractXmlValidator implements FrankElement, Lifecycle {
 
 	/**
 	 * If set <code>true</code>, send warnings to logging and console about syntax problems in the configured schema('s).
-	 * Alternatively, warnings can be switched off using suppression properties {@link SuppressKeys#XSD_VALIDATION_WARNINGS_SUPPRESS_KEY}, {@link SuppressKeys#XSD_VALIDATION_ERROR_SUPPRESS_KEY} and {@link SuppressKeys#XSD_VALIDATION_FATAL_ERROR_SUPPRESS_KEY}
+	 * Alternatively, warnings can be switched off using suppression properties {@link SuppressKey#XSD_VALIDATION_WARNINGS}, {@link SuppressKey#XSD_VALIDATION_ERROR} and {@link SuppressKey#XSD_VALIDATION_FATAL_ERROR}
 	 * @ff.default true
 	 */
 	public void setWarn(boolean warn) {

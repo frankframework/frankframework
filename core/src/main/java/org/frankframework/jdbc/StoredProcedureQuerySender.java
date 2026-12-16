@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
 import org.frankframework.dbms.JdbcException;
@@ -45,6 +45,7 @@ import org.frankframework.parameters.ParameterList;
 import org.frankframework.parameters.ParameterType;
 import org.frankframework.pipes.Base64Pipe;
 import org.frankframework.stream.Message;
+import org.frankframework.util.CloseUtils;
 import org.frankframework.util.DB2XMLWriter;
 import org.frankframework.util.JdbcUtil;
 
@@ -146,6 +147,7 @@ import org.frankframework.util.JdbcUtil;
  *
  * @since 7.9
  */
+@SuppressWarnings("java:S1185") // We override methods without changing implementation in order to change documentation for the specific class, so ignore Sonar warning about it
 public class StoredProcedureQuerySender extends FixedQuerySender {
 
 	/**
@@ -164,7 +166,7 @@ public class StoredProcedureQuerySender extends FixedQuerySender {
 		}
 
 		if (getQueryType() == QueryType.OTHER && getOutputFormat() != null) {
-			ConfigurationWarnings.add(this, log, "When queryType is OTHER, the setting for outputFormat is currently ignored.", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "When queryType is OTHER, the setting for outputFormat is currently ignored.", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 
 		super.configure();
@@ -177,14 +179,14 @@ public class StoredProcedureQuerySender extends FixedQuerySender {
 
 		outputParameters = buildOutputParameterMap(getParameterList(), getQuery());
 		if (isScalar() && outputParameters.size() > 1) {
-			ConfigurationWarnings.add(this, log, "When result should be scalar, only the first output parameter is used. Others are ignored.", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "When result should be scalar, only the first output parameter is used. Others are ignored.", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 		if (getQueryType() == QueryType.SELECT && !outputParameters.isEmpty()) {
-			ConfigurationWarnings.add(this, log, "OUT parameters are ignored when QueryType = SELECT", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "OUT parameters are ignored when QueryType = SELECT", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 
 		if (!getQuery().matches("(?i)^\\s*(call|exec|\\{\\s*\\?(\\{\\w+\\})?\\s*=\\s*call)\\s+.*")) {
-			ConfigurationWarnings.add(this, log, "Stored Procedure query should start with CALL or EXEC SQL statement", SuppressKeys.CONFIGURATION_VALIDATION);
+			ConfigurationWarnings.add(this, log, "Stored Procedure query should start with CALL or EXEC SQL statement", SuppressKey.CONFIGURATION_VALIDATION);
 		}
 	}
 
@@ -226,20 +228,25 @@ public class StoredProcedureQuerySender extends FixedQuerySender {
 	@Override
 	protected PreparedStatement prepareQueryWithResultSet(Connection con, String query, boolean resultSetUpdatable) throws SQLException {
 		final CallableStatement callableStatement = con.prepareCall(query, ResultSet.TYPE_FORWARD_ONLY, resultSetUpdatable ? ResultSet.CONCUR_UPDATABLE : ResultSet.CONCUR_READ_ONLY);
-		ParameterMetaData parameterMetaData = callableStatement.getParameterMetaData();
-		for (Map.Entry<Integer, IParameter> entry : outputParameters.entrySet()) {
-			final int position = entry.getKey();
-			final IParameter param = entry.getValue();
-			final int typeNr;
-			// Parameter metadata are more accurate than our parameter type mapping and
-			// for some databases, this can cause exceptions.
-			// But for Oracle we do need our own mapping.
-			if (getDbmsSupport().canFetchStatementParameterMetaData() && param.getType() != ParameterType.LIST) {
-				typeNr = parameterMetaData.getParameterType(position);
-			} else {
-				typeNr = JdbcUtil.mapParameterTypeToSqlType(getDbmsSupport(), param.getType()).getVendorTypeNumber();
+		try {
+			ParameterMetaData parameterMetaData = callableStatement.getParameterMetaData();
+			for (Map.Entry<Integer, IParameter> entry : outputParameters.entrySet()) {
+				final int position = entry.getKey();
+				final IParameter param = entry.getValue();
+				final int typeNr;
+				// Parameter metadata are more accurate than our parameter type mapping and
+				// for some databases, this can cause exceptions.
+				// But for Oracle we do need our own mapping.
+				if (getDbmsSupport().canFetchStatementParameterMetaData() && param.getType() != ParameterType.LIST) {
+					typeNr = parameterMetaData.getParameterType(position);
+				} else {
+					typeNr = JdbcUtil.mapParameterTypeToSqlType(getDbmsSupport(), param.getType()).getVendorTypeNumber();
+				}
+				callableStatement.registerOutParameter(position, typeNr);
 			}
-			callableStatement.registerOutParameter(position, typeNr);
+		} catch (SQLException e) {
+			CloseUtils.closeSilently(callableStatement);
+			throw e;
 		}
 		return callableStatement;
 	}
@@ -267,7 +274,9 @@ public class StoredProcedureQuerySender extends FixedQuerySender {
 			return getUpdateStatementResult(callableStatement, resultQuery, resStmt, updateCount);
 		}
 		if (isScalar() || isScalarExtended()) {
-			return getResult(new StoredProcedureResultWrapper(getDbmsSupport(), callableStatement, outputParameters), null);
+			try (StoredProcedureResultWrapper resultset = new StoredProcedureResultWrapper(getDbmsSupport(), callableStatement, outputParameters)) {
+				return getResult(resultset, null);
+			}
 		}
 
 		DB2XMLWriter db2xml = buildDb2XMLWriter();

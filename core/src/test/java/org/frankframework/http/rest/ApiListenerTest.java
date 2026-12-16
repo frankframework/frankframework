@@ -60,7 +60,6 @@ public class ApiListenerTest {
 		assertEquals("method OPTIONS should not be added manually as it's automatically handled by the application", ex.getMessage());
 	}
 
-
 	@Test
 	public void testProducesTextWithCharset() throws ConfigurationException {
 		listener.setProduces(MediaTypes.TEXT);
@@ -70,7 +69,6 @@ public class ApiListenerTest {
 		assertEquals(MediaTypes.TEXT, listener.getProduces());
 		assertEquals("text/plain;charset=UTF-8", listener.getContentType().toString());
 	}
-
 
 	@Test
 	public void testContentTypes() throws ConfigurationException {
@@ -417,6 +415,19 @@ public class ApiListenerTest {
 		assertTrue(listener.getResponseHeaderSessionKeySet().contains("Header-A"));
 		assertTrue(listener.getResponseHeaderSessionKeySet().contains("Header-B"));
 		assertTrue(listener.getResponseHeaderSessionKeySet().contains("Header-3"));
+	}
 
+	@Test
+	public void testAllowAllParamsWithMultipartBodyName() throws ConfigurationException {
+		// Arrange
+		listener.setAllowAllParams(true);
+		listener.setMultipartBodyName("myMultipartBody");
+
+		// Act
+		listener.configure();
+
+		// Assert
+		assertTrue(listener.isAllowAllParams());
+		assertTrue(listener.isParameterAllowed("blub")); // should be true because allowAllParams is true
 	}
 }

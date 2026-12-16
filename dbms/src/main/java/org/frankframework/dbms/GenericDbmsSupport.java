@@ -59,7 +59,7 @@ public class GenericDbmsSupport implements IDbmsSupport {
 
 	@Override
 	public boolean hasSkipLockedFunctionality() {
-		return false;
+		return true;
 	}
 
 	@Override
@@ -298,7 +298,12 @@ public class GenericDbmsSupport implements IDbmsSupport {
 
 	@Override
 	public @Nullable String getSchema(Connection conn) throws DbmsException {
-		return null;
+		// This *should* work except it doesn't with Narayan because Narayana doesn't implement JDBC methods added with JDK7 ...
+		try {
+			return conn.getSchema();
+		} catch (SQLException e) {
+			throw new DbmsException(e.getMessage(), e);
+		}
 	}
 
 	@Override

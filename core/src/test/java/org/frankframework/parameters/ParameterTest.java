@@ -21,6 +21,7 @@ import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.text.DateFormat;
@@ -29,6 +30,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,7 +42,6 @@ import org.apache.commons.io.ByteOrderMark;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
@@ -55,18 +56,17 @@ import org.frankframework.pipes.PutSystemDateInSession;
 import org.frankframework.stream.Message;
 import org.frankframework.stream.MessageContext;
 import org.frankframework.testutil.ParameterBuilder;
+import org.frankframework.testutil.junit.WithTimeTravel;
 import org.frankframework.util.DateFormatUtils;
 import org.frankframework.util.MessageUtils;
 import org.frankframework.util.TimeProvider;
 import org.frankframework.util.XmlUtils;
 
-@Isolated("Tests manipulate current time, so should not be run concurrently with other tests")
 public class ParameterTest {
 
 	@AfterEach
 	void tearDown() {
 		System.getProperties().remove(ConfigurationUtils.STUB4TESTTOOL_CONFIGURATION_KEY);
-		TimeProvider.resetClock();
 	}
 
 	private Transformer createTransformer() throws TransformerConfigurationException {
@@ -1062,9 +1062,10 @@ public class ParameterTest {
 	}
 
 	@Test
-	public void testPatternNowWithStringType() throws Exception {
+	@WithTimeTravel
+	public void testPatternNowWithStringType(TimeProvider.TimeTraveller timeTraveller) throws Exception {
 		Parameter p = new Parameter();
-		TimeProvider.setTime(LocalDateTime.of(2025, 3, 5, 22, 22, 22));
+		timeTraveller.setTime(LocalDateTime.of(2025, 3, 5, 22, 22, 22));
 		try (PipeLineSession session = new PipeLineSession()) {
 			p.setName("date");
 			p.setPattern("{now}");
@@ -1082,9 +1083,10 @@ public class ParameterTest {
 	}
 
 	@Test
-	public void testPatternNowWithDateFormatType() throws Exception {
+	@WithTimeTravel
+	public void testPatternNowWithDateFormatType(TimeProvider.TimeTraveller timeTraveller) throws Exception {
 		Parameter p = new Parameter();
-		TimeProvider.setTime(LocalDateTime.of(2025, 3, 5, 22, 22, 22));
+		timeTraveller.setTime(LocalDateTime.of(2025, 3, 5, 22, 22, 22));
 		try (PipeLineSession session = new PipeLineSession()) {
 			p.setName("EsbSoapWrapperPipeTimestamp");
 			p.setPattern("{now,date,yyyy-MM-dd'T'HH:mm:ss}");
@@ -1139,8 +1141,9 @@ public class ParameterTest {
 	}
 
 	@Test
-	public void testMultiplePatternsInParameterFixedDateWithUnixTimestamp() throws Exception {
-		TimeProvider.setTime(1747401948_000L);
+	@WithTimeTravel
+	public void testMultiplePatternsInParameterFixedDateWithUnixTimestamp(TimeProvider.TimeTraveller timeTraveller) throws Exception {
+		timeTraveller.setTime(1747401948_000L);
 		Parameter p = new Parameter();
 		try (PipeLineSession session = new PipeLineSession()) {
 			session.put("aSessionKey", "Session Value");
@@ -1891,5 +1894,109 @@ public class ParameterTest {
 
 		// Assert
 		assertEquals("", value);
+	}
+
+	@Test
+	public void testParameterMapValueFromSession() throws Exception {
+		// Arrange
+		Parameter parameter = new Parameter();
+		parameter.setName("headers");
+		parameter.setSessionKey("HttpHeaders");
+		parameter.configure();
+
+		PipeLineSession session = new PipeLineSession();
+		session.putAll(buildMapWithNestedMap());
+		ParameterValueList alreadyResolvedParameters = new ParameterValueList();
+
+		// Act
+		String value = getValue(parameter.getValue(alreadyResolvedParameters, Message.nullMessage(), session, true));
+
+		// Assert
+		assertXmlEquals(
+				"""
+<items>
+	<item name="Encoding">UTF-9</item>
+	<item name="Content-Length">109</item>
+	<item name="Content-Type">text/plain</item>
+</items>""", value);
+	}
+
+	@Test
+	public void testParameterMapValueFromContextKey() throws Exception {
+		// Arrange
+		Parameter parameter = new Parameter();
+		parameter.setName("headers");
+		parameter.setContextKey("HttpHeaders");
+		parameter.configure();
+
+		Message input = Message.nullMessage();
+		input.getContext().putAll(buildMapWithNestedMap());
+		PipeLineSession session = new PipeLineSession();
+		ParameterValueList alreadyResolvedParameters = new ParameterValueList();
+
+		// Act
+		String value = getValue(parameter.getValue(alreadyResolvedParameters, input, session, true));
+
+		// Assert
+		assertXmlEquals(
+				"""
+<items>
+	<item name="Encoding">UTF-9</item>
+	<item name="Content-Length">109</item>
+	<item name="Content-Type">text/plain</item>
+</items>""", value);
+	}
+
+	@Test
+	public void testJsonParameterMapValueFromSession() throws Exception {
+		// Arrange
+		Parameter parameter = new Parameter();
+		parameter.setName("headers");
+		parameter.setSessionKey("HttpHeaders");
+		parameter.setType(ParameterType.JSON);
+		parameter.configure();
+
+		PipeLineSession session = new PipeLineSession();
+		session.putAll(buildMapWithNestedMap());
+		ParameterValueList alreadyResolvedParameters = new ParameterValueList();
+
+		// Act
+		String value = getValue(parameter.getValue(alreadyResolvedParameters, Message.nullMessage(), session, true));
+
+		// Assert
+		assertEquals("{\"items\":{\"Encoding\":\"UTF-9\",\"Content-Length\":109,\"Content-Type\":\"text\\/plain\"}}", value);
+	}
+
+	@Test
+	public void testJsonParameterMapValueFromSessionWithContextKey() throws Exception {
+		// Arrange
+		Parameter parameter = new Parameter();
+		parameter.setName("headers");
+		parameter.setSessionKey("originalMessage");
+		parameter.setContextKey("HttpHeaders");
+		parameter.setType(ParameterType.JSON);
+		parameter.configure();
+
+		Message originalMessage = Message.nullMessage();
+		originalMessage.getContext().putAll(buildMapWithNestedMap());
+		PipeLineSession session = new PipeLineSession();
+		session.put("originalMessage", originalMessage);
+		ParameterValueList alreadyResolvedParameters = new ParameterValueList();
+
+		// Act
+		String value = getValue(parameter.getValue(alreadyResolvedParameters, Message.nullMessage(), session, true));
+
+		// Assert
+		assertEquals("{\"items\":{\"Encoding\":\"UTF-9\",\"Content-Length\":109,\"Content-Type\":\"text\\/plain\"}}", value);
+	}
+
+	private Map<String, Serializable> buildMapWithNestedMap() {
+		Map<String, Serializable> map = new LinkedHashMap<>();
+
+		map.put("HttpHeaders.Encoding", "UTF-9");
+		map.put("HttpHeaders.Content-Length", 109);
+		map.put("HttpHeaders.Content-Type", Message.asMessage("text/plain"));
+
+		return map;
 	}
 }

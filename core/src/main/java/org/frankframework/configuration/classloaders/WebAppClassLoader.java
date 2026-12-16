@@ -17,6 +17,8 @@ package org.frankframework.configuration.classloaders;
 
 import java.net.URL;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Default IBIS Configuration ClassLoader.
  *
@@ -34,7 +36,7 @@ public class WebAppClassLoader extends AbstractClassLoader {
 	 * search for the resource with BasePath in it's parent (the ClassPath or another ClassLoader).
 	 */
 	@Override
-	public URL getLocalResource(String name) {
+	public URL getLocalResource(@NonNull String name) {
 		int bangslash = name.indexOf("!/");
 		if (name.startsWith("jar:") && bangslash > -1) { // when referencing a resource in a jar
 			String localname = name.substring(bangslash+2); // remove the jar protocol + path prefix
@@ -43,7 +45,7 @@ public class WebAppClassLoader extends AbstractClassLoader {
 			if (getBasePath() == null || localname.startsWith(getBasePath())) {
 				return getParent().getResource(localname);
 			} else { // else consider the file illegal, it should not be found within this classloader.
-				log.debug("unable to retrieve file [{}] with localname [{}] from [{}]", ()->name, ()->localname, ()->toString());
+				log.debug("unable to retrieve file [{}] with localname [{}] from [{}]", ()->name, ()->localname, this::toString);
 				return null;
 			}
 		}
@@ -55,7 +57,7 @@ public class WebAppClassLoader extends AbstractClassLoader {
 	 * Always allow all classes from the deployed webapp.
 	 */
 	@Override
-	protected boolean getAllowCustomClasses() {
+	public boolean isAllowCustomClasses() {
 		return true;
 	}
 }

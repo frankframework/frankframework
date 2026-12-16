@@ -82,6 +82,7 @@ import org.htmlcleaner.SimpleXmlSerializer;
 import org.htmlcleaner.TagNode;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.springframework.lang.Contract;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -91,6 +92,8 @@ import org.xml.sax.ContentHandler;
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXNotRecognizedException;
+import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.ext.LexicalHandler;
 
@@ -108,7 +111,6 @@ import org.frankframework.stream.Message;
 import org.frankframework.stream.MessageBuilder;
 import org.frankframework.validation.RootValidations;
 import org.frankframework.validation.XmlValidatorContentHandler;
-import org.frankframework.validation.XmlValidatorErrorHandler;
 import org.frankframework.xml.BodyOnlyFilter;
 import org.frankframework.xml.CanonicalizeFilter;
 import org.frankframework.xml.ClassLoaderEntityResolver;
@@ -282,7 +284,6 @@ public class XmlUtils {
 
 	private static XMLReader getXMLReader(boolean namespaceAware, @Nullable IScopeProvider scopeProvider) throws ParserConfigurationException, SAXException {
 		SAXParserFactory factory = getSAXParserFactory(namespaceAware);
-		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 		XMLReader xmlReader = factory.newSAXParser().getXMLReader();
 		if (scopeProvider != null) {
 			xmlReader.setEntityResolver(new ClassLoaderEntityResolver(scopeProvider));
@@ -515,15 +516,13 @@ public class XmlUtils {
 	 * @return An XSLT stylesheet generated to evaluate the XPath Expression
 	 */
 	@SuppressWarnings("java:S107") // Suppress 'Method has 8 parameters, which is greater than 7 authorized.' for now this is accepted.
-	public static String createXPathEvaluatorSource(@Nullable String namespaceDefs, String xPathExpression, TransformerPool.OutputType outputMethod, boolean includeXmlDeclaration, @Nullable ParameterList params, boolean stripSpace, boolean ignoreNamespaces, int xsltVersion) {
+	public static String createXPathEvaluatorSource(@Nullable String namespaceDefs, String xPathExpression, TransformerPool. @Nullable OutputType outputMethod, boolean includeXmlDeclaration, @Nullable ParameterList params, boolean stripSpace, boolean ignoreNamespaces, int xsltVersion) {
 		String namespaceClause = getNamespaceClause(namespaceDefs);
 
-		final String copyMethod;
-		if (outputMethod == TransformerPool.OutputType.XML) {
-			copyMethod = "copy-of";
-		} else {
-			copyMethod = "value-of";
-		}
+		final String copyMethod = switch (outputMethod) {
+			case XML -> "copy-of";
+			case null, default -> "value-of";
+		};
 
 		return createXPathEvaluatorSource(xPath -> "<xsl:"+copyMethod+" "+namespaceClause+" select=\"" + XmlEncodingUtils.encodeChars(xPath) + "\" />", xPathExpression, outputMethod, includeXmlDeclaration, params, stripSpace, ignoreNamespaces, xsltVersion);
 	}
@@ -544,7 +543,7 @@ public class XmlUtils {
 	 * @return An XSLT stylesheet generated to evaluate the XPath Expression
 	 */
 	@SuppressWarnings("java:S107") // Suppress 'Method has 8 parameters, which is greater than 7 authorized.' for now this is accepted.
-	public static String createXPathEvaluatorSource(UnaryOperator<String> xpathContainerSupplier, String xPathExpression, TransformerPool.OutputType outputMethod, boolean includeXmlDeclaration, @Nullable ParameterList params, boolean stripSpace, boolean ignoreNamespaces, int xsltVersion) {
+	public static String createXPathEvaluatorSource(UnaryOperator<String> xpathContainerSupplier, String xPathExpression, TransformerPool. @Nullable OutputType outputMethod, boolean includeXmlDeclaration, @Nullable ParameterList params, boolean stripSpace, boolean ignoreNamespaces, int xsltVersion) {
 		if (StringUtils.isEmpty(xPathExpression)) {
 			throw new IllegalArgumentException("XPathExpression must be filled");
 		}
@@ -761,16 +760,18 @@ public class XmlUtils {
 		return factory;
 	}
 
-	public static SAXParserFactory getSAXParserFactory() {
+	public static SAXParserFactory getSAXParserFactory() throws SAXNotSupportedException, SAXNotRecognizedException, ParserConfigurationException {
 		return getSAXParserFactory(isNamespaceAwareByDefault());
 	}
 
-	public static SAXParserFactory getSAXParserFactory(boolean namespaceAware) {
+	public static SAXParserFactory getSAXParserFactory(boolean namespaceAware) throws SAXNotSupportedException, SAXNotRecognizedException, ParserConfigurationException {
 		SAXParserFactory factory = SAXParserFactory.newInstance();
+		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 		factory.setNamespaceAware(namespaceAware);
 		return factory;
 	}
 
+	@Contract("null -> null; !null -> !null")
 	public static @Nullable String convertEndOfLines(@Nullable String input) {
 		if (input==null) {
 			return null;
@@ -778,6 +779,7 @@ public class XmlUtils {
 		return input.replaceAll("\r\n?", "\n");
 	}
 
+	@Contract("null -> null; !null -> !null")
 	public static @Nullable String normalizeWhitespace(@Nullable String input) {
 		if (input == null) {
 			return null;
@@ -785,10 +787,12 @@ public class XmlUtils {
 		return input.replaceAll("[\t\n\r]", " ");
 	}
 
-	public static @Nullable String normalizeAttributeValue(String input) {
+	@Contract("null -> null; !null -> !null")
+	public static @Nullable String normalizeAttributeValue(@Nullable String input) {
 		return XmlEncodingUtils.replaceNonValidXmlCharacters(normalizeWhitespace(convertEndOfLines(input)), '?', true, true);
 	}
 
+	@Contract("null -> null; !null -> !null")
 	public static @Nullable String cleanseElementName(@Nullable String candidateName) {
 		return candidateName!=null ? XmlEncodingUtils.replaceNonValidXmlCharacters(candidateName.replaceAll("[^\\w\\-.]", "_"), '?', true, true) : null;
 	}
@@ -1098,6 +1102,7 @@ public class XmlUtils {
 
 	}
 
+	@SuppressWarnings({ "java:S2445", "SynchronizationOnLocalVariableOrMethodParameter" }) // I believe that synchronization on the method parameter is acceptable in this instance
 	private static void transformXml(Transformer t, Source s, Writer out) throws TransformerException {
 		Result result = new StreamResult(out);
 		synchronized (t) {
@@ -1118,20 +1123,14 @@ public class XmlUtils {
 			return false;
 		}
 
-		RootValidations rootValidations = null;
-		if (StringUtils.isNotEmpty(root)) {
-			rootValidations = new RootValidations(root);
-		}
+		RootValidations rootValidations = StringUtils.isNotEmpty(root) ? new RootValidations(root) : null;
 		XmlValidatorContentHandler xmlHandler = new XmlValidatorContentHandler(null, rootValidations, null, true);
-		XmlValidatorErrorHandler xmlValidatorErrorHandler = new XmlValidatorErrorHandler(xmlHandler, "Is not well formed");
-		xmlHandler.setXmlValidatorErrorHandler(xmlValidatorErrorHandler);
 		try {
-			// set ErrorHandler to prevent message in System.err: [Fatal Error] :-1:-1: Premature end of file.
 			InputSource inputSource = input.asInputSource();
 			if (inputSource == null) {
 				return false;
 			}
-			parseXml(inputSource, xmlHandler, xmlValidatorErrorHandler);
+			parseXml(inputSource, xmlHandler, null);
 		} catch (Exception e) {
 			return false;
 		}
@@ -1141,7 +1140,14 @@ public class XmlUtils {
 	public static Map<String, String> getVersionInfo() {
 		Map<String,String> map = new LinkedHashMap<>();
 
-		SAXParserFactory spFactory = getSAXParserFactory();
+		SAXParserFactory spFactory;
+		try {
+			spFactory = getSAXParserFactory();
+		} catch (Exception e) {
+			log.warn("Could not create and initialize SAXParserFactory", e);
+			map.put("SAXParserFactory", "Unable to create SAX Parser: " + e.getMessage());
+			return map;
+		}
 		map.put("SAXParserFactory-class", spFactory.getClass().getName());
 		DocumentBuilderFactory domFactory1 = getDocumentBuilderFactory(false);
 		map.put("DocumentBuilderFactory1-class", domFactory1.getClass().getName());
@@ -1170,24 +1176,24 @@ public class XmlUtils {
 
 		try {
 			map.put("Xerces-Version", org.apache.xerces.impl.Version.getVersion());
-		} catch (Throwable t) {
-			log.warn("could not get Xerces version", t);
-			map.put("Xerces-Version", "not found (" + t.getClass().getName() + "): "+ t.getMessage() + ")");
+		} catch (Exception e) {
+			log.warn("could not get Xerces version", e);
+			map.put("Xerces-Version", "not found (" + e.getClass().getName() + "): "+ e.getMessage() + ")");
 		}
 
 		try {
 			String xalanVersion = org.apache.xalan.Version.getVersion();
 			map.put("Xalan-Version", xalanVersion);
-		} catch (Throwable t) {
-			log.warn("could not get Xalan version", t);
-			map.put("Xalan-Version", "not found (" + t.getClass().getName() + "): "+ t.getMessage() + ")");
+		} catch (Exception e) {
+			log.warn("could not get Xalan version", e);
+			map.put("Xalan-Version", "not found (" + e.getClass().getName() + "): "+ e.getMessage() + ")");
 		}
 		try {
 			String saxonVersion = net.sf.saxon.Version.getProductTitle();
 			map.put("Saxon-Version", saxonVersion);
-		} catch (Throwable t) {
-			log.warn("could not get Saxon version", t);
-			map.put("Saxon-Version", "not found (" + t.getClass().getName() + "): "+ t.getMessage() + ")");
+		} catch (Exception e) {
+			log.warn("could not get Saxon version", e);
+			map.put("Saxon-Version", "not found (" + e.getClass().getName() + "): "+ e.getMessage() + ")");
 		}
 		try {
 			if (xmlInputFactory instanceof WstxInputFactory factory) {
@@ -1195,9 +1201,9 @@ public class XmlUtils {
 				String woodstoxVersion = ReaderConfig.getImplName()+" "+ReaderConfig.getImplVersion()+"; xml1.1 "+(woodstoxConfig.isXml11()?"":"not ")+"enabled";
 				map.put("Woodstox-Version", woodstoxVersion);
 			}
-		} catch (Throwable t) {
-			log.warn("could not get Woodstox version", t);
-			map.put("Woodstox-Version", "not found (" + t.getClass().getName() + "): "+ t.getMessage() + ")");
+		} catch (Exception e) {
+			log.warn("could not get Woodstox version", e);
+			map.put("Woodstox-Version", "not found (" + e.getClass().getName() + "): "+ e.getMessage() + ")");
 		}
 
 		return map;
@@ -1465,10 +1471,10 @@ public class XmlUtils {
 		}
 	}
 
-	public static Map<String, String> evaluateXPathNodeSet(String input, String xpathExpr, String keyElement, String valueElement) throws XmlException {
+	public static Map<@Nullable String, @Nullable String> evaluateXPathNodeSet(String input, String xpathExpr, String keyElement, String valueElement) throws XmlException {
 		String msg = XmlUtils.removeNamespaces(input);
 
-		Map<String, String> m = new HashMap<>();
+		Map<@Nullable String, @Nullable String> m = new HashMap<>();
 		try {
 			Document doc = buildDomDocument(msg, true, true);
 			XPath xPath = getXPathFactory().newXPath();
@@ -1490,26 +1496,30 @@ public class XmlUtils {
 		return m;
 	}
 
-	public static Message toXhtml(Message message) throws IOException {
-		if (!Message.isEmpty(message)) {
-			String messageCharset = message.getCharset();
-			String xhtmlString = message.peek(HTML_MAX_PREAMBLE_SIZE);
-			if (xhtmlString.contains("<html>") || xhtmlString.contains("<html ")) {
-				CleanerProperties props = new CleanerProperties();
-				props.setOmitDoctypeDeclaration(true);
-				if(messageCharset != null) {
-					props.setCharset(messageCharset);
-				}
-				HtmlCleaner cleaner = new HtmlCleaner(props);
-				TagNode tagNode = cleaner.clean(message.asReader());
-				MessageBuilder messageBuilder = new MessageBuilder();
-				OutputStream outputStream = messageBuilder.asOutputStream();
-				new SimpleXmlSerializer(props).writeToStream(tagNode, outputStream);
-				outputStream.close();
-				return messageBuilder.build();
-			}
+	@SuppressWarnings("javabugs:S2259") // Sonar false-positive on potential NULL access b/c Sonar doesn't understand semantics of Message.isEmpty(message)
+	public static Message toXhtml(@Nullable Message message) throws IOException {
+		if (Message.isEmpty(message)) {
+			return Message.nullMessage();
 		}
-		return Message.nullMessage();
+		String messageCharset = message.getCharset();
+		String xhtmlString = message.peek(HTML_MAX_PREAMBLE_SIZE);
+		if (!xhtmlString.contains("<html>") && !xhtmlString.contains("<html ")) {
+			return Message.nullMessage();
+		}
+
+		CleanerProperties props = new CleanerProperties();
+		props.setOmitDoctypeDeclaration(true);
+		if(messageCharset != null) {
+			props.setCharset(messageCharset);
+		}
+		HtmlCleaner cleaner = new HtmlCleaner(props);
+		TagNode tagNode = cleaner.clean(message.asReader());
+		MessageBuilder messageBuilder = new MessageBuilder();
+		OutputStream outputStream = messageBuilder.asOutputStream();
+		new SimpleXmlSerializer(props).writeToStream(tagNode, outputStream);
+		outputStream.close();
+
+		return messageBuilder.build();
 	}
 
 	public static XPathFactory getXPathFactory() {

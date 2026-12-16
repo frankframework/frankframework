@@ -22,12 +22,13 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.annotation.AnnotationUtils;
 
 import org.frankframework.configuration.ConfigurationWarning;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.doc.Protected;
 import org.frankframework.doc.Unsafe;
 import org.frankframework.util.ClassUtils;
@@ -81,7 +82,7 @@ public class ValidateAttributeRule extends AbstractDigesterRule {
 				Object defaultValue = getDefaultValue(readMethod, name, value, attributes);
 
 				if (equals(defaultValue, value)) {
-					addSuppressibleWarning("attribute ["+name+"] already has a default value ["+value+"]", SuppressKeys.DEFAULT_VALUE_SUPPRESS_KEY);
+					addSuppressibleWarning("attribute ["+name+"] already has a default value ["+value+"]", SuppressKey.DEFAULT_VALUE);
 				} else {
 					// Contains read method, value does not equal the default, check if method is unsafe.
 					checkIfMethodIsMarkedAsUnsafe(m, name);
@@ -103,7 +104,7 @@ public class ValidateAttributeRule extends AbstractDigesterRule {
 			// When it's unable to convert to the provided type and:
 			// The type is not a String AND The value is empty
 			// Do not create a warning.
-			if(!"".equals(value)) {
+			if(!value.isEmpty()) {
 				addLocalWarning(e.getMessage());
 			}
 		}
@@ -130,13 +131,14 @@ public class ValidateAttributeRule extends AbstractDigesterRule {
 	}
 
 	/** Fancy equals that type-checks the attribute value against the defaultValue. */
-	private boolean equals(Object defaultValue, String value) {
-		if(defaultValue == null) {
+	private boolean equals(@Nullable Object defaultValue, @NonNull String value) {
+		if (defaultValue == null) {
 			return false;
 		}
 
 		try {
-			return ClassUtils.convertToType(defaultValue.getClass(), value).equals(defaultValue);
+			Class<?> defaultValueClass = defaultValue.getClass(); // Extracted this because that avoids a warning about nullability issue??
+			return ClassUtils.convertToType(defaultValueClass, value).equals(defaultValue);
 		} catch (IllegalArgumentException e) {
 			return false;
 		}
@@ -166,7 +168,7 @@ public class ValidateAttributeRule extends AbstractDigesterRule {
 		}
 
 		String warning = "[" + attributeName + "] is unsafe and should not be used in a production environment";
-		addSuppressibleWarning(warning, SuppressKeys.UNSAFE_ATTRIBUTE_SUPPRESS_KEY);
+		addSuppressibleWarning(warning, SuppressKey.UNSAFE_ATTRIBUTE);
 	}
 
 	private void addConfigWarning(Class<?> clazz) {
@@ -224,7 +226,7 @@ public class ValidateAttributeRule extends AbstractDigesterRule {
 		}
 
 		if (deprecated != null) {
-			addSuppressibleWarning(msg, SuppressKeys.DEPRECATION_SUPPRESS_KEY);
+			addSuppressibleWarning(msg, SuppressKey.DEPRECATION);
 		} else {
 			addLocalWarning(msg);
 		}

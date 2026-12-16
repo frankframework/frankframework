@@ -1,0 +1,31 @@
+{
+    "count": 9,
+    "list": [
+        {
+            "name": "ClassLoaderTestFile",
+            "path": "IGNORE/core/target/test-classes/ClassLoader/DirectoryClassLoaderRoot/ClassLoaderTestFile",
+            "lastModified": "IGNORE",
+            "type": "file",
+            "size": 26,
+            "sizeDisplay": "26 B"
+        },
+        {
+            "name": "ClassLoaderTestFile.txt",
+            "path": "IGNORE/core/target/test-classes/ClassLoader/DirectoryClassLoaderRoot/ClassLoaderTestFile.txt",
+            "lastModified": "IGNORE",
+            "type": "file",
+            "size": 30,
+            "sizeDisplay": "30 B"
+        },
+        {
+            "name": "ClassLoaderTestFile.xml",
+            "path": "IGNORE/core/target/test-classes/ClassLoader/DirectoryClassLoaderRoot/ClassLoaderTestFile.xml",
+            "lastModified": "IGNORE",
+            "type": "file",
+            "size": 37,
+            "sizeDisplay": "37 B"
+        }
+    ],
+    "directory": "IGNORE/core/target/test-classes/ClassLoader/DirectoryClassLoaderRoot",
+    "wildcard": "*"
+}

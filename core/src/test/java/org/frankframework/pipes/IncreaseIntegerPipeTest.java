@@ -3,7 +3,6 @@ package org.frankframework.pipes;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,7 @@ public class IncreaseIntegerPipeTest extends PipeTestBase<IncreaseIntegerPipe> {
 		pipe.setIncrement(2);
 		pipe.configure();
 		doPipe(pipe, "doesnt matter", session);
-		assertEquals("6", session.get("a"));
+		assertEquals(6, session.get("a"));
 	}
 
 	@Test
@@ -51,7 +50,7 @@ public class IncreaseIntegerPipeTest extends PipeTestBase<IncreaseIntegerPipe> {
 		pipe.setSessionKey(numberSession);
 		pipe.configure();
 		doPipe(pipe, "message", session);
-		assertEquals("9", session.get(numberSession));
+		assertEquals(9, session.get(numberSession));
 	}
 
 	@Test
@@ -62,23 +61,28 @@ public class IncreaseIntegerPipeTest extends PipeTestBase<IncreaseIntegerPipe> {
 		pipe.setSessionKey(numberSession);
 		pipe.configure();
 		doPipe(pipe, null, session);
-		assertEquals("5", session.get(numberSession));
+		assertEquals(5, session.get(numberSession));
 	}
 
 	@Test
-	public void testEmptyIncrementParameter() {
-		Exception exception = assertThrows(NumberFormatException.class, () -> {
-			String numberSession = "number";
-			session.put(numberSession, "4");
-			pipe.addParameter(new Parameter("increment", ""));
-			pipe.setSessionKey(numberSession);
-			pipe.configure();
-			doPipe(pipe, "", session);
-		});
-		String expectedMessage = "For input string";
-		String actualMessage = exception.getMessage();
-
-		assertTrue(actualMessage.contains(expectedMessage));
+	public void testEmptyIncrementParameter() throws Exception {
+		String numberSession = "number";
+		session.put(numberSession, "4");
+		pipe.addParameter(new Parameter("increment", ""));
+		pipe.setSessionKey(numberSession);
+		pipe.configure();
+		doPipe(pipe, "", session);
+		assertEquals(5, session.get(numberSession));
 	}
 
+	@Test
+	public void testInvalidIncrementParameter() throws Exception {
+		String numberSession = "number";
+		session.put(numberSession, "4");
+		pipe.addParameter(new Parameter("increment", "x"));
+		pipe.setSessionKey(numberSession);
+		pipe.configure();
+
+		assertThrows(NumberFormatException.class, () -> doPipe(pipe, "", session));
+	}
 }

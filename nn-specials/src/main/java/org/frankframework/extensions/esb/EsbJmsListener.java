@@ -38,7 +38,7 @@ import lombok.Getter;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
-import org.frankframework.configuration.SuppressKeys;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.core.IListenerConnector.CacheMode;
 import org.frankframework.core.ITransactionRequirements;
 import org.frankframework.core.ListenerException;
@@ -92,7 +92,7 @@ public class EsbJmsListener extends JmsListener implements ITransactionRequireme
 				setForceMessageIdAsCorrelationId(messageIdAsCorrelationIdRR);
 			}
 			if (getCacheMode() == CacheMode.CACHE_CONSUMER) {
-				ConfigurationWarnings.add(this, log, "attribute [cacheMode] already has a default value [" + CacheMode.CACHE_CONSUMER + "]", SuppressKeys.DEFAULT_VALUE_SUPPRESS_KEY);
+				ConfigurationWarnings.add(this, log, "attribute [cacheMode] already has a default value [" + CacheMode.CACHE_CONSUMER + "]", SuppressKey.DEFAULT_VALUE);
 			}
 			setCacheMode(CacheMode.CACHE_CONSUMER);
 		} else {

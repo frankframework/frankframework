@@ -48,6 +48,7 @@ import org.frankframework.configuration.AopProxyBeanFactoryPostProcessor;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarning;
 import org.frankframework.configuration.ConfigurationWarnings;
+import org.frankframework.configuration.SuppressKey;
 import org.frankframework.doc.Category;
 import org.frankframework.doc.FrankDocGroup;
 import org.frankframework.doc.FrankDocGroupValue;
@@ -439,18 +440,17 @@ public class PipeLine extends ConfigurableApplicationContext implements ICacheEn
 	 * the call results in a PipRunResult, containing the next pipe to activate.
 	 * While processing the process method keeps statistics.
 	 * @param message The message as received from the Listener
-	 * @param messageId A unique id for this message, used for logging purposes.
 	 * @return the result of the processing.
 	 * @throws PipeRunException when something went wrong in the pipes.
 	 */
-	public PipeLineResult process(@Nullable Receiver<?> receiver, @NonNull String messageId, @NonNull Message message, @NonNull PipeLineSession pipeLineSession) throws PipeRunException {
+	public PipeLineResult process(@Nullable Receiver<?> receiver, @NonNull Message message, @NonNull PipeLineSession pipeLineSession) throws PipeRunException {
 		if (transformNullMessage != null && message.isEmpty()) {
 			message = transformNullMessage;
 		}
 		if (!expectsSessionKeysSet.isEmpty()) {
 			verifyExpectedSessionKeysPresent(pipeLineSession);
 		}
-		return pipeLineProcessor.processPipeLine(receiver, this, messageId, message, pipeLineSession, firstPipe);
+		return pipeLineProcessor.processPipeLine(receiver, this, message, pipeLineSession, firstPipe);
 	}
 
 	private void verifyExpectedSessionKeysPresent(PipeLineSession session) throws PipeRunException {
@@ -630,14 +630,14 @@ public class PipeLine extends ConfigurableApplicationContext implements ICacheEn
 	@Deprecated
 	public void addPipeLineExit(PipeLineExit exit) {
 		if (pipeLineExits.containsKey(exit.getName())) {
-			ConfigurationWarnings.add(this, log, "exit named ["+exit.getName()+"] already exists");
+			ConfigurationWarnings.add(this, log, "exit named ["+exit.getName()+"] already exists", SuppressKey.PIPELINE_DUPLICATE_EXIT);
 		}
 		if (exit.getExitCode() > 0) {
 			pipeLineExits.values().stream()
 					.filter(item -> item.getExitCode() == exit.getExitCode())
 					.findFirst()
 					.ifPresent(item ->
-							ConfigurationWarnings.add(this, log, "exit [" + exit.getName() + "] has code [" + exit.getExitCode() + "] that is already defined. Only the first exit [" + item.getName() + "] with this code will be represented in OpenAPI schema when it is generated")
+							ConfigurationWarnings.add(this, log, "exit [" + exit.getName() + "] has code [" + exit.getExitCode() + "] that is already defined. Only the first exit [" + item.getName() + "] with this code will be represented in OpenAPI schema when it is generated", SuppressKey.PIPELINE_DUPLICATE_EXIT)
 					);
 		}
 		pipeLineExits.put(exit.getName(), exit);

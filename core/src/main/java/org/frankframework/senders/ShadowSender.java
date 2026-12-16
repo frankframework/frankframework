@@ -31,10 +31,12 @@ import lombok.Getter;
 
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.core.ISender;
+import org.frankframework.core.ISenderWithParameters;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
 import org.frankframework.core.SenderResult;
 import org.frankframework.core.TimeoutException;
+import org.frankframework.parameters.IParameter;
 import org.frankframework.stream.Message;
 import org.frankframework.stream.MessageBuilder;
 import org.frankframework.util.ClassUtils;
@@ -47,6 +49,10 @@ import org.frankframework.xml.SaxElementBuilder;
  * while the original sender will return its result to the pipeline.
  *
  * <p>Multiple sub-senders can be configured within the ShadowSender, the minimum amount of senders is 2 (originalSender + resultSender)</p>
+ *
+ * @ff.parameters any parameters defined on the ShadowSender will be copied only to the sender named as <em>original</em> sender or first sender in the
+ * list if not explicitly named (if this is a {@link ISenderWithParameters}). This includes
+ * parameters copied from the {@link org.frankframework.pipes.SenderPipe} to the ShadowSender.
  *
  * @author Niels Meijer
  * @since 7.0
@@ -87,6 +93,13 @@ public class ShadowSender extends ParallelSenders {
 		if (resultSender == null)
 			throw new ConfigurationException("no resultSender found");
 
+		// copying of pipe parameters to sender must be done at configure(), not by overriding addParam()
+		// because sender might not have been set when addPipe() is called.
+		if (originalSender instanceof ISenderWithParameters senderWithParams) {
+			for (IParameter p : getParameterList()) {
+				senderWithParams.addParameter(p);
+			}
+		}
 		super.configure();
 	}
 
@@ -111,20 +124,6 @@ public class ShadowSender extends ParallelSenders {
 		return secondarySenderList;
 	}
 
-	protected void executeGuarded(ISender sender, Message message, PipeLineSession session, Phaser guard, Map<ISender, ParallelSenderExecutor> executorMap) throws SenderException {
-		Message messageToSend;
-		try {
-			messageToSend = isWaitForShadowsToFinish() ? message : message.copyMessage();
-		} catch (IOException e) {
-			if (guard != null) guard.arrive(); // Sign off the guard, to prevent deadlocks
-			throw new SenderException("Cannot create copy of message", e);
-		}
-		ParallelSenderExecutor pse = new ParallelSenderExecutor(sender, messageToSend, session, getStatisticsKeeper(sender));
-		pse.setGuard(guard);
-		executorMap.put(sender, pse);
-		getExecutor().execute(pse);
-	}
-
 	/**
 	 * Override this from the parallel sender as it should only execute the original and shadowsenders here!
 	 */
@@ -134,12 +133,14 @@ public class ShadowSender extends ParallelSenders {
 		Phaser shadowGuard = new Phaser(getSecondarySenders().size() + 1); // Itself and all secondary senders
 		Map<ISender, ParallelSenderExecutor> executorMap = new ConcurrentHashMap<>();
 
-		executeGuarded(originalSender, message, session, primaryGuard, executorMap);
-		// Loop through all senders and execute the message.
+		executorMap.put(originalSender, createThreadSafeParallelSenderExecutor(originalSender, message, session, primaryGuard));
+		// Loop through all senders.
 		for (ISender sender : getSecondarySenders()) {
-			executeGuarded(sender, message, session, shadowGuard, executorMap);
+			executorMap.put(sender, createThreadSafeParallelSenderExecutor(sender, message, session, shadowGuard));
 		}
 
+		// And execute the message.
+		executorMap.values().forEach(getExecutor()::execute);
 		// Wait till primary sender has replied.
 		log.debug("waiting for primary senders to finish. Left: {}", primaryGuard.getUnarrivedParties() - 1);
 		primaryGuard.arriveAndAwaitAdvance();

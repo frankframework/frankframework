@@ -73,7 +73,7 @@
 		<dependency>
 			<groupId>org.wildfly.security</groupId>
 			<artifactId>wildfly-elytron-credential-store</artifactId>
-			<version>2.9.2.Final</version>
+			<version>2.9.4.Final</version>
 			<scope>provided</scope>
 		</dependency>
 
@@ -93,6 +93,11 @@
 			<artifactId>mockito-core</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.awaitility</groupId>
+			<artifactId>awaitility</artifactId>
+			<scope>test</scope>
+		</dependency>
 
 		<dependency>
 			<groupId>org.slf4j</groupId>
@@ -108,7 +113,7 @@
 		<dependency>
 			<groupId>com.unboundid</groupId>
 			<artifactId>unboundid-ldapsdk</artifactId>
-			<version>7.0.5</version>
+			<version>7.0.6</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
