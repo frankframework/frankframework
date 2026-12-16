@@ -1,8 +1,8 @@
 package org.frankframework.senders;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.frankframework.testutil.TestAssertions.assertEqualsIgnoreCRLF;
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.MatcherAssert.assertThat;
+import static org.frankframework.testutil.mock.WaitUtils.waitForState;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,19 +11,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 
 import org.jspecify.annotations.NonNull;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
+import org.frankframework.core.Adapter;
+import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
 import org.frankframework.core.SenderResult;
+import org.frankframework.pipes.PutInSessionPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.testutil.MessageTestUtils;
 import org.frankframework.testutil.TestFileUtils;
+import org.frankframework.util.RunState;
+import org.frankframework.util.SpringUtils;
 
+@Isolated
 public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 	private static final String BASEPATH = "/Senders/ParallelSenders/";
 	protected static final long DELAY_MILLIS = 500L;
+
+	@AfterEach
+	@Override
+	public void tearDown() {
+		closeConfiguration();
+		super.tearDown();
+	}
 
 	@Override
 	public ParallelSenders createSender() {
@@ -86,6 +102,7 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 	}
 
 	@Test
+	@Tag("slow")
 	public void test5wrappersWith10SubSenders() throws Exception {
 		long startTime = System.currentTimeMillis();
 
@@ -123,7 +140,7 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 		SenderResult result = sender.sendMessage(new Message("fakeInput"), session);
 
 		assertFalse(result.isSuccess());
-		assertThat(result.getResult().asString(), containsString("<result senderClass=\"ExceptionThrowingSender\" type=\"SenderException\" success=\"false\">fakeException</result>"));
+		assertThat(result.getResult().asString()).contains("<result senderClass=\"ExceptionThrowingSender\" type=\"SenderException\" success=\"false\">fakeException</result>");
 	}
 
 	@Test
@@ -139,8 +156,6 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 		assertFalse(result.isSuccess());
 	}
-
-
 
 	@Test
 	public void testResultSenderResultWith3SendersAsync() throws Exception {
