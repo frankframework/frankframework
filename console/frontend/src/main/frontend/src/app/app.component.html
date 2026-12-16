@@ -23,7 +23,9 @@
         </div>
       }
       <!-- Main view  -->
-      <router-outlet />
+      <main>
+        <router-outlet id="main-content" tabindex="-1" />
+      </main>
       <!-- Footer -->
       @if (!routeData['iframe']) {
         <app-pages-footer />
@@ -32,6 +34,6 @@
     <!-- End page wrapper-->
   </div>
 } @else {
-  <router-outlet />
+  <router-outlet id="main-content" tabindex="-1" />
 }
 <!-- End wrapper-->
