@@ -105,13 +105,16 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHan
 
 	@Override
 	public void endTestSuiteExecution(TestRunStatus testRunStatus) {
+		if (logCollector != null) {
+			logCollector.close();
+			logCollector = null;
+		}
+		logLines.clear();
+
 		writeHtml("<br/><br/>");
 		printHtmlForm(testRunStatus);
 		writeHtml("",  true);
 		writer.flush();
-		logCollector.close();
-		logCollector = null;
-		logLines.clear();
 	}
 
 	@Override
