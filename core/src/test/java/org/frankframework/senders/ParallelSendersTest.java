@@ -2,6 +2,7 @@ package org.frankframework.senders;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.frankframework.testutil.TestAssertions.assertEqualsIgnoreCRLF;
+import static org.frankframework.testutil.mock.WaitUtils.waitForState;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,6 +12,7 @@ import java.io.IOException;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
@@ -23,6 +25,7 @@ import org.frankframework.pipes.PutInSessionPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.testutil.MessageTestUtils;
 import org.frankframework.testutil.TestFileUtils;
+import org.frankframework.util.RunState;
 import org.frankframework.util.SpringUtils;
 
 @Isolated
@@ -99,6 +102,7 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 	}
 
 	@Test
+	@Tag("slow")
 	public void test5wrappersWith10SubSenders() throws Exception {
 		long startTime = System.currentTimeMillis();
 
@@ -195,6 +199,9 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 		sender.configure();
 		sender.start();
+
+		waitForState(adapter1, RunState.STARTED);
+		waitForState(adapter2, RunState.STARTED);
 
 		// Act
 		SenderResult result = sender.sendMessage(new Message("fakeInput"), session);
