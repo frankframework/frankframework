@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,53 +27,53 @@ public class AppConstantsTest {
 	private final ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
 
 	@BeforeEach
-	public void setUp() {
+	void setUp() {
 		classLoader = new ClassLoaderMock(contextClassLoader, false);
 		constants = AppConstants.getInstance(classLoader);
 	}
 
 	@AfterEach
-	public void tearDown() {
+	void tearDown() {
 		AppConstants.removeInstance(classLoader);
 	}
 
 	@Test
-	public void onlyInAppConstants() {
+	void onlyInAppConstants() {
 		assertEquals("1", constants.getProperty("only.in.appconstants"));
 	}
 
 	@Test
-	public void onlyInDeploymentSpecifics() {
+	void onlyInDeploymentSpecifics() {
 		assertEquals("2", constants.getProperty("only.in.deploymentspecifics"));
 	}
 
 	@Test
-	public void overwriteInDeploymentSpecifics() {
+	void overwriteInDeploymentSpecifics() {
 		assertEquals("2", constants.getProperty("overwrite.in.deploymentspecifics"));
 	}
 
 	@Test
-	public void onlyInDeploymentSpecificsParent() {
+	void onlyInDeploymentSpecificsParent() {
 		assertEquals("3", constants.getProperty("only.in.deploymentspecifics.parent"));
 	}
 
 	@Test
-	public void overwriteInDeploymentSpecificsParent() {
+	void overwriteInDeploymentSpecificsParent() {
 		assertEquals("3", constants.getProperty("overwrite.in.deploymentspecifics.parent"));
 	}
 
 	@Test
-	public void onlyInBuildInfo() {
+	void onlyInBuildInfo() {
 		assertEquals("4", constants.getProperty("only.in.buildinfo"));
 	}
 
 	@Test
-	public void overwriteInBuildInfo() {
+	void overwriteInBuildInfo() {
 		assertEquals("4", constants.getProperty("overwrite.in.buildinfo"));
 	}
 
 	@Test
-	public void checkPersistance() {
+	void checkPersistence() {
 		AppConstants constants1 = AppConstants.getInstance(classLoader);
 		constants1.setProperty("constants1", "1");
 		AppConstants constants2 = AppConstants.getInstance(classLoader);
@@ -80,8 +81,8 @@ public class AppConstantsTest {
 		AppConstants constants3 = AppConstants.getInstance(classLoader);
 		constants3.setProperty("constants3", "3");
 
-		assertTrue(constants == constants1, "Singleton instance is not identical");
-		assertTrue(constants2 == constants3, "Singleton instance is not identical");
+		assertSame(constants, constants1, "Singleton instance is not identical");
+		assertSame(constants2, constants3, "Singleton instance is not identical");
 
 		assertEquals("1", constants.get("constants1"));
 		assertEquals("2", constants.get("constants2"));
@@ -89,7 +90,7 @@ public class AppConstantsTest {
 	}
 
 	@Test
-	public void removeInstance() {
+	void removeInstance() {
 		AppConstants old = AppConstants.getInstance();
 		old.setProperty("dummy-key", "1");
 		AppConstants.removeInstance();
@@ -98,7 +99,7 @@ public class AppConstantsTest {
 	}
 
 	@Test
-	public void removeInstanceWithClassLoader() {
+	void removeInstanceWithClassLoader() {
 		assertEquals("3", constants.getProperty("only.in.deploymentspecifics.parent"));
 		AppConstants.removeInstance(classLoader);
 
@@ -108,32 +109,32 @@ public class AppConstantsTest {
 	}
 
 	@Test
-	public void callGetInstanceWithoutClassLoader() {
+	void callGetInstanceWithoutClassLoader() {
 		assertThrows(IllegalStateException.class, () -> AppConstants.getInstance(null));
 	}
 
 	@Test
-	public void callRemoveInstanceWithoutClassLoader() {
+	void callRemoveInstanceWithoutClassLoader() {
 		assertThrows(IllegalStateException.class, () -> AppConstants.removeInstance(null));
 	}
 
 	@Test
-	public void callUnresolvedProperty() {
+	void callUnresolvedProperty() {
 		assertEquals("${resolve.me}", constants.getUnresolvedProperty("unresolved.property"));
 	}
 
 	@Test
-	public void callResolvedProperty() {
+	void callResolvedProperty() {
 		assertEquals("123", constants.getProperty("unresolved.property"));
 	}
 
 	@Test
-	public void callNonExistingProperty() {
+	void callNonExistingProperty() {
 		assertNull(constants.getProperty("i.dont.exist"));
 	}
 
 	@Test
-	public void setRuntimePropertyThroughPut() {
+	void setRuntimePropertyThroughPut() {
 		// Remove the default instance
 		AppConstants.removeInstance();
 		// Create a new one and set a property on the newly created instance
@@ -144,7 +145,7 @@ public class AppConstantsTest {
 	}
 
 	@Test
-	public void setRuntimePropertyThroughSetProperty() {
+	void setRuntimePropertyThroughSetProperty() {
 		// Remove the default instance
 		AppConstants.removeInstance();
 		// Create a new one and set a property on the newly created instance
@@ -154,7 +155,7 @@ public class AppConstantsTest {
 	}
 
 	@Test
-	public void setRuntimePropertyThroughSetGlobalProperty() {
+	void setRuntimePropertyThroughSetGlobalProperty() {
 		// Set as global property
 		AppConstants.setGlobalProperty("dummyConstant3", "2.9");
 		// Retrieve the property through the instance
@@ -166,43 +167,49 @@ public class AppConstantsTest {
 	}
 
 	@Test
-	public void setAndGetStringProperty() {
+	void setAndGetStringProperty() {
 		constants.setProperty("property.type.string", "string");
 		assertEquals("string", constants.getString("property.type.string", ""));
 	}
 
 	@Test
-	public void setAndGetBooleanProperty() {
+	void setAndGetBooleanProperty() {
 		constants.setProperty("property.type.boolean", "true");
 		assertTrue(constants.getBoolean("property.type.boolean", false));
 	}
 
 	@Test
-	public void setAndGetIntProperty() {
+	void setAndGetIntProperty() {
 		constants.setProperty("property.type.int", "123");
 		assertEquals(123, constants.getInt("property.type.int", 0));
 	}
 
 	@Test
-	public void setAndGetLongProperty() {
+	void setAndGetLongProperty() {
 		constants.setProperty("property.type.long", "123");
 		assertEquals(123, constants.getLong("property.type.long", 0));
 	}
 
 	@Test
-	public void setAndGetDoubleProperty() {
+	void setAndGetDoubleProperty() {
 		constants.setProperty("property.type.double", "123.456");
 		assertEquals(123.456, constants.getDouble("property.type.double", 0.0), 0);
 	}
 
 	@Test
-	public void testUtf8EncodedPropertyFile() {
+	void testUtf8EncodedPropertyFile() {
 		assertEquals("‘’", constants.getProperty("encoding.utf8"));
 	}
 
 	@Test
-	public void testSubAppConstants() {
+	void testSubAppConstants() {
 		Properties propertiesStartingWithConfigurations = AppConstants.getAppConstants("test.basekey");
+		assertEquals("3", propertiesStartingWithConfigurations.getProperty("test.basekey.prop3"));
+	}
+
+	@Test
+	void testSubAppConstantsWithDotSuffix() {
+		Properties propertiesStartingWithConfigurations = AppConstants.getAppConstants("test.basekey.");
 		assertEquals("3", propertiesStartingWithConfigurations.getProperty("test.basekey.prop3"));
 	}
 
@@ -226,7 +233,7 @@ public class AppConstantsTest {
 			String nameToUse = name;
 
 			URL file = getParent().getResource("AppConstants/"+nameToUse);
-			log.debug("trying to find file ["+name+"] URL["+file+"]");
+			log.debug("trying to find file [{}] URL [{}]", name, file);
 			if(file == null) {
 				throw new IllegalStateException("could not locate resource [AppConstants/"+nameToUse+"]");
 			}
