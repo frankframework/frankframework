@@ -17,9 +17,12 @@ package org.frankframework.management.bus.endpoints;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.hamcrest.Matchers;
@@ -30,6 +33,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import tools.jackson.databind.ObjectMapper;
 
+import org.frankframework.management.bus.BusException;
 import org.frankframework.management.bus.BusTestBase;
 import org.frankframework.management.bus.BusTopic;
 import org.frankframework.testutil.SpringRootInitializer;
@@ -69,6 +73,62 @@ public class TestEnvironmentVariables extends BusTestBase {
 				AppConstants.getInstance().remove("properties.hide");
 			} else {
 				AppConstants.getInstance().setProperty("properties.hide", originalPropertiesHide.toString());
+			}
+		}
+	}
+
+	@Test
+	public void namesMatchingPropertiesHideRegexAreMasked() throws Exception {
+		// 'test.property' is matched by a part of its name, case-insensitively
+		Map<String, Object> response = getEnvironmentVariables("properties.hide.regex", "(?i)^TEST\\.prop");
+		Map<String, Object> globalConstants = (Map<String, Object>) ((Map<String, Object>) response.get("Application Constants")).get("Global");
+
+		assertEquals("*".repeat("one2drie".length()), globalConstants.get("test.property"));
+		// A name the expression does not match keeps its value
+		assertEquals(AppConstants.getInstance().getProperty("instance.name"), globalConstants.get("instance.name"));
+	}
+
+	@Test
+	public void environmentVariableMatchingPropertiesHideRegexIsMasked() throws Exception {
+		Map.Entry<String, String> envVar = System.getenv().entrySet().stream()
+				.filter(entry -> StringUtils.isNotEmpty(entry.getValue()))
+				.findFirst()
+				.orElse(null);
+		assumeTrue(envVar != null, "no environment variable available to hide");
+
+		Map<String, Object> response = getEnvironmentVariables("properties.hide.regex", "^" + Pattern.quote(envVar.getKey()) + "$");
+		Map<String, Object> environmentVariables = (Map<String, Object>) response.get("Environment Variables");
+
+		assertEquals("*".repeat(envVar.getValue().length()), environmentVariables.get(envVar.getKey()));
+	}
+
+	@Test
+	public void propertiesHideRegexMatchesTheNameAndNotTheValue() throws Exception {
+		Map<String, Object> response = getEnvironmentVariables("properties.hide.regex", "one2drie");
+		Map<String, Object> globalConstants = (Map<String, Object>) ((Map<String, Object>) response.get("Application Constants")).get("Global");
+
+		assertEquals("one2drie", globalConstants.get("test.property"));
+	}
+
+	@Test
+	public void invalidPropertiesHideRegexFailsTheRequestInsteadOfShowingEverything() {
+		Exception e = assertThrows(Exception.class, () -> getEnvironmentVariables("properties.hide.regex", "(unclosed"));
+
+		assertInstanceOf(BusException.class, e.getCause());
+		assertThat(e.getCause().getMessage(), Matchers.containsString("properties.hide.regex"));
+	}
+
+	private Map<String, Object> getEnvironmentVariables(String property, String value) throws Exception {
+		Object original = AppConstants.getInstance().setProperty(property, value);
+		try {
+			MessageBuilder<String> request = createRequestMessage("NONE", BusTopic.ENVIRONMENT);
+			Message<String> jsonResponse = (Message<String>) callSyncGateway(request);
+			return new ObjectMapper().readValue(jsonResponse.getPayload(), Map.class);
+		} finally {
+			if (original == null) {
+				AppConstants.getInstance().remove(property);
+			} else {
+				AppConstants.getInstance().setProperty(property, original.toString());
 			}
 		}
 	}

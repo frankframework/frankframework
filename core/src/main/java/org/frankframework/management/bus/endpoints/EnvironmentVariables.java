@@ -22,15 +22,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import jakarta.annotation.security.RolesAllowed;
 
+import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.messaging.Message;
 
 import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.configuration.Configuration;
 import org.frankframework.management.bus.BusAware;
+import org.frankframework.management.bus.BusException;
 import org.frankframework.management.bus.BusTopic;
 import org.frankframework.management.bus.TopicSelector;
 import org.frankframework.management.bus.message.JsonMessage;
@@ -42,30 +47,35 @@ import org.frankframework.util.StringUtil;
 @Log4j2
 @BusAware("frank-management-bus")
 public class EnvironmentVariables extends BusEndpointBase {
+	/** Comma or whitespace separated list of names, the values of which are hidden. */
+	public static final String PROPERTIES_HIDE_KEY = "properties.hide";
+	/** Regular expression: the value is hidden of every name that contains a match. */
+	public static final String PROPERTIES_HIDE_REGEX_KEY = "properties.hide.regex";
 
 	@TopicSelector(BusTopic.ENVIRONMENT)
 	@RolesAllowed({"IbisObserver", "IbisDataAdmin", "IbisAdmin", "IbisTester"})
 	public Message<String> getEnvironmentVariables(Message<?> message) {
 		List<String> propsToHide = new ArrayList<>();
-		String propertiesHideString = AppConstants.getInstance().getString("properties.hide", null);
+		String propertiesHideString = AppConstants.getInstance().getString(PROPERTIES_HIDE_KEY, null);
 		if (propertiesHideString!=null) {
 			propsToHide.addAll(Arrays.asList(propertiesHideString.split("[,\\s]+")));
 		}
+		Pattern namesToHide = getNamesToHidePattern();
 
 		Map<String, Object> envVars = new HashMap<>();
 		Map<String, Object> configVars = new HashMap<>();
 
-		configVars.put("Global", convertPropertiesToMap(AppConstants.getInstance(), propsToHide));
+		configVars.put("Global", convertPropertiesToMap(AppConstants.getInstance(), propsToHide, namesToHide));
 		for(Configuration config : getIbisManager().getConfigurations()) {
 			if(config.getClassLoader() != null) {
-				configVars.put(config.getName(), convertPropertiesToMap(AppConstants.getInstance(config.getClassLoader()), propsToHide));
+				configVars.put(config.getName(), convertPropertiesToMap(AppConstants.getInstance(config.getClassLoader()), propsToHide, namesToHide));
 			}
 		}
 		envVars.put("Application Constants", configVars);
-		envVars.put("System Properties", convertPropertiesToMap(System.getProperties(), propsToHide));
+		envVars.put("System Properties", convertPropertiesToMap(System.getProperties(), propsToHide, namesToHide));
 
 		try {
-			envVars.put("Environment Variables", convertPropertiesToMap(Environment.getEnvironmentVariables(), propsToHide));
+			envVars.put("Environment Variables", convertPropertiesToMap(Environment.getEnvironmentVariables(), propsToHide, namesToHide));
 		} catch (Throwable t) {
 			log.warn("caught Throwable while getting EnvironmentVariables", t);
 		}
@@ -73,7 +83,32 @@ public class EnvironmentVariables extends BusEndpointBase {
 		return new JsonMessage(envVars);
 	}
 
-	private Map<String, Object> convertPropertiesToMap(Properties props, List<String> propsToHide) {
+	/**
+	 * The names of deployment-injected variables are often not known in advance, so next to the exact names
+	 * in {@value #PROPERTIES_HIDE_KEY} a regular expression can be given. It is matched against the name only,
+	 * never against the value, and a name is hidden as soon as a part of it matches.
+	 * <p>
+	 * An expression that does not compile fails the request. Showing every value because of a typo in the
+	 * expression that was meant to hide them is the worse outcome.
+	 * </p>
+	 */
+	private @Nullable Pattern getNamesToHidePattern() {
+		String regex = AppConstants.getInstance().getString(PROPERTIES_HIDE_REGEX_KEY, null);
+		if (StringUtils.isBlank(regex)) {
+			return null;
+		}
+		try {
+			return Pattern.compile(regex.trim());
+		} catch (PatternSyntaxException e) {
+			throw new BusException("property [" + PROPERTIES_HIDE_REGEX_KEY + "] is not a valid regular expression", e);
+		}
+	}
+
+	private static boolean mustHide(String propName, List<String> propsToHide, @Nullable Pattern namesToHide) {
+		return propsToHide.contains(propName) || (namesToHide != null && namesToHide.matcher(propName).find());
+	}
+
+	private Map<String, Object> convertPropertiesToMap(Properties props, List<String> propsToHide, @Nullable Pattern namesToHide) {
 		Enumeration<Object> enumeration = props.keys();
 
 		Map<String, Object> properties = new HashMap<>(props.size());
@@ -83,7 +118,7 @@ public class EnvironmentVariables extends BusEndpointBase {
 			String propValue;
 			try {
 				propValue = props.getProperty(propName);
-				if (propsToHide != null && propsToHide.contains(propName)) {
+				if (mustHide(propName, propsToHide, namesToHide)) {
 					propValue = StringUtil.hide(propValue);
 				}
 			} catch (Exception | StackOverflowError e) {
