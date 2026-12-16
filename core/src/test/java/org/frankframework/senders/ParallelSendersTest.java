@@ -12,7 +12,10 @@ import java.io.IOException;
 
 import jakarta.annotation.Nonnull;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.SenderException;
@@ -21,10 +24,18 @@ import org.frankframework.stream.Message;
 import org.frankframework.testutil.MessageTestUtils;
 import org.frankframework.testutil.TestFileUtils;
 
+@Isolated
 public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 	private static final String BASEPATH = "/Senders/ParallelSenders/";
 	protected static final long DELAY_MILLIS = 500L;
+
+	@AfterEach
+	@Override
+	public void tearDown() {
+		closeConfiguration();
+		super.tearDown();
+	}
 
 	@Override
 	public ParallelSenders createSender() throws Exception {
@@ -87,6 +98,7 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 	}
 
 	@Test
+	@Tag("slow")
 	public void test5wrappersWith10SubSenders() throws Exception {
 		long startTime = System.currentTimeMillis();
 
@@ -140,8 +152,6 @@ public class ParallelSendersTest extends SenderTestBase<ParallelSenders> {
 
 		assertFalse(result.isSuccess());
 	}
-
-
 
 	@Test
 	public void testResultSenderResultWith3SendersAsync() throws Exception {

@@ -100,7 +100,7 @@
 		<argLine />
 		<!-- add empty default argLine so Surefire won't fail when JaCoCo isn't present -->
 		<!-- property [iaf.rootdir] is available to get the root of the project, because of the [directory-maven-plugin] -->
-		<frankdoc.version>4.3.0-SNAPSHOT</frankdoc.version>
+		<frankdoc.version>4.4.1-SNAPSHOT</frankdoc.version>
 		<javadoc-plugin.version>3.12.0</javadoc-plugin.version>
 
 		<!-- DB Driver Versions -->
@@ -671,6 +671,12 @@
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-params</artifactId>
 				<version>${junit.version}</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.assertj</groupId>
+				<artifactId>assertj-core</artifactId>
+				<version>3.27.7</version>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -1647,6 +1653,16 @@
 			<activation>
 				<activeByDefault>true</activeByDefault>
 			</activation>
+			<repositories>
+				<repository>
+					<snapshots>
+						<enabled>true</enabled>
+						<updatePolicy>always</updatePolicy>
+					</snapshots>
+					<id>frankdoc</id>
+					<url>https://nexus.frankframework.org/repository/snapshots</url>
+				</repository>
+			</repositories>
 			<pluginRepositories>
 				<pluginRepository>
 					<snapshots>
@@ -1654,7 +1670,7 @@
 						<updatePolicy>always</updatePolicy>
 					</snapshots>
 					<id>frankframework</id>
-					<url>https://nexus.frankframework.org/content/groups/public</url>
+					<url>https://nexus.frankframework.org/repository/snapshots</url>
 				</pluginRepository>
 			</pluginRepositories>
 			<build>
