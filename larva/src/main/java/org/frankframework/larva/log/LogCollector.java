@@ -29,7 +29,39 @@ import org.jspecify.annotations.NonNull;
 
 public class LogCollector extends AbstractAppender implements AutoCloseable {
 
-    public static class Builder<B extends Builder<B>> extends AbstractAppender.Builder<B> {
+	private final @NonNull Logger logger;
+	private final @NonNull Level minLogLevel;
+	private final @NonNull LogHandler logHandler;
+
+	private LogCollector(@NonNull Logger logger, @NonNull LogHandler logHandler, @NonNull Level minLogLevel, String name, Filter filter, Layout<? extends Serializable> layout) {
+		super(name, filter, layout, false, null);
+		this.minLogLevel = minLogLevel;
+		this.logHandler = logHandler;
+		this.logger = logger;
+		start();
+	}
+
+	@Override
+	public void append(@NonNull LogEvent event) {
+		if (event.getLevel().isMoreSpecificThan(this.minLogLevel)) {
+			logHandler.addLogLine(event, () -> toSerializable(event).toString().trim());
+		}
+	}
+
+	@Override
+	public void close() {
+		removeAppender(logger, this);
+	}
+
+	private static void removeAppender(@NonNull Logger logger, @NonNull LogCollector appender) {
+		logger.removeAppender(appender);
+	}
+
+	public static <B extends Builder<B>> B newBuilder() {
+		return new Builder<B>().asBuilder().setName("Larva-Log-Appender");
+	}
+
+	public static class Builder<B extends Builder<B>> extends AbstractAppender.Builder<B> {
 		private @NonNull Level minLogLevel = Level.DEBUG;
 		private LogHandler logHandler;
 
@@ -80,37 +112,5 @@ public class LogCollector extends AbstractAppender implements AutoCloseable {
 		private static Logger getLogger(String loggerName) {
 			return (Logger) LogManager.getLogger(loggerName);
 		}
-    }
-
-	public static <B extends Builder<B>> B newBuilder() {
-		return new Builder<B>().asBuilder().setName("Larva-Log-Appender");
-	}
-
-	private final @NonNull Logger logger;
-	private final @NonNull Level minLogLevel;
-	private final @NonNull LogHandler logHandler;
-
-	private LogCollector(@NonNull Logger logger, @NonNull LogHandler logHandler, @NonNull Level minLogLevel, String name, Filter filter, Layout<? extends Serializable> layout) {
-		super(name, filter, layout, false, null);
-		this.minLogLevel = minLogLevel;
-		this.logHandler = logHandler;
-		this.logger = logger;
-		start();
-	}
-
-	@Override
-	public void append(@NonNull LogEvent event) {
-		if (event.getLevel().isMoreSpecificThan(this.minLogLevel)) {
-			logHandler.addLogLine(event, () -> toSerializable(event).toString().trim());
-		}
-	}
-
-	@Override
-	public void close() {
-		removeAppender(logger, this);
-	}
-
-	private static void removeAppender(@NonNull Logger logger, @NonNull LogCollector appender) {
-		logger.removeAppender(appender);
 	}
 }
