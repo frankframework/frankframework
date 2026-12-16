@@ -55,7 +55,7 @@ public class LogCollector extends AbstractAppender implements AutoCloseable {
 			if (logHandler == null) {
 				throw new IllegalStateException("LogHandler not set");
 			}
-			LogCollector collector = new LogCollector(logHandler, minLogLevel, getName(), getFilter(), getOrCreateLayout());
+			LogCollector collector = new LogCollector(logger, logHandler, minLogLevel, getName(), getFilter(), getOrCreateLayout());
 			logger.addAppender(collector);
 			return collector;
 		}
@@ -72,19 +72,29 @@ public class LogCollector extends AbstractAppender implements AutoCloseable {
 			}
 			return super.getOrCreateLayout();
 		}
+
+		private static Logger getRootLogger() {
+			return (Logger) LogManager.getRootLogger();
+		}
+
+		private static Logger getLogger(String loggerName) {
+			return (Logger) LogManager.getLogger(loggerName);
+		}
     }
 
 	public static <B extends Builder<B>> B newBuilder() {
 		return new Builder<B>().asBuilder().setName("Larva-Log-Appender");
 	}
 
+	private final @NonNull Logger logger;
 	private final @NonNull Level minLogLevel;
 	private final @NonNull LogHandler logHandler;
 
-	private LogCollector(@NonNull LogHandler logHandler, @NonNull Level minLogLevel, String name, Filter filter, Layout<? extends Serializable> layout) {
+	private LogCollector(@NonNull Logger logger, @NonNull LogHandler logHandler, @NonNull Level minLogLevel, String name, Filter filter, Layout<? extends Serializable> layout) {
 		super(name, filter, layout, false, null);
 		this.minLogLevel = minLogLevel;
 		this.logHandler = logHandler;
+		this.logger = logger;
 		start();
 	}
 
@@ -97,18 +107,10 @@ public class LogCollector extends AbstractAppender implements AutoCloseable {
 
 	@Override
 	public void close() {
-		removeAppender(this);
+		removeAppender(logger, this);
 	}
 
-	private static void removeAppender(LogCollector appender) {
-		var logger = getRootLogger();
+	private static void removeAppender(@NonNull Logger logger, @NonNull LogCollector appender) {
 		logger.removeAppender(appender);
-	}
-	private static Logger getRootLogger() {
-		return (Logger) LogManager.getRootLogger();
-	}
-
-	private static Logger getLogger(String loggerName) {
-		return (Logger) LogManager.getLogger(loggerName);
 	}
 }

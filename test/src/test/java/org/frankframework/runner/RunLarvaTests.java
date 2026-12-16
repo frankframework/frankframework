@@ -38,12 +38,10 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.springframework.context.ConfigurableApplicationContext;
 
@@ -286,28 +284,6 @@ public class RunLarvaTests {
 					assertNull(scenarioResultMessage, () -> "Scenario failed: [" + scenarioName + "] gave result : " + scenarioResultMessage + "; scenario output:\n" + String.join("\n", testExecutionObserver.getScenarioOutput()));
 				}
 		);
-	}
-
-	@Test
-	@Disabled("Run Larva test scenarios individually now")
-	void runLarvaTests() {
-		assertTrue(applicationContext.isRunning());
-		LarvaConfig larvaConfig = larvaTool.getLarvaConfig();
-		larvaConfig.setLogLevel(LarvaLogLevel.SCENARIO_FAILED);
-
-		long start = System.currentTimeMillis();
-		TestRunStatus result = larvaTool.runScenarios(larvaTool.getActiveScenariosDirectory(), testExecutionObserver, larvaWriter);
-		long end = System.currentTimeMillis();
-		stdOut.info("Scenarios executed; duration: {}ms", end - start);
-
-		if (result.getScenariosFailedCount() > 0) {
-			stdOut.info("[{}] Larva tests failed, duration: {}ms", result.getScenariosFailedCount(), end - start);
-		} else {
-			stdOut.info("All [{}] Larva tests succeeded in {}ms", result.getScenarioExecuteCount(), end - start);
-		}
-
-		// About 15 to 18 scenarios will fail because the environment is not set up entirely correct. Do not fail the build because of that, still get the extra coverage.
-//		assertEquals(0, result, () -> "Error in LarvaTool scenarios, %d scenarios failed. Duration: %dms; %n%n%s".formatted(result, end - start, larvaOutput));
 	}
 
 	public static class JUnitScenarioOutputRenderer extends PlainTextScenarioOutputRenderer implements AutoCloseable, LogHandler {
