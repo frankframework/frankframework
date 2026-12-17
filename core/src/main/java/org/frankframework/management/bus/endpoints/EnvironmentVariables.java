@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
@@ -107,11 +106,8 @@ public class EnvironmentVariables extends BusEndpointBase {
 				.filter(StringUtils::isNotEmpty)
 				.map(name -> Pattern.compile("^" + Pattern.quote(name) + "$"));
 
-		// AppConstants resolves a property from the environment and the system properties too, but does not list their names.
-		Stream<Pattern> regexPatterns = Stream.of(appConstants.stringPropertyNames(), System.getProperties().stringPropertyNames(), System.getenv().keySet())
-				.flatMap(Set::stream)
+		Stream<Pattern> regexPatterns = appConstants.stringPropertyNames().stream()
 				.filter(name -> name.equals(PROPERTIES_HIDE_REGEX_KEY) || name.startsWith(PROPERTIES_HIDE_REGEX_KEY + "."))
-				.distinct()
 				.sorted()
 				.map(regexPropertyName -> compileRegexProperty(appConstants, regexPropertyName))
 				.filter(Objects::nonNull);
