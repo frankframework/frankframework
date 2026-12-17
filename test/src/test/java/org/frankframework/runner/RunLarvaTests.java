@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.io.PrintWriter;
-import java.io.Serializable;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import jakarta.servlet.ServletContext;
@@ -29,10 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.Filter;
-import org.apache.logging.log4j.core.Layout;
 import org.apache.logging.log4j.core.LogEvent;
-import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.io.IoBuilder;
 import org.jspecify.annotations.NonNull;
@@ -41,12 +38,10 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.springframework.context.ConfigurableApplicationContext;
 
@@ -60,6 +55,8 @@ import org.frankframework.larva.Scenario;
 import org.frankframework.larva.ScenarioRunner;
 import org.frankframework.larva.Step;
 import org.frankframework.larva.TestRunStatus;
+import org.frankframework.larva.log.LogCollector;
+import org.frankframework.larva.log.LogHandler;
 import org.frankframework.larva.output.LarvaWriter;
 import org.frankframework.larva.output.PlainTextScenarioOutputRenderer;
 import org.frankframework.lifecycle.FrankApplicationInitializer;
@@ -289,31 +286,14 @@ public class RunLarvaTests {
 		);
 	}
 
-	@Test
-	@Disabled("Run Larva test scenarios individually now")
-	void runLarvaTests() {
-		assertTrue(applicationContext.isRunning());
-		LarvaConfig larvaConfig = larvaTool.getLarvaConfig();
-		larvaConfig.setLogLevel(LarvaLogLevel.SCENARIO_FAILED);
+	public static class JUnitScenarioOutputRenderer extends PlainTextScenarioOutputRenderer implements AutoCloseable, LogHandler {
 
-		long start = System.currentTimeMillis();
-		TestRunStatus result = larvaTool.runScenarios(larvaTool.getActiveScenariosDirectory(), testExecutionObserver, larvaWriter);
-		long end = System.currentTimeMillis();
-		stdOut.info("Scenarios executed; duration: {}ms", end - start);
-
-		if (result.getScenariosFailedCount() > 0) {
-			stdOut.info("[{}] Larva tests failed, duration: {}ms", result.getScenariosFailedCount(), end - start);
-		} else {
-			stdOut.info("All [{}] Larva tests succeeded in {}ms", result.getScenarioExecuteCount(), end - start);
-		}
-
-		// About 15 to 18 scenarios will fail because the environment is not set up entirely correct. Do not fail the build because of that, still get the extra coverage.
-//		assertEquals(0, result, () -> "Error in LarvaTool scenarios, %d scenarios failed. Duration: %dms; %n%n%s".formatted(result, end - start, larvaOutput));
-	}
-
-	public static class JUnitScenarioOutputRenderer extends PlainTextScenarioOutputRenderer implements AutoCloseable {
-
-		private final LarvaLogAppender larvaLogAppender = newLogBuilder().build("org.frankframework");
+		private final LogCollector larvaLogAppender = LogCollector.newBuilder()
+				.setLayout(PatternLayout.newBuilder()
+						.setPattern("[%t] %-5level %logger{36} - %msg %xEx{short}")
+						.setDisableAnsi(true)
+						.build())
+				.logHander(this).build("org.frankframework");
 		private final List<String> scenarioOutput = new ArrayList<>();
 		private Scenario currentScenario;
 
@@ -322,7 +302,17 @@ public class RunLarvaTests {
 		}
 
 		@Override
+		public void addLogLine(LogEvent logEvent, Supplier<String> logLineSupplier) {
+			if (currentScenario != null) {
+				synchronized (scenarioOutput) {
+					appendScenarioOutput(now() + "   LOG   " + logLineSupplier.get());
+				}
+			}
+		}
+
+		@Override
 		public void close() {
+			currentScenario = null;
 			larvaLogAppender.close();
 			scenarioOutput.clear();
 		}
@@ -333,98 +323,53 @@ public class RunLarvaTests {
 
 		@Override
 		public void startScenario(TestRunStatus testRunStatus, Scenario scenario) {
-			scenarioOutput.clear();
+			synchronized (scenarioOutput) {
+				scenarioOutput.clear();
+			}
 			currentScenario = scenario;
-			scenarioOutput.add(now() + "Starting " + scenario.getName());
+			appendScenarioOutput(now() + "Starting " + scenario.getName());
 			super.startScenario(testRunStatus, scenario);
+		}
+
+		private void appendScenarioOutput(String scenario) {
+			synchronized (scenarioOutput) {
+				scenarioOutput.add(scenario);
+			}
 		}
 
 		@Override
 		public void finishScenario(TestRunStatus testRunStatus, Scenario scenario, int scenarioResult, String scenarioResultMessage) {
-			scenarioOutput.add(now() + scenarioResultMessage);
+			appendScenarioOutput(now() + scenarioResultMessage);
 			currentScenario = null;
 			super.finishScenario(testRunStatus, scenario, scenarioResult, scenarioResultMessage);
 		}
 
 		@Override
 		public void startStep(TestRunStatus testRunStatus, Scenario scenario, Step step) {
-			scenarioOutput.add(now() + "Starting " + step.getDisplayName());
+			appendScenarioOutput(now() + "Starting " + step.getDisplayName());
 			super.startStep(testRunStatus, scenario, step);
 		}
 
 		@Override
 		public void finishStep(TestRunStatus testRunStatus, Scenario scenario, Step step, int stepResult, String stepResultMessage) {
-			scenarioOutput.add(now() + stepResultMessage);
+			appendScenarioOutput(now() + stepResultMessage);
 			super.finishStep(testRunStatus, scenario, step, stepResult, stepResultMessage);
 		}
 
 		@Override
 		public void stepMessage(Scenario scenario, Step step, String description, String stepMessage) {
-			scenarioOutput.add(now() + step.getDisplayName() + " " + description + " " + stepMessage);
+			appendScenarioOutput(now() + step.getDisplayName() + " " + description + " " + stepMessage);
 			super.stepMessage(scenario, step, description, stepMessage);
 		}
 
 		@Override
 		public void stepMessageFailed(Scenario scenario, Step step, String description, String stepExpectedResultMessage, String stepExpectedResultMessagePreparedForDiff, String stepActualResultMessage, String stepActualResultMessagePreparedForDiff) {
-			scenarioOutput.add(now() + step.getDisplayName() + " failed\nExpected:\n" + stepExpectedResultMessagePreparedForDiff + "\n\nActual:\n" + stepActualResultMessagePreparedForDiff + "\n");
+			appendScenarioOutput(now() + step.getDisplayName() + " failed\nExpected:\n" + stepExpectedResultMessagePreparedForDiff + "\n\nActual:\n" + stepActualResultMessagePreparedForDiff + "\n");
 			super.stepMessageFailed(scenario, step, description, stepExpectedResultMessage, stepExpectedResultMessagePreparedForDiff, stepActualResultMessage, stepActualResultMessagePreparedForDiff);
 		}
 
 		public List<String> getScenarioOutput() {
 			return scenarioOutput;
-		}
-
-		private <B extends AppenderBuilder<B>> B newLogBuilder() {
-			return new AppenderBuilder<B>().asBuilder().setName("LarvaTest-Log-Appender");
-		}
-
-		private class AppenderBuilder<B extends LarvaLogAppender.Builder<B>> extends AbstractAppender.Builder<B> {
-
-			public LarvaLogAppender build(String loggerName) {
-				PatternLayout layout = PatternLayout.newBuilder().setPattern("[%t] %-5level %logger{36} - %msg %xEx{short}").build();
-				setLayout(layout);
-
-				LarvaLogAppender appender = new LarvaLogAppender(getName(), getFilter(), getOrCreateLayout());
-				appender.minLogLevel = Level.DEBUG;
-				var logger = getLogger(loggerName);
-				logger.addAppender(appender);
-				logger.setLevel(Level.DEBUG);
-				return appender;
-			}
-
-			private static org.apache.logging.log4j.core.Logger getLogger(String loggerName) {
-				return (org.apache.logging.log4j.core.Logger) LogManager.getLogger(loggerName);
-			}
-		}
-		private class LarvaLogAppender extends AbstractAppender implements AutoCloseable {
-			private Level minLogLevel = Level.DEBUG;
-
-
-			private LarvaLogAppender(String name, Filter filter, Layout<? extends Serializable> layout) {
-				super(name, filter, layout, false, null);
-				start();
-			}
-
-			@Override
-			public void close() {
-				removeAppender(LarvaLogAppender.this);
-			}
-
-			@Override
-			public void append(LogEvent logEvent) {
-				if (currentScenario == null || this.minLogLevel != null && !logEvent.getLevel().isMoreSpecificThan(this.minLogLevel)) {
-					return;
-				}
-				scenarioOutput.add(now() + "   LOG   " + this.toSerializable(logEvent).toString().trim());
-			}
-
-			private void removeAppender(LarvaLogAppender appender) {
-				var logger = getRootLogger();
-				logger.removeAppender(appender);
-			}
-			private static org.apache.logging.log4j.core.Logger getRootLogger() {
-				return (org.apache.logging.log4j.core.Logger) LogManager.getRootLogger();
-			}
 		}
 	}
 }
