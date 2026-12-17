@@ -15,6 +15,7 @@ import java.util.Collection;
 import jakarta.annotation.Nonnull;
 
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -173,6 +174,7 @@ public class ShadowSenderTest extends ParallelSendersTest {
 	}
 
 	@Test
+	@Tag("slow")
 	public void testResultSenderResultWith3ShadowSenders() throws Exception {
 		sender.addSender(new TestSender("shadowSenderWithDelay1"));
 		sender.addSender(new TestSender("shadowSenderWithDelay2"));
@@ -216,6 +218,7 @@ public class ShadowSenderTest extends ParallelSendersTest {
 	}
 
 	@Test
+	@Tag("slow")
 	public void testResultSenderResultWith3ShadowSendersAsync() throws Exception {
 		// Arrange
 		sender.addSender(new TestSender("shadowSenderWithDelay1"));
@@ -282,5 +285,4 @@ public class ShadowSenderTest extends ParallelSendersTest {
 	public void testExceptionHandling() throws Exception {
 		// Test not suited for ShadowSender
 	}
-
 }
