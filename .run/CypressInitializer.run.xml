@@ -1,15 +1,8 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="CypressInitializer" type="Application" factoryName="Application" nameIsGenerated="true">
-    <option name="INCLUDE_PROVIDED_SCOPE" value="true" />
-    <option name="MAIN_CLASS_NAME" value="org.frankframework.runner.CypressInitializer" />
+  <configuration default="false" name="CypressInitializer" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
     <module name="frankframework-cypress" />
-    <option name="WORKING_DIRECTORY" value="$MODULE_WORKING_DIR$" />
-    <extension name="coverage">
-      <pattern>
-        <option name="PATTERN" value="org.frankframework.runner.*" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-    </extension>
+    <option name="SPRING_BOOT_MAIN_CLASS" value="org.frankframework.runner.CypressInitializer" />
+    <option name="WORKING_DIRECTORY" value="file://$MODULE_WORKING_DIR$" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
