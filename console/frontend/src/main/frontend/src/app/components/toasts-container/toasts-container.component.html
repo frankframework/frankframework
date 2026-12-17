@@ -9,7 +9,7 @@
   >
     <div class="toast-header">
       <strong class="title">{{ toast.title }}</strong>
-      <button class="toast-close" (click)="remove(toast, $event)">
+      <button class="toast-close" tabindex="0" aria-label="Close" (click)="remove(toast, $event)">
         <fa-icon aria-hidden="true" [icon]="faTimes" />
       </button>
     </div>
