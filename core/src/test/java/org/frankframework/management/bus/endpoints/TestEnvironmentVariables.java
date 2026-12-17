@@ -111,6 +111,17 @@ public class TestEnvironmentVariables extends BusTestBase {
 	}
 
 	@Test
+	public void namesInPropertiesHideAreStillMatchedExactly() throws Exception {
+		// Neither a part of the name, nor a name in which the dot stands for any character, may match
+		Map<String, Object> response = getEnvironmentVariables("properties.hide", "test.prop, testXproperty instance.name");
+		Map<String, Object> globalConstants = (Map<String, Object>) ((Map<String, Object>) response.get("Application Constants")).get("Global");
+
+		assertEquals("one2drie", globalConstants.get("test.property"));
+		String instanceName = AppConstants.getInstance().getProperty("instance.name");
+		assertEquals("*".repeat(instanceName.length()), globalConstants.get("instance.name"));
+	}
+
+	@Test
 	public void everyPropertiesHideRegexWithASuffixIsUsed() throws Exception {
 		Object original = AppConstants.getInstance().setProperty("properties.hide.regex.second", "^instance\\.name$");
 		try {
