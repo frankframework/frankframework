@@ -111,6 +111,33 @@ public class TestEnvironmentVariables extends BusTestBase {
 	}
 
 	@Test
+	public void everyPropertiesHideRegexWithASuffixIsUsed() throws Exception {
+		Object original = AppConstants.getInstance().setProperty("properties.hide.regex.second", "^instance\\.name$");
+		try {
+			Map<String, Object> response = getEnvironmentVariables("properties.hide.regex.1", "^test\\.property$");
+			Map<String, Object> globalConstants = (Map<String, Object>) ((Map<String, Object>) response.get("Application Constants")).get("Global");
+
+			assertEquals("*".repeat("one2drie".length()), globalConstants.get("test.property"));
+			String instanceName = AppConstants.getInstance().getProperty("instance.name");
+			assertEquals("*".repeat(instanceName.length()), globalConstants.get("instance.name"));
+		} finally {
+			if (original == null) {
+				AppConstants.getInstance().remove("properties.hide.regex.second");
+			} else {
+				AppConstants.getInstance().setProperty("properties.hide.regex.second", original.toString());
+			}
+		}
+	}
+
+	@Test
+	public void invalidPropertiesHideRegexWithASuffixNamesThatProperty() {
+		Exception e = assertThrows(Exception.class, () -> getEnvironmentVariables("properties.hide.regex.broken", "(unclosed"));
+
+		assertInstanceOf(BusException.class, e.getCause());
+		assertThat(e.getCause().getMessage(), Matchers.containsString("properties.hide.regex.broken"));
+	}
+
+	@Test
 	public void invalidPropertiesHideRegexFailsTheRequestInsteadOfShowingEverything() {
 		Exception e = assertThrows(Exception.class, () -> getEnvironmentVariables("properties.hide.regex", "(unclosed"));
 
