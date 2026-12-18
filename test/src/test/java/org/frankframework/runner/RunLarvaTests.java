@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -30,7 +31,7 @@ import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LogEvent;
-import org.apache.logging.log4j.core.layout.PatternLayout;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.io.IoBuilder;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -60,6 +61,7 @@ import org.frankframework.larva.log.LogHandler;
 import org.frankframework.larva.output.LarvaWriter;
 import org.frankframework.larva.output.PlainTextScenarioOutputRenderer;
 import org.frankframework.lifecycle.FrankApplicationInitializer;
+import org.frankframework.logging.IbisPatternLayout;
 import org.frankframework.util.AppConstants;
 import org.frankframework.util.DateFormatUtils;
 import org.frankframework.util.TimeProvider;
@@ -289,10 +291,8 @@ public class RunLarvaTests {
 	public static class JUnitScenarioOutputRenderer extends PlainTextScenarioOutputRenderer implements AutoCloseable, LogHandler {
 
 		private final LogCollector larvaLogAppender = LogCollector.newBuilder()
-				.setLayout(PatternLayout.newBuilder()
-						.setPattern("[%t] %-5level %logger{36} - %msg %xEx{short}")
-						.setDisableAnsi(true)
-						.build())
+				.setLayout(
+						IbisPatternLayout.createLayout("[%t] %-5level %logger{36} - %msg %xEx{short}", LoggerContext.getContext(false).getConfiguration(), StandardCharsets.UTF_8, true, true, true))
 				.logHander(this).build("org.frankframework");
 		private final List<String> scenarioOutput = new ArrayList<>();
 		private Scenario currentScenario;

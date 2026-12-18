@@ -17,6 +17,7 @@ package org.frankframework.larva.output;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -29,7 +30,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.Strings;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.LogEvent;
-import org.apache.logging.log4j.core.layout.PatternLayout;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.springframework.util.LinkedMultiValueMap;
 
 import lombok.extern.log4j.Log4j2;
@@ -42,7 +43,7 @@ import org.frankframework.larva.Step;
 import org.frankframework.larva.TestRunStatus;
 import org.frankframework.larva.log.LogCollector;
 import org.frankframework.larva.log.LogHandler;
-import org.frankframework.util.TimeProvider;
+import org.frankframework.logging.IbisPatternLayout;
 import org.frankframework.util.XmlEncodingUtils;
 
 /**
@@ -85,10 +86,7 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHan
 	public void startTestSuiteExecution(TestRunStatus testRunStatus) {
 		printHtmlForm(testRunStatus);
 		logCollector = LogCollector.newBuilder()
-				.setLayout(PatternLayout.newBuilder()
-						.setDisableAnsi(true)
-						.setPattern("%d{HH:mm:ss,SSS} [%t] %level [%logger{36}] %msg %xEx")
-						.build())
+				.setLayout(IbisPatternLayout.createLayout("%d{HH:mm:ss,SSS} [%t] %level [%logger{36}] %msg %xEx", LoggerContext.getContext(false).getConfiguration(), StandardCharsets.UTF_8, true, true, true))
 				.logHander(this)
 				.build();
 	}
@@ -99,7 +97,7 @@ public class HtmlScenarioOutputRenderer implements TestExecutionObserver, LogHan
 			return;
 		}
 		synchronized (logLines) {
-			logLines.add(currentStep, new LogLine(currentStep, logLineSupplier.get(), logEvent.getThreadName(), logEvent.getLoggerName(), logEvent.getLevel(), TimeProvider.nowAsMillis()));
+			logLines.add(currentStep, new LogLine(currentStep, logLineSupplier.get(), logEvent.getThreadName(), logEvent.getLoggerName(), logEvent.getLevel(), logEvent.getInstant().getEpochMillisecond()));
 		}
 	}
 
