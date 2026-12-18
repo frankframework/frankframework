@@ -1183,7 +1183,7 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 			} else {
 				try {
 					Message message;
-					if (!session.get(PipeLineSession.MANUAL_RETRY_KEY, false)) {
+					if (!session.get(PipeLineSession.MANUAL_RETRY_KEY, false) || getListener() instanceof IHasProcessState<?>) {
 						message = getListener().extractMessage(rawMessageWrapper, session);
 					} else {
 						message = Message.asMessage(rawMessageWrapper.getRawMessage());
