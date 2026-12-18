@@ -16,11 +16,8 @@
 package org.frankframework.util;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Properties;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.io.FilenameUtils;
@@ -130,27 +127,6 @@ public final class AppConstants extends PropertyLoader {
 	}
 
 	/**
-	 * Returns the names of all properties this instance can resolve. Besides the properties it holds itself,
-	 * those are the system properties and the environment variables, since {@link #getProperty(String)}
-	 * resolves a name from those too.
-	 */
-	@Override
-	public Set<String> stringPropertyNames() {
-		Set<String> names = new HashSet<>(ownStringPropertyNames());
-		try {
-			names.addAll(System.getProperties().stringPropertyNames());
-			names.addAll(System.getenv().keySet());
-		} catch (SecurityException e) {
-			LOG.warn("unable to list the names of the system properties and environment variables", e);
-		}
-		return Collections.unmodifiableSet(names);
-	}
-
-	private Set<String> ownStringPropertyNames() {
-		return super.stringPropertyNames();
-	}
-
-	/**
 	 * Returns a list of {@link AppConstants#getInstance() AppConstants} which names begin with the keyBase
 	 */
 	public static Properties getAppConstants(String keyBase) {
@@ -175,8 +151,7 @@ public final class AppConstants extends PropertyLoader {
 		}
 
 		Properties filteredProperties = new Properties();
-		// Only the names held by the instance itself: the two arguments decide whether the other sources take part.
-		for (String key : constants.ownStringPropertyNames()) {
+		for (String key : constants.stringPropertyNames()) {
 			if (key.startsWith(propertyPrefix)) {
 				filteredProperties.put(key, Objects.requireNonNull(constants.getResolvedProperty(key)));
 			}
