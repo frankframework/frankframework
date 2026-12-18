@@ -20,6 +20,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.frankframework.pipes.FixedForwardPipe;
 import org.frankframework.stream.Message;
 
+/**
+ * Abstract base implementation of interface {@link IWrapperPipe}, implementing common properties and overriding {@link org.frankframework.pipes.AbstractPipe#skipPipe(Message, PipeLineSession)}
+ * to apply the logic for {@code onlyIfValue} / {@code unlessValue}.
+ */
 public abstract class AbstractWrapperPipe extends FixedForwardPipe implements IWrapperPipe {
 	private String onlyIfValue;
 	private String unlessValue;
