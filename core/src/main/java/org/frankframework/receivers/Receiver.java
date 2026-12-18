@@ -1145,7 +1145,12 @@ public class Receiver<M> extends TransactionAttributes implements ManagableLifec
 			return updateMessageId(msgWrapper, session);
 		} else {
 			try {
-				Message message = getListener().extractMessage(rawMessageWrapper, session);
+				Message message;
+				if (!session.get(PipeLineSession.MANUAL_RETRY_KEY, false) || getListener() instanceof IHasProcessState<?>) {
+					message = getListener().extractMessage(rawMessageWrapper, session);
+				} else {
+					message = Message.asMessage(rawMessageWrapper.getRawMessage());
+				}
 				return updateMessageId(new MessageWrapper<>(rawMessageWrapper, message), session);
 			} catch (ListenerException e) {
 				throw e;
