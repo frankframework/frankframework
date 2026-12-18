@@ -143,11 +143,25 @@ textarea
 	padding: 10px;
 }
 
+.logs
+{
+	margin-top: 20px;
+	background-color: #EDECEB;
+	border: 1px solid #ccc;
+	padding: 10px;
+}
+
 .even
 { }
 
 .odd
 { }
+
+th, td
+{
+	text-align: start;
+	vertical-align: top;
+}
 
 #flashcopier embed
 { height: 0; width: 0; }

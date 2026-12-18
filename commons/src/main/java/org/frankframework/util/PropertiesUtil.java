@@ -17,6 +17,7 @@ package org.frankframework.util;
 
 import java.util.Properties;
 
+import org.apache.commons.lang3.Strings;
 import org.jspecify.annotations.NullMarked;
 
 import lombok.experimental.UtilityClass;
@@ -45,7 +46,7 @@ public class PropertiesUtil {
 	 * @return New {@link Properties} instance with only the filtered properties, the {@code keyBase} prefix removed.
 	 */
 	public static Properties getSubProperties(Properties properties, String keyBase) {
-		final String propertyPrefix = keyBase + (!keyBase.endsWith(".") ? "." : "");
+		final String propertyPrefix = Strings.CS.appendIfMissing(keyBase, ".");
 		int prefixLength = propertyPrefix.length();
 		return properties.stringPropertyNames().stream()
 				.filter(key -> key.startsWith(propertyPrefix))

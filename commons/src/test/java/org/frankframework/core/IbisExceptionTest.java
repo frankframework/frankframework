@@ -1,6 +1,7 @@
 package org.frankframework.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -13,6 +14,7 @@ import javax.xml.transform.TransformerException;
 import jakarta.jms.JMSException;
 import jakarta.mail.internet.AddressException;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -27,7 +29,7 @@ import oracle.jdbc.xa.OracleXAException;
 public class IbisExceptionTest {
 
 	@Test
-	public void twoNestedExceptionsWithDifferentMessages() {
+	void twoNestedExceptionsWithDifferentMessages() {
 		IbisExceptionSubClass exception = new IbisExceptionSubClass("Some text here", new NullPointerException("some other text here"));
 		String result = exception.getMessage();
 
@@ -35,7 +37,7 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void twoNestedExceptionsWithTheSameMessage() {
+	void twoNestedExceptionsWithTheSameMessage() {
 		IbisExceptionSubClass exception = new IbisExceptionSubClass(new NullPointerException("Some other text here"));
 		String result = exception.getMessage();
 
@@ -43,32 +45,39 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void testRecursiveExceptionMessageSearch() {
+	void testRecursiveExceptionMessageSearch() {
 		String msg1 = "Pipe [StubbedSender] msgId [Test Tool correlation id] exceptionOnResult [[error]]";
 		IbisException exception1 = new IbisException(msg1);
+		assertEquals(msg1, exception1.getMessage());
+
 		String msg2 = "Pipe [StubbedSender] msgId [Test Tool correlation id] caught exception: " + exception1.getMessage();
 		IbisException exception2 = new IbisException(msg2, exception1);
+		assertEquals(msg2, exception2.getMessage());
+
 		String msg3 = "IbisLocalSender [CallAdapter-sender] exception calling JavaListener [TestErrorAdapter_Stub]: " + exception2.getMessage();
 		IbisException exception3 = new IbisException(msg3, exception2);
+		assertEquals(msg3, exception3.getMessage());
+
 		String msg4 = "Pipe [CallAdapter] msgId [Test Tool correlation id] caught exception: " + exception3.getMessage();
 		IbisException exception4 = new IbisException(msg4, exception3);
+		assertEquals(msg4, exception4.getMessage());
+
 		String msg5 = "IbisLocalSender [CallAdapter-sender] exception calling JavaListener [NestedAdapter_04]: " + exception4.getMessage();
 		IbisException exception5 = new IbisException(msg5, exception4);
-		String result = exception5.getMessage();
-
-		assertEquals(msg5, result);
+		assertEquals(msg5, exception5.getMessage());
 	}
 
 	@Test
-	public void noMessageInException() {
+	void noMessageInException() {
 		IbisException exception = new IbisException(new IbisException(""));
 		String result = exception.getMessage();
 
+		assertNotNull(result);
 		assertTrue(result.contains("no message in exception: org.frankframework.core.IbisException"));
 	}
 
 	@Test
-	public void exceptionWithSpecificDetailsEmpty() {
+	void exceptionWithSpecificDetailsEmpty() {
 		IbisException exception = new IbisException(new AddressException("some text"));
 		String result = exception.getMessage();
 
@@ -76,7 +85,7 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void exceptionWithSpecificDetails() {
+	void exceptionWithSpecificDetails() {
 		IbisException exception = new IbisException(new AddressException("test", "ref", 14));
 		String result = exception.getMessage();
 
@@ -95,7 +104,7 @@ public class IbisExceptionTest {
 
 	@ParameterizedTest
 	@MethodSource("sqlExceptions")
-	public void sqlExceptions(String expectedMessage, SQLException cause) {
+	void sqlExceptions(String expectedMessage, SQLException cause) {
 		SQLException nextException = new SQLException("spice it up with a suppressed message");
 		cause.setNextException(nextException); // This should be picked up by the 'ExceptionUtils.getCause(t)'
 		// Arrange
@@ -118,7 +127,7 @@ public class IbisExceptionTest {
 
 	@ParameterizedTest
 	@MethodSource("oracleXaExceptions")
-	public void sqlExceptions(String expectedMessage, OracleXAException cause) {
+	void sqlExceptions(String expectedMessage, OracleXAException cause) {
 		// Arrange
 		IbisException exception = new IbisException("text", cause);
 
@@ -130,7 +139,7 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void sqlExceptionWithSpecificDetailsAsTheMessageOfInnerException() {
+	void sqlExceptionWithSpecificDetailsAsTheMessageOfInnerException() {
 		IbisException exception = new IbisException("SQLState1 [state1]", new SQLException("reason", "state", new IbisException("SQLState2 [state2]")));
 		String result = exception.getMessage();
 
@@ -138,8 +147,8 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void testRecursiveExceptionMessageSearchUseToString() {
-		String rootMessage = "rootmsg";
+	void testRecursiveExceptionMessageSearchUseToString() {
+		String rootMessage = "root msg";
 		Exception rootException = new AddressException(rootMessage);
 		String message2 = rootException.toString();
 		Exception exception2 = new IbisException(message2, rootException);
@@ -150,8 +159,8 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void testRecursiveExceptionMessageSearchUseToStringShort() {
-		String rootMessage = "rootmsg";
+	void testRecursiveExceptionMessageSearchUseToStringShort() {
+		String rootMessage = "root msg";
 		Exception rootException = new AddressException(rootMessage);
 		String message2 = rootException.toString();
 		Exception exception2 = new IbisException(message2, rootException);
@@ -161,11 +170,11 @@ public class IbisExceptionTest {
 	}
 
 	@Test
-	public void testJmsException() {
+	void testJmsException() {
 		IOException root = new IOException("rootMsg");
-		JMSException jmse = new JMSException("reason", "errorCode");
-		jmse.setLinkedException(root); // This should be picked up by the 'ExceptionUtils.getCause(t)'
-		Exception ibisException = new IbisException("wrapper", jmse);
+		JMSException jmsException = new JMSException("reason", "errorCode");
+		jmsException.setLinkedException(root); // This should be picked up by the 'ExceptionUtils.getCause(t)'
+		Exception ibisException = new IbisException("wrapper", jmsException);
 
 		String result = ibisException.getMessage();
 
@@ -183,7 +192,7 @@ public class IbisExceptionTest {
 
 	@ParameterizedTest
 	@MethodSource("differentLocators")
-	public void testSAXParseException(String expectedMessage, Locator locator) {
+	void testSAXParseException(String expectedMessage, Locator locator) {
 		// Arrange
 		IOException root = new IOException("spice it up with a suppressed message");
 		SAXParseException saxException = new SAXParseException("reason", locator);
@@ -209,7 +218,7 @@ public class IbisExceptionTest {
 
 	@ParameterizedTest
 	@MethodSource("differentSourceLocators")
-	public void testTransformerException(String expectedMessage, SourceLocator locator) {
+	void testTransformerException(String expectedMessage, SourceLocator locator) {
 		// Arrange
 		IOException root = new IOException("spice it up with a suppressed message");
 		TransformerException saxException = new TransformerException("reason", locator);
@@ -224,19 +233,19 @@ public class IbisExceptionTest {
 	}
 
 	private static class IbisExceptionSubClass extends IbisException {
-		public IbisExceptionSubClass(Throwable t) {
+		private IbisExceptionSubClass(Throwable t) {
 			this("", t);
 		}
 
-		public IbisExceptionSubClass(String errMsg, Throwable t) {
+		private IbisExceptionSubClass(String errMsg, Throwable t) {
 			super("prefix" + errMsg, t);
 		}
 	}
 
 	@AllArgsConstructor
 	private static class TestLocator implements Locator, SourceLocator {
-		@Getter String publicId;
-		@Getter String systemId;
+		@Nullable @Getter String publicId;
+		@Nullable @Getter String systemId;
 		@Getter int lineNumber;
 		@Getter int columnNumber;
 	}

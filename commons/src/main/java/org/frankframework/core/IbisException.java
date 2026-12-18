@@ -15,15 +15,19 @@
 */
 package org.frankframework.core;
 
+import java.lang.reflect.Method;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import javax.xml.transform.SourceLocator;
 import javax.xml.transform.TransformerException;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.commons.lang3.reflect.MethodUtils;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.xml.sax.SAXParseException;
@@ -38,6 +42,20 @@ import org.frankframework.util.StringUtil;
  */
 @NullMarked
 public class IbisException extends Exception {
+	private static final String[] CAUSE_METHOD_NAMES = {
+			"getCause",
+			"getNextException",
+			"getTargetException",
+			"getException",
+			"getSourceException",
+			"getRootCause",
+			"getCausedByException",
+			"getNested",
+			"getLinkedException",
+			"getNestedException",
+			"getLinkedCause",
+			"getThrowable",
+	};
 
 	// Traverses the stack, filters out certain classes and aggregates messages.
 	@Nullable private final String expandedMessage;
@@ -72,22 +90,22 @@ public class IbisException extends Exception {
 			case "org.xml.sax.SAXParseException" -> getSAXLocatorInformation((SAXParseException) t);
 			case "javax.xml.transform.TransformerException" -> getTransformerLocatorInformation((TransformerException) t);
 			case "java.sql.SQLException" -> {
-				SQLException sqle = (SQLException) t;
-				int errorCode = sqle.getErrorCode();
-				String sqlState = sqle.getSQLState();
+				SQLException sqlException = (SQLException) t;
 				String result = null;
+				int errorCode = sqlException.getErrorCode();
 				if (errorCode != 0) {
-					result = StringUtil.concatStrings("errorCode [" + errorCode + "]", ", ", result);
+					result = "errorCode [" + errorCode + "]";
 				}
+				String sqlState = sqlException.getSQLState();
 				if (StringUtils.isNotEmpty(sqlState)) {
 					result = StringUtil.concatStrings("SQLState [" + sqlState + "]", ", ", result);
 				}
 				yield result;
 			}
 			case "oracle.jdbc.xa.OracleXAException" -> {
-				oracle.jdbc.xa.OracleXAException oxae = (oracle.jdbc.xa.OracleXAException) t;
-				int xaError = oxae.getXAError();
-				yield xaError != 0 ? "xaError [" + xaError + "] xaErrorMessage [" + oracle.jdbc.xa.OracleXAException.getXAErrorMessage(xaError) + "]" : null;
+				oracle.jdbc.xa.OracleXAException oracleXAException = (oracle.jdbc.xa.OracleXAException) t;
+				int xaError = oracleXAException.getXAError();
+				yield xaError == 0 ? null : "xaError [" + xaError + "] xaErrorMessage [" + oracle.jdbc.xa.OracleXAException.getXAErrorMessage(xaError) + "]";
 			}
 			case null, default -> null;
 		};
@@ -127,12 +145,12 @@ public class IbisException extends Exception {
 		return expandMessage(msg, e, IbisException.class::isInstance);
 	}
 
-	public static String expandMessage(@Nullable String msg, Throwable e, ExcludeClassInfoExceptionFilter filter) {
+	public static String expandMessage(@Nullable String msg, Throwable e, Predicate<Throwable> filter) {
 		String result = null;
 		List<@Nullable String> msgChain = getMessages(e, msg);
 		Throwable t = e;
 		for (String message : msgChain) {
-			String exceptionType = (t == null || filter.accept(t)) ? "" : "(" + ClassUtils.classNameOf(t) + ")";
+			String exceptionType = (t == null || filter.test(t)) ? "" : "(" + ClassUtils.classNameOf(t) + ")";
 			message = StringUtil.concatStrings(exceptionType, " ", message);
 			result = StringUtil.concatStrings(result, ": ", message);
 			t = getCause(t);
@@ -151,33 +169,60 @@ public class IbisException extends Exception {
 	 * {@code Throwable} object. This will pick up most wrapping exceptions,
 	 * including those from JDK 1.4.
 	 *
-	 * <p>The default list searched for are:</p>
-	 * <ul>
-	 *  <li>{@code getCause()}</li>
-	 *  <li>{@code getNextException()}</li>
-	 *  <li>{@code getTargetException()}</li>
-	 *  <li>{@code getException()}</li>
-	 *  <li>{@code getSourceException()}</li>
-	 *  <li>{@code getRootCause()}</li>
-	 *  <li>{@code getCausedByException()}</li>
-	 *  <li>{@code getNested()}</li>
-	 *  <li>{@code getLinkedException()}</li>
-	 *  <li>{@code getNestedException()}</li>
-	 *  <li>{@code getLinkedCause()}</li>
-	 *  <li>{@code getThrowable()}</li>
-	 * </ul>
+	 * <p>The default list searched for are {@link #CAUSE_METHOD_NAMES}.
 	 *
 	 * <p>If none of the above is found, returns {@code null}.</p>
 	 */
 	@Nullable
 	private static Throwable getCause(@Nullable Throwable t) {
-		Throwable cause = ExceptionUtils.getCause(t);
-		if ((cause == null || cause == t) && t != null && t.getSuppressed().length > 0) {
+		Throwable cause = getRootCause(t);
+		if ((cause == null || cause.equals(t)) && t != null && t.getSuppressed().length > 0) {
 			return t.getSuppressed()[0];
 		}
 		return cause;
 	}
 
+	@Nullable
+	private static Throwable getRootCause(@Nullable Throwable throwable) {
+		if (throwable == null) {
+			return null;
+		}
+
+		final Throwable cause = throwable.getCause();
+		if (cause != null) {
+			return cause;
+		}
+
+		return Stream.of(CAUSE_METHOD_NAMES)
+				.map(m -> getCauseUsingMethodName(throwable, m))
+				.filter(Objects::nonNull)
+				.findFirst()
+				.orElse(null);
+	}
+
+	/**
+	 * Gets a {@link Throwable} by method name, used to be part of Commons lang 3: ExceptionUtils.getCause
+	 *
+	 * @param throwable  The exception to examine.
+	 * @param methodName  The name of the method to find and invoke.
+	 * @return The wrapped exception, or {@code null} if not found.
+	 */
+	@Nullable
+	private static Throwable getCauseUsingMethodName(final Throwable throwable, @Nullable final String methodName) {
+		if (methodName != null) {
+			final Method method = MethodUtils.getMethodObject(throwable.getClass(), methodName);
+			if (method != null && Throwable.class.isAssignableFrom(method.getReturnType())) {
+				try {
+					return (Throwable) method.invoke(throwable);
+				} catch (final ReflectiveOperationException ignored) {
+					// exception ignored
+				}
+			}
+		}
+		return null;
+	}
+
+	@SuppressWarnings("java:S3776") // Suppress method complexity
 	public static List<@Nullable String> getMessages(Throwable t, @Nullable String message) {
 		Throwable cause = getCause(t);
 		List<@Nullable String> result;
@@ -227,10 +272,5 @@ public class IbisException extends Exception {
 	@Override
 	public @Nullable String getMessage() {
 		return expandedMessage;
-	}
-
-	@FunctionalInterface
-	public interface ExcludeClassInfoExceptionFilter {
-		boolean accept(Throwable t);
 	}
 }

@@ -55,12 +55,13 @@ class KubernetesNamedSecretProviderTest {
 		dataA.put("authdatabase.username", encode("dbUser"));
 		dataA.put("authdatabase.password", encode("dbPass"));
 		dataA.put("authqueue.token", encode("queueToken"));
-		dataA.put("standalonekey", encode("ignored"));
+		dataA.put("standalonekey", encode("fakePassword"));
 		Secret secretA = buildSecret(SECRET_A, dataA);
 
 		Map<String, String> dataB = new HashMap<>();
 		dataB.put("authservice.username", encode("svcUser"));
 		dataB.put("authservice.password", encode("svcPass"));
+		dataB.put("exists-but-never-called", encode("error"));
 		Secret secretB = buildSecret(SECRET_B, dataB);
 
 		MixedOperation secretsOp = mock(MixedOperation.class);
@@ -94,12 +95,31 @@ class KubernetesNamedSecretProviderTest {
 	}
 
 	@Test
-	void testGetConfiguredAliasesDiscoversAcrossSecrets() {
+	void testGetConfiguredAliasesDiscoversAcrossSecrets() throws IOException {
+		// Invoke so it's cached
+		ISecret secret1 = provider.getSecret(CredentialAlias.parse("authdatabase"));
+		assertNotNull(secret1);
+		assertEquals("dbUser", secret1.getField("username"));
+		assertEquals("dbPass", secret1.getField("password"));
+
+		ISecret secret2 = provider.getSecret(CredentialAlias.parse("authqueue{test}"));
+		assertNotNull(secret2);
+		assertThrows(NoSuchElementException.class, () -> secret2.getField("username"));
+		assertThrows(NoSuchElementException.class, () -> secret2.getField("password"));
+		assertEquals("queueToken", secret2.getField("token"));
+
+		ISecret secret3 = provider.getSecret(CredentialAlias.parse("standalonekey"));
+		assertNotNull(secret3);
+		assertThrows(NoSuchElementException.class, () -> secret3.getField("username"));
+		assertEquals("fakePassword", secret3.getField(""));
+
 		Collection<String> aliases = provider.getConfiguredAliases();
+		// Not called thus not found
+		assertFalse(aliases.contains("exists-but-never-called"));
+
+		// Should contain the aliases as the secret has been used (invoked)
 		assertTrue(aliases.contains("authdatabase"));
 		assertTrue(aliases.contains("authqueue"));
-		assertTrue(aliases.contains("authservice"));
-		assertFalse(aliases.contains("standalonekey"), "keys without a dot should not be treated as aliases");
 	}
 
 	@Test
@@ -121,12 +141,12 @@ class KubernetesNamedSecretProviderTest {
 	}
 
 	@Test
-	void testGetFieldReturnsNullForMissingField() throws IOException {
+	void testGetFieldReturnsExceptionWhenNotFound() throws IOException {
 		CredentialAlias alias = CredentialAlias.parse("authqueue");
 		assertNotNull(alias);
 		ISecret credential = provider.getSecret(alias);
 		assertEquals("queueToken", credential.getField("token"));
-		assertNull(credential.getField("username"), "field not present for this prefix should be null");
+		assertThrows(NoSuchElementException.class, () -> credential.getField("username"), "field not present for this prefix should be null");
 	}
 
 	@Test

@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,14 +38,12 @@ import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.parameters.IParameter;
 import org.frankframework.stream.Message;
-import org.frankframework.util.LogUtil;
 
 /**
  * Interface between the AOP config and the Ladybug. Takes care of boilerplate code such as report name, checkpoint names, pipe descriptions.
  */
 @Log4j2
 public class LadybugReportGenerator implements InitializingBean {
-	private static final Logger APPLICATION_LOG = LogUtil.getLogger("APPLICATION");
 
 	private static final String REPORT_PIPELINE_PREFIX = "Pipeline ";
 	private static final String REPORT_PARAMETER_PREFIX = "Parameter ";
@@ -59,14 +56,15 @@ public class LadybugReportGenerator implements InitializingBean {
 	@Autowired
 	public void setTestTool(TestTool testTool) {
 		this.testTool = testTool;
-		log.info("configuring TestTool on LadybugReportGenerator [{}]", testTool);
+		log.info("configuring TestTool [{}] on LadybugReportGenerator [{}]",
+				() -> org.frankframework.util.ClassUtils.toHexString(testTool),
+				() -> org.frankframework.util.ClassUtils.toHexString(this));
 	}
 
 	@Override
 	public void afterPropertiesSet() {
 		if(testTool == null || pipeDescriptionProvider == null) {
-			log.info("no TestTool or pipeDescriptionProvider found on classpath, skipping testtool wireing.");
-			APPLICATION_LOG.info("No TestTool or pipeDescriptionProvider found on classpath, skipping testtool wireing.");
+			log.warn("no TestTool or pipeDescriptionProvider found on classpath, unable to configure Ladybug");
 		}
 	}
 
@@ -81,16 +79,25 @@ public class LadybugReportGenerator implements InitializingBean {
 		return REPORT_PIPELINE_PREFIX + configName + "/" + adapterName;
 	}
 
+	/**
+	 * Extracts the message-context from the input, if it is a {@link Message}.
+	 * If not, returns an empty map. Null values are filtered out.
+	 */
 	@NonNull
 	private Map<String, Object> extractMessageContext(Object input) {
-		if (input instanceof Message message) {
+		if (!(input instanceof Message message)) {
+			return Collections.emptyMap();
+		}
+
+		try {
 			return message.getContext().entrySet()
 					.stream()
 					.filter(e -> e.getValue() != null) // Filter out null values
-					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+					.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> b));
+		} catch (Exception e) {
+			log.warn("failed to extract message-context from input [{}]", input, e);
+			return Collections.emptyMap();
 		}
-
-		return Collections.emptyMap();
 	}
 
 	public Message pipelineInput(PipeLine pipeLine, String correlationId, Message input) {

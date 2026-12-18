@@ -4,6 +4,10 @@ describe('Configurations page', () => {
     cy.wait(200); // wait for monaco editor to be loaded
   });
 
+  it('should be compliant with accessibility standards', () => {
+    cy.getCompliance('Configurations').assertCompliance();
+  });
+
   it('should have monaco-editor loaded in with readonly', () => {
     cy.get('[data-cy="configurations__editor"] .monaco-editor.no-user-select').should('exist');
   });
