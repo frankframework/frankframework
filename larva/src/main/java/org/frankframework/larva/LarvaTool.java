@@ -153,33 +153,35 @@ public class LarvaTool {
 		log.debug("Read scenarios from directory '" + StringEscapeUtils.escapeJava(currentScenariosRootDirectory) + "'");
 		testRunStatus.readScenarioFiles(scenarioLoader);
 
-		testExecutionObserver.startTestSuiteExecution(testRunStatus);
+		try {
+			testExecutionObserver.startTestSuiteExecution(testRunStatus);
 
-		if (execute == null) {
-			return testRunStatus;
+			if (execute == null) {
+				return testRunStatus;
+			}
+
+			List<Scenario> scenarioFiles = testRunStatus.getScenariosToRun(execute);
+			if (scenarioFiles.isEmpty()) {
+				errorMessage("No scenarios found");
+			}
+
+			log.debug("Initialize statistics variables");
+			long startTime = System.currentTimeMillis();
+			log.debug("Execute scenario('s)");
+			ScenarioRunner scenarioRunner = createScenarioRunner(testExecutionObserver, testRunStatus);
+			// If only one scenario is executed, do not use multithreading, because they mostly use the same resources
+			if (scenarioFiles.size() == 1) {
+				scenarioRunner.setMultipleThreads(false);
+			}
+			scenarioRunner.runScenarios(scenarioFiles, currentScenariosRootDirectory);
+			flushOutput();
+
+			long executionTime = System.currentTimeMillis() - startTime;
+			printScenarioExecutionStatistics(testExecutionObserver, testRunStatus, executionTime);
+		} finally {
+			testExecutionObserver.endTestSuiteExecution(testRunStatus);
+			CleanerProvider.logLeakStatistics();
 		}
-
-		List<Scenario> scenarioFiles = testRunStatus.getScenariosToRun(execute);
-		if (scenarioFiles.isEmpty()) {
-			errorMessage("No scenarios found");
-		}
-
-		log.debug("Initialize statistics variables");
-		long startTime = System.currentTimeMillis();
-		log.debug("Execute scenario('s)");
-		ScenarioRunner scenarioRunner = createScenarioRunner(testExecutionObserver, testRunStatus);
-		// If only one scenario is executed, do not use multithreading, because they mostly use the same resources
-		if (scenarioFiles.size() == 1) {
-			scenarioRunner.setMultipleThreads(false);
-		}
-		scenarioRunner.runScenarios(scenarioFiles, currentScenariosRootDirectory);
-		flushOutput();
-
-		long executionTime = System.currentTimeMillis() - startTime;
-		printScenarioExecutionStatistics(testExecutionObserver, testRunStatus, executionTime);
-
-		testExecutionObserver.endTestSuiteExecution(testRunStatus);
-		CleanerProvider.logLeakStatistics();
 
 		return testRunStatus;
 	}

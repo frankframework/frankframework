@@ -26,6 +26,8 @@ import java.util.function.ToIntFunction;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import lombok.experimental.UtilityClass;
+
 import org.frankframework.doc.DocumentedEnum;
 
 /**
@@ -34,11 +36,8 @@ import org.frankframework.doc.DocumentedEnum;
  * @author Niels Meijer
  */
 @NullMarked
+@UtilityClass
 public class EnumUtils {
-
-	private EnumUtils() {
-		throw new IllegalStateException("Don't constuct utility class");
-	}
 
 	public static <E extends Enum<E>> E parse(Class<E> enumClass, String value) throws IllegalArgumentException {
 		return parse(enumClass, value, false);
@@ -77,10 +76,10 @@ public class EnumUtils {
 		return parseNormal(enumClass, fieldName, value);
 	}
 
-	protected static <E extends Enum<E>> E parseNormal(Class<E> enumClass, @Nullable String fieldName, String value) throws IllegalArgumentException {
+	static <E extends Enum<E>> E parseNormal(Class<E> enumClass, @Nullable String fieldName, String value) throws IllegalArgumentException {
 		E result = parseIgnoreCase(enumClass, value);
 		if (result == null) {
-			throw new IllegalArgumentException((fieldName != null ? "cannot set field [" + fieldName + "] to " : "") + "unparsable value [" + value + "]. Must be one of " + getEnumList(enumClass));
+			throw createIllegalArgumentException(fieldName, value, getEnumList(enumClass));
 		}
 		return result;
 	}
@@ -88,7 +87,7 @@ public class EnumUtils {
 	/**
 	 * Solely for DocumentedEnums !
 	 */
-	protected static <E extends Enum<E>> E parseDocumented(Class<E> enumClass, @Nullable String fieldName, String value) {
+	static <E extends Enum<E>> E parseDocumented(Class<E> enumClass, @Nullable String fieldName, String value) {
 		return parseFromField(enumClass, fieldName, value, e -> ((DocumentedEnum) e).getLabel());
 	}
 
@@ -101,7 +100,7 @@ public class EnumUtils {
 			}
 			fieldValues.add(fieldValue);
 		}
-		throw new IllegalArgumentException((fieldName != null ? "cannot set field [" + fieldName + "] to " : "") + "unparsable value [" + value + "]. Must be one of " + fieldValues);
+		throw createIllegalArgumentException(fieldName, value, fieldValues);
 	}
 
 	public static <E extends Enum<E>> E parseFromField(Class<E> enumClass, @Nullable String fieldName, int value, ToIntFunction<E> field) {
@@ -113,7 +112,11 @@ public class EnumUtils {
 			}
 			fieldValues.add(fieldValue);
 		}
-		throw new IllegalArgumentException((fieldName != null ? "cannot set field [" + fieldName + "] to " : "") + "unparsable value [" + value + "]. Must be one of " + fieldValues);
+		throw createIllegalArgumentException(fieldName, value, fieldValues);
+	}
+
+	private static IllegalArgumentException createIllegalArgumentException(@Nullable String fieldName, Object value, List<?> fieldValues) {
+		return new IllegalArgumentException((fieldName != null ? "cannot set field [" + fieldName + "] to " : "") + "unparsable value [" + value + "]. Must be one of " + fieldValues);
 	}
 
 	public static <E extends Enum<E>> List<E> getEnumList(final Class<E> enumClass) {

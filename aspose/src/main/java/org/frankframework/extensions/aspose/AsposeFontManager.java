@@ -166,8 +166,14 @@ public class AsposeFontManager {
 	}
 
 	private void loadFonts() {
+		String[] filenames = fontDirectory.list();
+		if (filenames == null) {
+			log.warn("unable to list files in font directory [{}]", fontDirectory::getAbsolutePath);
+			return;
+		}
+
 		List<Font> fonts = Arrays.asList(ge.getAllFonts());
-		for (String filename : fontDirectory.list()) {
+		for (String filename : filenames) {
 			File fontFile = new File(fontDirectory, filename);
 
 			Font newFont = createFont(fontFile);

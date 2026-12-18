@@ -5,8 +5,9 @@
 	<xsl:param name="disableValidators"/>
 	<!--
 		This XSLT adjusts the Frank!Framework configuration as follows:
-		- disable all receiver elements, except those with childs JdbcQueryListener, DirectoryListener, JavaListener, WebServiceListener and RestListener
-		- add a default receiver (name="testtool-[adapter name]") with a child JavaListener (serviceName="testtool-[adapter name]") to each adapter (and copy all attributes (except transactionAttribute=Mandatory, this is replaced with Required), errorStorage and messageLog from disabled receiver when present)
+		- disable all receiver elements, except those with a child JdbcQueryListener, JdbcTableListener, DirectoryListener, JavaListener, WebServiceListener, RestListener, MessageStoreListener, ApiListener or FrankListener
+		- add, next to each receiver, a stub receiver (name="testtool-[adapter name]-[n]") with a child JavaListener (serviceName="testtool-[adapter name]-[n]"), where n is the position of the receiver within the adapter (copy all attributes (except transactionAttribute=Mandatory, this is replaced with Required), errorStorage and messageLog from the original receiver when present). No stub receiver is added for receivers with a child FrankListener
+		- add a default receiver (name="testtool-[adapter name]") with a child JavaListener (serviceName="testtool-[adapter name]") to each adapter (copy all attributes (except transactionAttribute=Mandatory, this is replaced with Required), errorStorage and messageLog from the first receiver of the adapter when present)
 		- disable all listener elements which have a parent pipe
 		- stub all sender elements, which have a parent pipe, by an IbisJavaSender (serviceName="testtool-[pipe name]"), except the ResultSet2FileSender, DirectQuerySender, FixedQuerySender, XmlQuerySender, DelaySender, EchoSender, IbisLocalSender, LogSender, ParallelSenders, SenderSeries, SenderWrapper, XsltSender, CommandSender, FixedResultSender, FileSender, JavascriptSender, MessageStoreSender and ZipWriterSender
 		- disable all elements sapSystems
@@ -38,7 +39,7 @@
 		</xsl:element>
 	</xsl:template>
 
-	<!-- All receivers are disabled except those with listeners in the list below -->
+	<!-- Receivers with a listener in the list below are kept, and a stub receiver is added next to them -->
 	<xsl:template match="receiver[listener[@className='org.frankframework.jdbc.JdbcQueryListener'
 										or @className='org.frankframework.jdbc.JdbcTableListener'
 										or @className='org.frankframework.receivers.DirectoryListener'
@@ -51,6 +52,12 @@
 		<xsl:call-template name="stubReceiver"/>
 	</xsl:template>
 
+	<!-- Receivers with a FrankListener are kept as-is, no stub receiver is added for them -->
+	<xsl:template match="receiver[listener[@className='org.frankframework.receivers.FrankListener']]">
+		<xsl:call-template name="copy" />
+	</xsl:template>
+
+	<!-- All other receivers are disabled, and a stub receiver is added in their place -->
 	<xsl:template match="receiver">
 		<xsl:call-template name="disable" />
 		<xsl:call-template name="stubReceiver"/>

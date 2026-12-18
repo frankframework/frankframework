@@ -275,14 +275,14 @@ public class XmlEncodingUtils {
 	 */
 	@Nullable
 	public static String readXml(InputStream inputStream, String defaultCharset) throws IOException {
-		BOMInputStream bOMInputStream = new BOMInputStream(inputStream, ByteOrderMark.UTF_8, ByteOrderMark.UTF_16LE, ByteOrderMark.UTF_16BE);
+		BOMInputStream bOMInputStream = StreamUtil.getBomDetectingInputStream(inputStream);
 		ByteOrderMark bom = bOMInputStream.getBOM();
 		String charsetName = bom == null ? defaultCharset : bom.getCharsetName();
 		return readXml(StreamUtil.streamToBytes(bOMInputStream), charsetName);
 	}
 
 	@Nullable
-	public static String readXml(byte[] source, String defaultEncoding) throws UnsupportedEncodingException {
+	public static String readXml(byte[] source, @Nullable String defaultEncoding) throws UnsupportedEncodingException {
 		String charset = StringUtils.isEmpty(defaultEncoding) ? StreamUtil.DEFAULT_INPUT_STREAM_ENCODING : defaultEncoding;
 		int length = source.length;
 

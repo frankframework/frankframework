@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * A Servlet registration wrapper to register {@link jakarta.servlet.Servlet}s in a Servlet 3.0+
- * container. Similar to the {@link ServletContext#addServlet(String, Class)}
+ * container. Similar to the {@link ServletContext#addServlet(String, Class)
  * registration} features provided by {@link ServletContext} but with a friendly design allowing
  * users to change servlet settings before they are initialized by the {@link ServletContextListener} (starting the application).
  * <p>
@@ -37,10 +37,10 @@ import org.springframework.stereotype.Component;
  *
  * @author Niels Meijer
  */
-@SuppressWarnings("MutablePublicArray")
+@SuppressWarnings({"MutablePublicArray", "java:S2386", "java:S1192"}) // Allow static roles + IbisTester occurs 3 times
 public interface DynamicRegistration {
 
-	String[] ALL_IBIS_ROLES = {"IbisWebService", "IbisObserver", "IbisDataAdmin", "IbisAdmin","IbisTester"};
+	String[] ALL_IBIS_ROLES = {"IbisWebService", "IbisObserver", "IbisDataAdmin", "IbisAdmin", "IbisTester"};
 	String[] ALL_IBIS_USER_ROLES = {"IbisObserver", "IbisDataAdmin","IbisAdmin", "IbisTester"};
 	String[] IBIS_FULL_SERVICE_ACCESS_ROLES = {"IbisWebService", "IbisTester"};
 

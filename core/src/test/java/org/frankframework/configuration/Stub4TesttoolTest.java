@@ -58,6 +58,12 @@ public class Stub4TesttoolTest {
 	}
 
 	@Test
+	public void stub4testtoolFrankListener() throws Exception {
+		String directory = STUB4TESTTOOL_DIRECTORY + "/FrankListener";
+		stub4testtoolTest(directory, false);
+	}
+
+	@Test
 	public void stub4testtoolJdbcQueryListener() throws Exception {
 		String directory = STUB4TESTTOOL_DIRECTORY + "/JdbcQueryListener";
 		stub4testtoolTest(directory, false);

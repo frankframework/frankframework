@@ -775,7 +775,7 @@ public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasK
 	 * The username attribute may be set to <code>john.doe</code><br/>
 	 * The AuthDomain attribute may be set to <code>CORPDOMAIN</code><br/>
 	 */
-	@Deprecated
+	@Deprecated(forRemoval = true, since = "7.9")
 	@ConfigurationWarning("Please use the UPN or the full sAM-AccountName instead")
 	public void setAuthDomain(String string) {
 		authDomain = string;

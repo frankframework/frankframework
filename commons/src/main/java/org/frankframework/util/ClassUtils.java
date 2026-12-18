@@ -104,9 +104,9 @@ public class ClassUtils {
 				}
 			}
 		} catch (MalformedURLException | URISyntaxException e) {
-			FileNotFoundException fnfe = new FileNotFoundException("Resource location [" + resource + "] is neither a URL not a well-formed file path");
-			fnfe.initCause(e);
-			throw fnfe;
+			FileNotFoundException exception = new FileNotFoundException("Resource location [" + resource + "] is neither a URL not a well-formed file path");
+			exception.initCause(e);
+			throw exception;
 		}
 
 		return null;
@@ -163,6 +163,7 @@ public class ClassUtils {
 	/**
 	 * Returns the ClassName or BeanName of the object without the package name AND includes a [name] suffix for a {@link HasName} bean.
 	 */
+	@SuppressWarnings("java:S1066") // Separate if statements to first validate if the class is present before loading it
 	public static String nameOf(@Nullable Object o) {
 		String head = null;
 		if (isClassPresent("org.springframework.beans.factory.NamedBean")) {
@@ -230,9 +231,11 @@ public class ClassUtils {
 		}
 	}
 
+	@SuppressWarnings("java:S135") // Loops should not contain more than a single "break" or "continue" statement
 	public static void invokeSetters(Object clazz, Properties properties) {
 		for (Method method : clazz.getClass().getMethods()) {
-			if(!(method.getName().startsWith("set") || properties.containsKey(method.getName())) || method.getParameterTypes().length != 1)
+			// Fail fast before doing string computes / map retrieval.
+			if(method.getParameterTypes().length != 1  && !(method.getName().startsWith("set") || properties.containsKey(method.getName())))
 				continue;
 
 			String setter = StringUtil.lcFirst(method.getName().substring(3));

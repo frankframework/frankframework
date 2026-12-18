@@ -57,42 +57,43 @@
                     <th title="number of messages in this slot on this date">#</th>
                   </tr>
                 </thead>
-                @for (t of result; track t.name) {
+                @for (summary of result; track summary.name) {
                   <tbody>
-                    @for (s of t.slots; track s.id; let first = $first) {
+                    @for (slots of summary.slots; track slots.id; let first = $first) {
                       <tr>
                         @if (first) {
-                          <td [title]="t.name" [attr.rowspan]="t.slotcount">
-                            {{ t.type }}
+                          <td [title]="summary.name" [attr.rowspan]="summary.slotcount">
+                            {{ summary.type }}
                           </td>
-                          <td [attr.rowspan]="t.slotcount">
-                            {{ t.msgcount }}
+                          <td [attr.rowspan]="summary.slotcount">
+                            {{ summary.msgcount }}
                           </td>
                         } @else {
                           <td></td>
                           <td></td>
                         }
-                        <td>{{ s.id }}</td>
-                        @if (s.adapter) {
-                          <td>{{ s.adapter }}</td>
+                        <td>{{ slots.id }}</td>
+                        @if (slots.adapter) {
+                          <td>{{ slots.adapter }}</td>
                         } @else {
                           -
                         }
-                        @if (s.receiver) {
+                        @if (slots.receiver) {
                           <td>
-                            <span class="text-success" [title]="`View Messages Processed by ${s.receiver}`">
-                              @if (t.type === 'A') {
+                            <span class="text-success" [title]="`View Messages Processed by ${slots.receiver}`">
+                              @if (summary.type === 'A') {
                                 <button
                                   appHasAccessToLink="browseMessages"
                                   class="btn btn-xs btn-default m-l-xs"
                                   type="button"
+                                  aria-label="View Messages Processed by {{ slots.receiver }}"
                                   [routerLink]="[
                                     '',
-                                    s.configuration,
+                                    slots.configuration,
                                     'adapters',
-                                    s.adapter,
+                                    slots.adapter,
                                     'receivers',
-                                    s.receiver,
+                                    slots.receiver,
                                     'stores',
                                     'Done',
                                   ]"
@@ -101,19 +102,20 @@
                                 </button>
                               }
                             </span>
-                            <span class="text-danger" [title]="`View Messages in Error in ${s.receiver}`">
-                              @if (t.type === 'E') {
+                            <span class="text-danger" [title]="`View Messages in Error in ${slots.receiver}`">
+                              @if (summary.type === 'E') {
                                 <button
                                   appHasAccessToLink="browseMessages"
                                   class="btn btn-xs btn-default m-l-xs"
                                   type="button"
+                                  aria-label="View Messages in Error in {{ slots.receiver }}"
                                   [routerLink]="[
                                     '',
-                                    s.configuration,
+                                    slots.configuration,
                                     'adapters',
-                                    s.adapter,
+                                    slots.adapter,
                                     'receivers',
-                                    s.receiver,
+                                    slots.receiver,
                                     'stores',
                                     'Error',
                                   ]"
@@ -122,53 +124,54 @@
                                 </button>
                               }
                             </span>
-                            {{ s.receiver }}
+                            {{ slots.receiver }}
                           </td>
                         }
-                        @if (s.pipe) {
+                        @if (slots.pipe) {
                           <td>
                             <span
-                              [title]="`View Messages Processed by ${s.pipe}`"
-                              [ngClass]="t.type === 'M' ? 'text-primary' : 'text-success'"
+                              [title]="`View Messages Processed by ${slots.pipe}`"
+                              [ngClass]="summary.type === 'M' ? 'text-primary' : 'text-success'"
                             >
                               <button
                                 class="btn btn-xs btn-default m-l-xs"
                                 type="button"
+                                aria-label="View Messages Processed by {{ slots.pipe }}"
                                 [routerLink]="[
                                   '',
-                                  s.configuration,
+                                  slots.configuration,
                                   'adapters',
-                                  s.adapter,
+                                  slots.adapter,
                                   'pipes',
-                                  s.pipe,
+                                  slots.pipe,
                                   'stores',
                                   'Done',
                                 ]"
                               >
-                                <fa-icon [icon]="t.type === 'M' ? faSignOut : faDatabase" />
+                                <fa-icon [icon]="summary.type === 'M' ? faSignOut : faDatabase" />
                               </button>
                             </span>
-                            {{ s.pipe }}
+                            {{ slots.pipe }}
                           </td>
                         }
-                        @if (!s.receiver && !s.pipe) {
+                        @if (!slots.receiver && !slots.pipe) {
                           <td>-</td>
                         }
-                        <td>{{ s.msgcount }}</td>
+                        <td>{{ slots.msgcount }}</td>
                         <td>
                           <table>
-                            @for (d of s.dates; track d.id) {
+                            @for (slotDate of slots.dates; track slotDate.id) {
                               <tr>
-                                <td>{{ d.id }}</td>
+                                <td>{{ slotDate.id }}</td>
                               </tr>
                             }
                           </table>
                         </td>
                         <td>
                           <table>
-                            @for (d of s.dates; track d.id) {
+                            @for (slotDate of slots.dates; track slotDate.id) {
                               <tr>
-                                <td>{{ d.count }}</td>
+                                <td>{{ slotDate.count }}</td>
                                 <!-- TODO: should have a link here to show browser of this storage pointing to this date -->
                               </tr>
                             }

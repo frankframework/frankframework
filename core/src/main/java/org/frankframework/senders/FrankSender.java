@@ -135,6 +135,10 @@ import org.frankframework.util.MessageUtils;
  *     <li>When scope is left as default, the receiver and JavaListener are skipped and no transaction is started unless it is set on the adapter's {@code PipeLine}</li>
  *     <li>If you do need a transaction and the adapter has a JavaListener that has {@link org.frankframework.receivers.JavaListener#setServiceName(String)} defined, you can use the FrankSender with scope {@code JVM}
  *     and set the {@code target} attribute to the {@code serviceName} attribute of the {@code JavaListener}.</li>
+ *     <li>If the adapter has a {@link FrankListener}, you can use the FrankSender with scope {@code LISTENER}. Set the {@code target} property to
+ *     the configuration name and the name of the {@code FrankListener}, separated by a {@code /} character. If the {@code FrankListener} has no name,
+ *     its name is the name of the adapter. The message then passes through the receiver, so its transaction handling, error storage and message log are applied.
+ *     This also works when the configuration is stubbed with {@code stub4testtool.configuration=true}, because stubbing keeps receivers with a {@code FrankListener}.</li>
  * </ul>
  * </p>
  *
