@@ -48,8 +48,8 @@ public abstract class SenderTestBase<S extends ISender> extends ConfiguredTestBa
 	public void setUp() throws Exception {
 		super.setUp();
 		session = new PipeLineSession();
-		session.put(PipeLineSession.MESSAGE_ID_KEY, testMessageId);
-		session.put(PipeLineSession.CORRELATION_ID_KEY, testCorrelationId);
+		session.put(PipeLineSession.MESSAGE_ID_KEY, TEST_MESSAGE_ID);
+		session.put(PipeLineSession.CORRELATION_ID_KEY, TEST_CORRELATION_ID);
 		sender = createSender();
 		SpringUtils.autowireByType(adapter, sender);
 	}

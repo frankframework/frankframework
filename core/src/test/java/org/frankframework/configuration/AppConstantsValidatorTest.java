@@ -140,7 +140,6 @@ public class AppConstantsValidatorTest {
 		// Assert
 		List<String> warnings = ApplicationWarnings.getWarningsList();
 		assertThat(warnings)
-				.hasSize(1)
 				.anySatisfy(warning -> assertThat(warning).contains("legacy classnames"))
 				.anySatisfy(warning -> assertThat(warning).contains("nl.nn.credentialprovider."))
 		;

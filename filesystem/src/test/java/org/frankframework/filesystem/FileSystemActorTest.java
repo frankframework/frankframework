@@ -62,9 +62,10 @@ public abstract class FileSystemActorTest<F, FS extends IBasicFileSystem<F>> ext
 	}
 
 	@Test
-	public void fileSystemActorTestConfigureBasic() throws Exception {
+	public void fileSystemActorTestConfigureBasic() {
 		actor.setAction(FileSystemAction.LIST);
-		actor.configure(fileSystem, parameters, adapter);
+
+		assertDoesNotThrow(() -> actor.configure(fileSystem, parameters, adapter));
 	}
 
 	@Test

@@ -687,7 +687,7 @@ public abstract class AbstractHttpSession implements ConfigurableLifecycle, HasK
 	 * won't read or close the response.
 	 * This will cause the connection to become stale.
 	 */
-	@SuppressWarnings({ "java:S1181", "java:S1163", "ThrowFromFinallyBlock" }) // Catching Throwable to be able to suppress it; thrown from a Finally block b/c we kinda have to.
+	@SuppressWarnings({ "java:S1181", "java:S1163", "java:S1143", "ThrowFromFinallyBlock" }) // Catching Throwable to be able to suppress it; thrown from a Finally block b/c we kinda have to.
 	protected HttpResponse execute(URI targetUri, HttpRequestBase httpRequestBase, PipeLineSession session) throws IOException, TimeoutException {
 		HttpHost targetHost = new HttpHost(targetUri.getHost(), targetUri.getPort(), targetUri.getScheme());
 		CloseableHttpClient client = getHttpClient();

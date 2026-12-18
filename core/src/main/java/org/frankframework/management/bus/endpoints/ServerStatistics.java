@@ -64,7 +64,7 @@ import org.frankframework.util.TimeProvider;
 public class ServerStatistics extends BusEndpointBase {
 
 	private static final int MAX_MESSAGE_SIZE = AppConstants.getInstance().getInt("adapter.message.max.size", 0);
-	private static final boolean showCountErrorStore = AppConstants.getInstance().getBoolean("errorStore.count.show", true);
+	private static final boolean SHOW_COUNT_ERROR_STORE = AppConstants.getInstance().getBoolean("errorStore.count.show", true);
 
 	@ActionSelector(BusAction.GET)
 	@PermitAll
@@ -152,7 +152,7 @@ public class ServerStatistics extends BusEndpointBase {
 		MessageEventListener eventListener = getBean("MessageEventListener", MessageEventListener.class);
 
 		long totalErrorStoreCount = 0;
-		if (!showCountErrorStore)
+		if (!SHOW_COUNT_ERROR_STORE)
 			totalErrorStoreCount = -1;
 
 		for (Configuration configuration : getIbisManager().getConfigurations()) {
@@ -166,7 +166,7 @@ public class ServerStatistics extends BusEndpointBase {
 
 			if (configuration.isActive()) {
 				// ErrorStore count
-				if (showCountErrorStore) {
+				if (SHOW_COUNT_ERROR_STORE) {
 					long esr = 0;
 					for (Adapter adapter : configuration.getRegisteredAdapters()) {
 						for (Receiver<?> receiver : adapter.getReceivers()) {

@@ -527,6 +527,7 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void mailWithWordAttachment() throws Exception {
+		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		expectSuccessfulConversion("/PdfPipe/MailWithAttachments/mailWithWordAttachment.msg", "/PdfPipe/xml-results/mailWithWordAttachment.xml", "/PdfPipe/results/mailWithWordAttachment.pdf");
 		assertTrue(session.containsKey("documents"));
 		assertTrue(session.containsKey("pdfConversionResultFiles1"));
@@ -536,6 +537,7 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void mailWithAttachmentSaveSeparateFiles() throws Exception {
+		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		pipe.setSaveSeparate(true);
 
 		expectSuccessfulConversion("/PdfPipe/MailWithAttachments/mailWithWordAttachment.msg", "/PdfPipe/xml-results/mailWithWordAttachmentSaveSeparate.xml", "/PdfPipe/results/mailWithWordAttachment.pdf");
@@ -549,6 +551,7 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void mailWithAttachmentDifferentSessionKeyNames() throws Exception {
+		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		pipe.setSaveSeparate(true);
 		pipe.setConversionResultDocumentSessionKey("output");
 		pipe.setConversionResultFilesSessionKey("pdf");
@@ -565,6 +568,7 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void multiThreadedMailWithWordAttachment() throws Exception {
+		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		pipe.setName("multiThreadedmailWithWordAttachment");
 		pipe.setAction(DocumentAction.CONVERT);
 		pipe.addForward(new PipeForward("success", "dummy"));

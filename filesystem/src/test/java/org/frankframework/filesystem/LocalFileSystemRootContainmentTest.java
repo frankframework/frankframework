@@ -23,6 +23,7 @@ import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -48,7 +49,8 @@ class LocalFileSystemRootContainmentTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		root = Files.createDirectories(base.resolve("root"));
+		root = Files.createDirectories(base.resolve("root"))
+				.toRealPath(LinkOption.NOFOLLOW_LINKS); // make sure root doesn't have a 8.3 windows short name like 'USERNA~1'  in the path
 		outside = Files.createDirectories(base.resolve("outside"));
 
 		fileSystem = createFileSystem(root.toAbsolutePath().toString());

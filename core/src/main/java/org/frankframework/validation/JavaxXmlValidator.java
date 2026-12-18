@@ -169,10 +169,10 @@ public class JavaxXmlValidator extends AbstractXmlValidator {
 			});
 			factory.setResourceResolver((s, s1, s2, s3, s4) -> null);
 			try {
-				factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+				factory.setFeature(PARSING_FEATURE_DISALLOW_INLINE_DOCTYPE, true);
 
 				Collection<Source> sources = getSchemaSources(schemas);
-				schema = factory.newSchema(sources.toArray(new Source[sources.size()]));
+				schema = factory.newSchema(sources.toArray(new Source[0]));
 				javaxSchemas.put(schemasId, schema);
 			} catch (Exception e) {
 				throw new ConfigurationException("cannot read schema's ["

@@ -74,7 +74,8 @@ public class AmazonS3FileSystemTest extends FileSystemTest<S3FileRef, AmazonS3Fi
 
 		AmazonS3FileSystemTestHelper awsHelper = (AmazonS3FileSystemTestHelper) helper;
 		S3Client s3Client = awsHelper.getS3Client();
-		try {
+
+		try (ThrowingAfterCloseInputStream inputStream = new ThrowingAfterCloseInputStream(new ByteArrayInputStream(contents.getBytes()))) {
 			s3Client.createBucket(CreateBucketRequest.builder().bucket(bucketName).build());
 
 			assertFalse(awsHelper._fileExistsInBucket(destinationFile, bucketName)); // Actual check to see if the file is there or not
@@ -83,7 +84,7 @@ public class AmazonS3FileSystemTest extends FileSystemTest<S3FileRef, AmazonS3Fi
 			S3FileRef file = fileSystem.toFile(filename);
 			assertEquals(bucketName, file.getBucketName());
 
-			fileSystem.createFile(file, new ThrowingAfterCloseInputStream(new ByteArrayInputStream(contents.getBytes())));
+			fileSystem.createFile(file, inputStream);
 			waitForActionToFinish();
 
 			// test

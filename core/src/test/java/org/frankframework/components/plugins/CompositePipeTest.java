@@ -56,8 +56,8 @@ public class CompositePipeTest extends PipeTestBase<CompositePipe> {
 		doReturn(loader).when(frankPlugin).getPluginLoader(any(ApplicationContext.class));
 
 		super.setUp();
-		session.put(PipeLineSession.MESSAGE_ID_KEY, testMessageId);
-		session.put(PipeLineSession.CORRELATION_ID_KEY, testCorrelationId);
+		session.put(PipeLineSession.MESSAGE_ID_KEY, TEST_MESSAGE_ID);
+		session.put(PipeLineSession.CORRELATION_ID_KEY, TEST_CORRELATION_ID);
 
 		loader.start();
 		listener = new PluginContextEventListener();
@@ -116,7 +116,7 @@ public class CompositePipeTest extends PipeTestBase<CompositePipe> {
 			PipeLineResult plr = new PipeLineResult();
 			plr.setResult(i.getArgument(0));
 			PipeLineSession session = i.getArgument(1);
-			assertEquals(testCorrelationId, session.getCorrelationId());
+			assertEquals(TEST_CORRELATION_ID, session.getCorrelationId());
 			plr.setState(ExitState.SUCCESS);
 			return plr;
 		}).when(frankPlugin).process(any(Message.class), any(PipeLineSession.class));
@@ -164,7 +164,7 @@ public class CompositePipeTest extends PipeTestBase<CompositePipe> {
 			PipeLineResult plr = new PipeLineResult();
 			plr.setResult(i.getArgument(0));
 			PipeLineSession session = i.getArgument(1);
-			assertEquals(testCorrelationId, session.getCorrelationId());
+			assertEquals(TEST_CORRELATION_ID, session.getCorrelationId());
 			assertEquals("value", session.getString("test"));
 			plr.setState(ExitState.SUCCESS);
 			return plr;

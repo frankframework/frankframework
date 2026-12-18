@@ -22,6 +22,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import lombok.Getter;
+import lombok.Setter;
 import net.sf.ehcache.Cache;
 
 import org.frankframework.configuration.ConfigurationException;
@@ -36,12 +38,17 @@ import org.frankframework.util.TransformerPool.OutputType;
 /**
  * Remove specified cache key from cache with specified name.
  *
- *
  * @author Jaco de Groot
  */
 @EnterpriseIntegrationPattern(EnterpriseIntegrationPattern.Type.SESSION)
 public class RemoveCacheKeyPipe extends FixedForwardPipe {
 	private IbisCacheManager ibisCacheManager;
+
+	/**
+	 * Name of the cache from which items are to be removed
+	 */
+	@Getter
+	@Setter
 	private String cacheName;
 	private final KeyTransformer keyTransformer = new KeyTransformer();
 
@@ -75,15 +82,6 @@ public class RemoveCacheKeyPipe extends FixedForwardPipe {
 		} catch (IOException e) {
 			throw new PipeRunException(this, "cannot open stream", e);
 		}
-	}
-
-
-	/** Name of the cache from which items are to be removed */
-	public void setCacheName(String cacheName) {
-		this.cacheName = cacheName;
-	}
-	public String getCacheName() {
-		return cacheName;
 	}
 
 	/** XPath expression to extract cache key from request message */
@@ -128,8 +126,6 @@ public class RemoveCacheKeyPipe extends FixedForwardPipe {
 	public String getKeyInputSessionKey() {
 		return keyTransformer.getKeyInputSessionKey();
 	}
-
-
 }
 
 /**
@@ -142,10 +138,12 @@ class KeyTransformer extends AbstractCacheAdapter {
 
 	@Override
 	public void close() {
+		// not used
 	}
 
 	@Override
 	public void open() {
+		// not used
 	}
 
 	@Override

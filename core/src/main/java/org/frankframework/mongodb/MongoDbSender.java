@@ -129,6 +129,7 @@ public class MongoDbSender extends AbstractSenderWithParameters implements HasPh
 	}
 
 
+	@SuppressWarnings("java:S1192") // since attributeName 'database' / 'collection' means something different than a parameter with that name, even if they have the same value.
 	@Override
 	public void configure() throws ConfigurationException {
 		super.configure();
