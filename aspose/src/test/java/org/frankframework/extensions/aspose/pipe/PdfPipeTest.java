@@ -81,7 +81,7 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 	// The file `Dit is een Document met verschillende fonts Word 2003` may use font's that overflow the document which might create a new page.
 	// This only happens when a font cannot be found (some linux distro's). The new PDF default since #10038 is 2 pages.
 	// If we encounter a single page file, it's ok, just replace the `numberOfPages` to 2 so tests will continue.
-	private static final Pattern REGEX_NUMBER_OF_PAGES = Pattern.compile("(?:documentName=\"Dit is een Document met verschillende fonts Word 2003\".* numberOfPages=\")([1-2])(?:\")");
+	private static final Pattern REGEX_NUMBER_OF_PAGES = Pattern.compile("documentName=\"Dit is een Document met verschillende fonts Word 2003.doc\".* numberOfPages=\"([1-2])\"");
 
 	private static final String[] REGEX_IGNORES = {REGEX_PATH_IGNORE, REGEX_TIMESTAMP_IGNORE};
 
