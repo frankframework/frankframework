@@ -2,6 +2,7 @@ package org.frankframework.pipes;
 
 import static org.frankframework.testutil.MatchUtils.assertXmlEquals;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -26,8 +27,8 @@ public class CsvParserPipeTest extends PipeTestBase<CsvParserPipe> {
 	}
 
 	@Test
-	public void testConfigureAndStart() throws ConfigurationException {
-		configureAndStartPipe();
+	public void testConfigureAndStart() {
+		assertDoesNotThrow(this::configureAndStartPipe);
 	}
 
 	@Test

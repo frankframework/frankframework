@@ -25,11 +25,10 @@ import org.xml.sax.SAXException;
 import org.frankframework.util.AppConstants;
 import org.frankframework.util.StringResolver;
 
-
 public class AttributePropertyResolver extends FullXmlFilter {
 	private final Properties properties;
 	private final Set<String> propsToHide;
-	private static final boolean resolveWithPropertyName = AppConstants.getInstance().getBoolean("properties.resolve.withName", false);
+	private static final boolean RESOLVE_WITH_PROPERTY_NAME = AppConstants.getInstance().getBoolean("properties.resolve.withName", false);
 
 	public AttributePropertyResolver(ContentHandler handler, Properties properties, Set<String> propsToHide) {
 		super(handler);
@@ -42,6 +41,6 @@ public class AttributePropertyResolver extends FullXmlFilter {
 
 	@Override
 	public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
-		super.startElement(uri, localName, qName, new AttributesWrapper(attributes, v->StringResolver.substVars(v, properties, null, propsToHide, resolveWithPropertyName)));
+		super.startElement(uri, localName, qName, new AttributesWrapper(attributes, v->StringResolver.substVars(v, properties, null, propsToHide, RESOLVE_WITH_PROPERTY_NAME)));
 	}
 }

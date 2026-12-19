@@ -25,17 +25,17 @@ import java.nio.file.Paths;
 import jakarta.transaction.TransactionManager;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.transaction.TransactionSystemException;
 import org.springframework.util.StreamUtils;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.log4j.Log4j2;
 
 import org.frankframework.util.AppConstants;
-import org.frankframework.util.LogUtil;
 import org.frankframework.util.Misc;
 import org.frankframework.util.UUIDUtil;
 
@@ -43,11 +43,9 @@ import org.frankframework.util.UUIDUtil;
  * JtaTransactionManager-wrapper that enables to recover transaction logs produced by another instance.
  *
  * @author Gerrit van Brakel
- *
  */
+@Log4j2(access = AccessLevel.PROTECTED)
 public abstract class AbstractStatusRecordingTransactionManager extends ThreadConnectableJtaTransactionManager implements DisposableBean {
-	protected Logger log = LogUtil.getLogger(this);
-
 	private static final long serialVersionUID = 1L;
 	private static final int TMUID_MAX_LENGTH=36; // 36 appears to work for Narayana i.c.w. MS_SQL, MySQL and MariaDB, avoiding SQLException: ConnectionImple.registerDatabase - ARJUNA017017: enlist of resource failed
 

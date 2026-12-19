@@ -34,7 +34,6 @@ import lombok.extern.log4j.Log4j2;
 import org.frankframework.util.ClassUtils;
 import org.frankframework.util.StreamUtil;
 
-
 /**
  * Sql syntax translator to translate queries
  * for different database management systems (e.g. Oracle to MsSql or PostgreSql to MySql)
@@ -108,7 +107,7 @@ public class SqlTranslator implements ISqlTranslator {
 	 */
 	protected Pattern toPattern(String str) {
 		// Make sure there are no greedy matchers.
-		String pattern = str.replaceAll("\\.\\*", ".*?");
+		String pattern = str.replace("\\.\\*", ".*?");
 		log.trace("Compiling pattern [{}]", pattern);
 		return Pattern.compile(pattern, Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 	}

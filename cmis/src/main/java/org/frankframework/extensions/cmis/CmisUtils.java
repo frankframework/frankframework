@@ -149,6 +149,7 @@ public class CmisUtils {
 	public static final String CMIS_CALLCONTEXT_KEY = "cmisCallContext";
 
 	private static final String CMIS_SECURITYHANDLER = AppConstants.getInstance().getString("cmis.securityHandler.type", "wsse");
+	private static final String DESCRIPTION = "description";
 
 	private CmisUtils() {
 		// Private constructor so that no instance of utility-class can be created
@@ -362,7 +363,7 @@ public class CmisUtils {
 			PropertyDefinition<?> definition = entry.getValue();
 			propertyDefinitionXml.addAttribute("id", definition.getId());
 			propertyDefinitionXml.addAttribute("displayName", definition.getDisplayName());
-			propertyDefinitionXml.addAttribute("description", definition.getDescription());
+			propertyDefinitionXml.addAttribute(DESCRIPTION, definition.getDescription());
 			propertyDefinitionXml.addAttribute("localName", definition.getLocalName());
 			propertyDefinitionXml.addAttribute("localNamespace", definition.getLocalNamespace());
 			propertyDefinitionXml.addAttribute("queryName", definition.getQueryName());
@@ -394,7 +395,7 @@ public class CmisUtils {
 	public static XmlBuilder typeDefinition2Xml(ObjectType objectType) {
 		XmlBuilder typeXml = new XmlBuilder("typeDefinition");
 		typeXml.addAttribute("id", objectType.getId());
-		typeXml.addAttribute("description", objectType.getDescription());
+		typeXml.addAttribute(DESCRIPTION, objectType.getDescription());
 		typeXml.addAttribute("displayName", objectType.getDisplayName());
 		typeXml.addAttribute("localName", objectType.getLocalName());
 		typeXml.addAttribute("localNamespace", objectType.getLocalNamespace());
@@ -453,7 +454,7 @@ public class CmisUtils {
 
 	public static TypeDefinition xml2TypeDefinition(Element typeXml, CmisVersion cmisVersion) {
 		String id = typeXml.getAttribute("id");
-		String description = typeXml.getAttribute("description");
+		String description = typeXml.getAttribute(DESCRIPTION);
 		String displayName = typeXml.getAttribute("displayName");
 		String localName = typeXml.getAttribute("localName");
 		String localNamespace = typeXml.getAttribute("localNamespace");
@@ -530,7 +531,7 @@ public class CmisUtils {
 		definition.setPropertyType(type);
 		definition.setId(propertyDefinitionXml.getAttribute("id"));
 		definition.setDisplayName(CmisUtils.parseStringAttr(propertyDefinitionXml, "displayName"));
-		definition.setDescription(CmisUtils.parseStringAttr(propertyDefinitionXml, "description"));
+		definition.setDescription(CmisUtils.parseStringAttr(propertyDefinitionXml, DESCRIPTION));
 		definition.setLocalName(CmisUtils.parseStringAttr(propertyDefinitionXml, "localName"));
 		definition.setLocalNamespace(CmisUtils.parseStringAttr(propertyDefinitionXml, "localNamespace"));
 		definition.setQueryName(CmisUtils.parseStringAttr(propertyDefinitionXml, "queryName"));
@@ -594,7 +595,7 @@ public class CmisUtils {
 		XmlBuilder repositoryXml = new XmlBuilder("repository");
 		repositoryXml.addAttribute(CMIS_VERSION_KEY, repository.getCmisVersion().value());
 		repositoryXml.addAttribute("cmisVersionSupported", repository.getCmisVersionSupported());
-		repositoryXml.addAttribute("description", repository.getDescription());
+		repositoryXml.addAttribute(DESCRIPTION, repository.getDescription());
 		repositoryXml.addAttribute("id", repository.getId());
 		repositoryXml.addAttribute("latestChangeLogToken", repository.getLatestChangeLogToken());
 		repositoryXml.addAttribute("name", repository.getName());
@@ -650,7 +651,7 @@ public class CmisUtils {
 		for (PermissionDefinition permission : list) {
 			XmlBuilder permissionXml = new XmlBuilder("permissions");
 			permissionXml.addAttribute("id", permission.getId());
-			permissionXml.addAttribute("description", permission.getDescription());
+			permissionXml.addAttribute(DESCRIPTION, permission.getDescription());
 			permissionsXml.addSubElement(permissionXml);
 		}
 		return permissionsXml;
@@ -757,7 +758,7 @@ public class CmisUtils {
 
 		repositoryInfo.setCmisVersion(CmisVersion.fromValue(cmisResult.getAttribute(CMIS_VERSION_KEY)));
 		repositoryInfo.setCmisVersionSupported(cmisResult.getAttribute("cmisVersionSupported"));
-		repositoryInfo.setDescription(cmisResult.getAttribute("description"));
+		repositoryInfo.setDescription(cmisResult.getAttribute(DESCRIPTION));
 		repositoryInfo.setId(cmisResult.getAttribute("id"));
 		repositoryInfo.setLatestChangeLogToken(cmisResult.getAttribute("latestChangeLogToken"));
 		repositoryInfo.setName(cmisResult.getAttribute("name"));
@@ -823,7 +824,7 @@ public class CmisUtils {
 
 			PermissionDefinitionDataImpl permissionDefinition = new PermissionDefinitionDataImpl();
 			permissionDefinition.setId(element.getAttribute("id"));
-			permissionDefinition.setDescription(element.getAttribute("description"));
+			permissionDefinition.setDescription(element.getAttribute(DESCRIPTION));
 			permissionsList.add(permissionDefinition);
 		}
 		return permissionsList;

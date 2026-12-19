@@ -2,6 +2,7 @@ package org.frankframework.xslt;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.ArrayList;
@@ -27,9 +28,9 @@ import org.frankframework.util.TransformerPool.OutputType;
 
 public class ParallelXsltTest extends XsltErrorTestBase<SenderPipe> {
 
-	public int NUM_SENDERS=10;
+	private static final int NUM_SENDERS = 10;
 	private List<XsltSender> xsltSenders;
-	boolean expectExtraParamWarning=false;
+	boolean expectExtraParamWarning = false;
 
 	@BeforeEach
 	public void clear() {
@@ -188,17 +189,18 @@ public class ParallelXsltTest extends XsltErrorTestBase<SenderPipe> {
 
 	@Test
 	@Override
-	public void duplicateImportErrorAlertsXslt1() throws Exception {
-		expectExtraParamWarning=true;
-		super.duplicateImportErrorAlertsXslt1();
+	public void duplicateImportErrorAlertsXslt1() {
+		expectExtraParamWarning = true;
+
+		assertDoesNotThrow(super::duplicateImportErrorAlertsXslt1);
 	}
 
 	@Test
 	@Override
-	public void duplicateImportErrorAlertsXslt2() throws Exception {
+	public void duplicateImportErrorAlertsXslt2() {
 		assumeFalse(TestAssertions.isTestRunningOnGitHub()); // test fails on GitHub, with two extra alerts in logging. So be it.
-		expectExtraParamWarning=true;
-		super.duplicateImportErrorAlertsXslt2();
+		expectExtraParamWarning = true;
+		assertDoesNotThrow(super::duplicateImportErrorAlertsXslt2);
 	}
 
 	@Override
