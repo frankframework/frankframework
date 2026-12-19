@@ -71,7 +71,7 @@ public class AsposeLicenseLoader {
 
 	private void loadAsposeLicense(AsposeLibrary library) throws Exception {
 		LicenseWrapper licenseWrapper = loadedLicenses.get(library);
-		if(licenseWrapper.isLicenseLoaded()) {
+		if (!licenseWrapper.isLicenseLoaded()) {
 			log.debug("loading Aspose [{}] license", library::name);
 
 			try (InputStream inputStream = license.openStream()) {
