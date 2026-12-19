@@ -54,10 +54,6 @@ public class SoapWrapperPipeTest extends PipeTestBase<SoapWrapperPipe> {
 		return new SoapWrapperPipe();
 	}
 
-	public void addParam(String name, String value) {
-		pipe.addParameter(new Parameter(name, value));
-	}
-
 	@Test
 	public void testUnwrap() throws Exception {
 		pipe.setDirection(Direction.UNWRAP);
