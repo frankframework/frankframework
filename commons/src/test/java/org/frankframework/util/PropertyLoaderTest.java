@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -248,5 +249,47 @@ public class PropertyLoaderTest {
 			stringBuilder.append(key).append("=").append(constants.getUnresolvedProperty((String) key)).append("\n");
 		}
 		return new StringReader(stringBuilder.toString());
+	}
+
+	@Test
+	public void stringPropertyNamesListsEverythingThatCanBeResolved() {
+		System.setProperty("propertyloader.test.fromSystemProperty", "value");
+		try {
+			Set<String> names = constants.stringPropertyNames();
+
+			// A property the instance holds itself, a system property, and the environment variables
+			assertTrue(names.contains("key1"));
+			assertTrue(names.contains("propertyloader.test.fromSystemProperty"));
+			assertTrue(names.containsAll(System.getenv().keySet()));
+			// Every listed name can indeed be resolved
+			assertEquals("value", constants.getProperty("propertyloader.test.fromSystemProperty"));
+			assertTrue(constants.containsKey("propertyloader.test.fromSystemProperty"));
+		} finally {
+			System.clearProperty("propertyloader.test.fromSystemProperty");
+		}
+	}
+
+	@Test
+	public void ownStringPropertyNamesLeavesOutTheOtherSources() {
+		System.setProperty("propertyloader.test.fromSystemProperty", "value");
+		try {
+			Set<String> names = constants.ownStringPropertyNames();
+
+			assertTrue(names.contains("key1"));
+			assertFalse(names.contains("propertyloader.test.fromSystemProperty"));
+		} finally {
+			System.clearProperty("propertyloader.test.fromSystemProperty");
+		}
+	}
+
+	@Test
+	public void theContentsOfTheMapItselfAreUnchanged() {
+		System.setProperty("propertyloader.test.fromSystemProperty", "value");
+		try {
+			assertFalse(constants.keySet().contains("propertyloader.test.fromSystemProperty"));
+			assertFalse(constants.entrySet().stream().anyMatch(entry -> "propertyloader.test.fromSystemProperty".equals(entry.getKey())));
+		} finally {
+			System.clearProperty("propertyloader.test.fromSystemProperty");
+		}
 	}
 }
