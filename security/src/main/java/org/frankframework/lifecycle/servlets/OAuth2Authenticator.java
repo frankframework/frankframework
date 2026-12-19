@@ -48,7 +48,6 @@ import org.frankframework.credentialprovider.ICredentials;
 import org.frankframework.doc.Mandatory;
 import org.frankframework.util.ClassUtils;
 import org.frankframework.util.EnumUtils;
-import org.frankframework.util.SpringUtils;
 import org.frankframework.util.StringUtil;
 
 /**
@@ -215,7 +214,7 @@ public class OAuth2Authenticator extends AbstractOAuth2Authenticator {
 
 		// The 3 dynamic URLs use the servlet path, this cannot be changed or contain {baseUrl}.
 		http.oauth2Login(login -> login
-				.clientRegistrationRepository(clientRepository) // Explicitly set, but can also be implicitly implied.
+				.clientRegistrationRepository(clientRepository)
 				.authorizedClientService(clientService)
 				.failureUrl(servletPath + "/oauth2/failure/")
 				.authorizationEndpoint(this::getOauth2LoginConfigurer)
@@ -291,7 +290,6 @@ public class OAuth2Authenticator extends AbstractOAuth2Authenticator {
 	public ClientRegistrationRepository getOrCreateClientRegistrationRepository() {
 		if (clientRepository == null) {
 			clientRepository = new InMemoryClientRegistrationRepository(getRegistration(provider, clientCredentials));
-			SpringUtils.registerSingleton(getApplicationContext(), "clientRegistrationRepository", clientRepository);
 			clientService = new InMemoryOAuth2AuthorizedClientService(clientRepository);
 		}
 		return clientRepository;
