@@ -93,7 +93,7 @@ public class LadybugReportGenerator implements InitializingBean {
 			return message.getContext().entrySet()
 					.stream()
 					.filter(e -> e.getValue() != null) // Filter out null values
-					.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> b));
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> b));
 		} catch (Exception e) {
 			log.warn("failed to extract message-context from input [{}]", input, e);
 			return Collections.emptyMap();
