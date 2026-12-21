@@ -59,7 +59,7 @@ public abstract class ListenerTestBase<M extends Object, S extends IListener<M>>
 			threadContext = new HashMap<>();
 		}
 
-		PipeLineSession.updateListenerParameters(threadContext, ConfiguredTestBase.testMessageId, ConfiguredTestBase.testCorrelationId);
+		PipeLineSession.updateListenerParameters(threadContext, ConfiguredTestBase.TEST_MESSAGE_ID, ConfiguredTestBase.TEST_CORRELATION_ID);
 		session = new PipeLineSession(threadContext);
 		listener = createListener();
 	}

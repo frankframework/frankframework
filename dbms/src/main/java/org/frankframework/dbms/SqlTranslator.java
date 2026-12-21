@@ -34,7 +34,6 @@ import lombok.extern.log4j.Log4j2;
 import org.frankframework.util.ClassUtils;
 import org.frankframework.util.StreamUtil;
 
-
 /**
  * Sql syntax translator to translate queries
  * for different database management systems (e.g. Oracle to MsSql or PostgreSql to MySql)
@@ -106,6 +105,7 @@ public class SqlTranslator implements ISqlTranslator {
 	 * @param str String to be compiled.
 	 * @return Output pattern.
 	 */
+	@SuppressWarnings("java:S5361") // Suppress Sonar warning about replaceAll, we _need_ a regex here instead of a string replacement.
 	protected Pattern toPattern(String str) {
 		// Make sure there are no greedy matchers.
 		String pattern = str.replaceAll("\\.\\*", ".*?");

@@ -27,9 +27,9 @@ import org.frankframework.util.TransformerPool.OutputType;
 
 public class ParallelXsltTest extends XsltErrorTestBase<SenderPipe> {
 
-	public int NUM_SENDERS=10;
+	private static final int NUM_SENDERS = 10;
 	private List<XsltSender> xsltSenders;
-	boolean expectExtraParamWarning=false;
+	boolean expectExtraParamWarning = false;
 
 	@BeforeEach
 	public void clear() {
@@ -188,16 +188,18 @@ public class ParallelXsltTest extends XsltErrorTestBase<SenderPipe> {
 
 	@Test
 	@Override
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
 	public void duplicateImportErrorAlertsXslt1() throws Exception {
-		expectExtraParamWarning=true;
+		expectExtraParamWarning = true;
 		super.duplicateImportErrorAlertsXslt1();
 	}
 
 	@Test
 	@Override
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
 	public void duplicateImportErrorAlertsXslt2() throws Exception {
 		assumeFalse(TestAssertions.isTestRunningOnGitHub()); // test fails on GitHub, with two extra alerts in logging. So be it.
-		expectExtraParamWarning=true;
+		expectExtraParamWarning = true;
 		super.duplicateImportErrorAlertsXslt2();
 	}
 

@@ -53,8 +53,8 @@ public class FixedQuerySenderTest {
 		this.databaseUnderTest = databaseTestEnvironment.getDbmsSupport().getDbms();
 		TestConfiguration configuration = databaseTestEnvironment.getConfiguration();
 		session = new PipeLineSession();
-		session.put(PipeLineSession.MESSAGE_ID_KEY, ConfiguredTestBase.testMessageId);
-		session.put(PipeLineSession.CORRELATION_ID_KEY, ConfiguredTestBase.testCorrelationId);
+		session.put(PipeLineSession.MESSAGE_ID_KEY, ConfiguredTestBase.TEST_MESSAGE_ID);
+		session.put(PipeLineSession.CORRELATION_ID_KEY, ConfiguredTestBase.TEST_CORRELATION_ID);
 
 		fixedQuerySender = new FixedQuerySender();
 		fixedQuerySender.setDatasourceName(databaseTestEnvironment.getDataSourceName());

@@ -2,6 +2,7 @@ package org.frankframework.credentialprovider.rolemapping;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -98,9 +99,9 @@ public class RoleGroupMapperTest {
 	}
 
 	@Test
-	public void testEmptyRoleToGroupMappingJndiRealm() throws LifecycleException {
+	public void testEmptyRoleToGroupMappingJndiRealm() {
 		RoleToGroupMappingJndiRealm realm = setupRoleToGroupMappingJndiRealm(null, null);
-		realm.start();
+		assertDoesNotThrow(realm::start);
 	}
 
 	@Test

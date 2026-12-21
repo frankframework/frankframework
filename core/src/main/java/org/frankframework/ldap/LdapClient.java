@@ -169,29 +169,29 @@ public class LdapClient implements ICacheEnabled<String,Set<String>> {
 
 	@SuppressWarnings("unchecked")
 	protected Map<String,Object> getJndiEnv(@SuppressWarnings("rawtypes") Set optionSet) {
-		Map<String,Object> jndiEnv = new HashMap<>();
+		Map<String,Object> jndiEnvironmentMap = new HashMap<>();
 
 		// jndiEnv.put("com.sun.jndi.ldap.trace.ber", System.err);// ldap response in log for debug purposes
-		jndiEnv.put(Context.INITIAL_CONTEXT_FACTORY, DEFAULT_INITIAL_CONTEXT_FACTORY_NAME);
+		jndiEnvironmentMap.put(Context.INITIAL_CONTEXT_FACTORY, DEFAULT_INITIAL_CONTEXT_FACTORY_NAME);
 		for (Entry<String,Object> entry: (Set<Entry<String,Object>>)optionSet) {
 			if (entry.getKey().equals(JNDI_AUTH_ALIAS_KEY)) {
 				CredentialFactory jndiCf = new CredentialFactory((String)entry.getValue());
 				if (jndiCf.getUsername()!=null)
-					jndiEnv.put(Context.SECURITY_PRINCIPAL, jndiCf.getUsername());
+					jndiEnvironmentMap.put(Context.SECURITY_PRINCIPAL, jndiCf.getUsername());
 				if (jndiCf.getPassword()!=null)
-					jndiEnv.put(Context.SECURITY_CREDENTIALS, jndiCf.getPassword());
+					jndiEnvironmentMap.put(Context.SECURITY_CREDENTIALS, jndiCf.getPassword());
 			} else {
-				jndiEnv.put(entry.getKey(), entry.getValue());
+				jndiEnvironmentMap.put(entry.getKey(), entry.getValue());
 			}
 		}
 
 		if (log.isDebugEnabled()) {
-			for (Map.Entry<String, Object> entry: jndiEnv.entrySet()) {
+			for (Map.Entry<String, Object> entry: jndiEnvironmentMap.entrySet()) {
 				String key = entry.getKey();
 				log.debug("jndiEnv [{}] = [{}]", key, key.equals(Context.SECURITY_CREDENTIALS) ? "********" : entry.getValue());
 			}
 		}
-		return jndiEnv;
+		return jndiEnvironmentMap;
 	}
 
     /**
@@ -264,14 +264,16 @@ public class LdapClient implements ICacheEnabled<String,Set<String>> {
     }
 
     public NamingEnumeration<SearchResult> searchSubtree(DirContext context, String searchDN, String filter, Object[] params, String[] returnedAttributes) throws NamingException {
-    	if (log.isDebugEnabled())
+    	if (log.isDebugEnabled()) {
 			log.debug("searchDN [{}] filter [{}] params {}]", searchDN, filter, params == null ? "null" : params.length == 1 ? "[" + params[0] : " length [" + params.length);
-		SearchControls sc = new SearchControls();
-		sc.setSearchScope(SearchControls.SUBTREE_SCOPE);
-		if (returnedAttributes!=null) {
-			sc.setReturningAttributes(returnedAttributes);
 		}
-		return context.search(searchDN, filter, params, sc);
+
+		SearchControls searchControls = new SearchControls();
+		searchControls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+		if (returnedAttributes!=null) {
+			searchControls.setReturningAttributes(returnedAttributes);
+		}
+		return context.search(searchDN, filter, params, searchControls);
     }
 
     public Set<String> searchRecursivelyViaAttributes(String uid, String baseDn, String attribute, int maxNestingLevel, String recursionFilter) throws NamingException {

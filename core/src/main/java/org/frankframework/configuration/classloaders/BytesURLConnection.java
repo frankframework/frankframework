@@ -30,6 +30,7 @@ class BytesURLConnection extends URLConnection {
 
 	@Override
 	public void connect() {
+		// not used
 	}
 
 	@Override

@@ -24,7 +24,7 @@ import de.rtner.security.auth.spi.PBKDF2Parameters;
 
 import org.frankframework.util.UUIDUtil;
 
-
+//NOSONAR
 public class EncryptionKeychain
 {
     private static final String CHAR_ENCODING = "UTF-8";

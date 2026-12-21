@@ -364,7 +364,7 @@ public class WsdlGenerator {
 		try (ZipOutputStream out = new ZipOutputStream(stream)) {
 
 			// First an entry for the WSDL itself:
-			ZipEntry wsdlEntry = new ZipEntry(getFilename() + ".wsdl");
+			ZipEntry wsdlEntry = new ZipEntry(getFilename() + WSDL_EXTENSION);
 			out.putNextEntry(wsdlEntry);
 			wsdl(out, defaultLocation);
 			out.closeEntry();
