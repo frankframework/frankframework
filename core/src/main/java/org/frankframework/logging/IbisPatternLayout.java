@@ -31,6 +31,7 @@ import org.apache.logging.log4j.core.impl.LocationAware;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.core.pattern.PatternFormatter;
 import org.apache.logging.log4j.core.pattern.PatternParser;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Implementation of {@link IbisMaskingLayout} to serialize given log events
@@ -48,7 +49,7 @@ public class IbisPatternLayout extends IbisMaskingLayout {
 	 * @param disableAnsi defaults to false
 	 * @param noConsoleNoAnsi defaults to false
 	 */
-	IbisPatternLayout(final Configuration config, final String pattern, final Charset charset, final boolean alwaysWriteExceptions, final boolean disableAnsi, final boolean noConsoleNoAnsi) {
+	IbisPatternLayout(@NonNull final Configuration config, @NonNull final String pattern, @NonNull final Charset charset, final boolean alwaysWriteExceptions, final boolean disableAnsi, final boolean noConsoleNoAnsi) {
 		super(config, charset);
 
 		initLogExpressionHiding(config);
@@ -63,7 +64,7 @@ public class IbisPatternLayout extends IbisMaskingLayout {
 		}
 	}
 
-	private static void initLogExpressionHiding(final Configuration config) {
+	private static void initLogExpressionHiding(@NonNull final Configuration config) {
 		String hideRegex = config.getStrSubstitutor().replace("${ff:log.hideRegex:-}");
 
 		if (hideRegex != null && !hideRegex.isBlank()) {
@@ -78,10 +79,10 @@ public class IbisPatternLayout extends IbisMaskingLayout {
 
 	@PluginFactory
 	public static IbisPatternLayout createLayout(
-			@PluginAttribute(value = "pattern", defaultString = IbisPatternLayout.DEFAULT_PATTERN) final String pattern,
-			@PluginConfiguration final Configuration config,
+			@PluginAttribute(value = "pattern", defaultString = IbisPatternLayout.DEFAULT_PATTERN) @NonNull final String pattern,
+			@PluginConfiguration @NonNull final Configuration config,
 			// LOG4J2-783 use platform default by default, so do not specify defaultString for charset
-			@PluginAttribute(value = "charset") final Charset charset,
+			@PluginAttribute(value = "charset") @NonNull final Charset charset,
 			@PluginAttribute(value = "alwaysWriteExceptions", defaultBoolean = true) final boolean alwaysWriteExceptions,
 			@PluginAttribute(value = "noConsoleNoAnsi") final boolean noConsoleNoAnsi,
 			@PluginAttribute(value = "disableAnsi") final boolean disableAnsi) {
