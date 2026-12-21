@@ -183,6 +183,14 @@ jobs:
         name: java${{ env.JDK_VERSION }}_Cypress
         path: ${{ github.workspace }}/*/target/test-classes/e2e/cypress/**
 
+    - name: Store Accessibility Reports
+      if: needs.check-changes.outputs.relevant == 'true' && !cancelled()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: java${{ env.JDK_VERSION }}_Accessibility
+        path: ${{ github.workspace }}/cypress/target/test-classes/e2e/cypress/test-results/reports/achecker/
+        if-no-files-found: ignore
+
     - name: Store FrankDoc XSD
       if: needs.check-changes.outputs.relevant == 'true'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
