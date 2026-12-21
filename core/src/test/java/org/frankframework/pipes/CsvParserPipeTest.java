@@ -26,7 +26,6 @@ public class CsvParserPipeTest extends PipeTestBase<CsvParserPipe> {
 	}
 
 	@Test
-	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
 	public void testConfigureAndStart() throws ConfigurationException {
 		configureAndStartPipe();
 	}
