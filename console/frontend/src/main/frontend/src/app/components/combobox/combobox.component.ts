@@ -92,7 +92,7 @@ export class ComboboxComponent implements OnInit, OnChanges {
   }
 
   protected onMouseDown(): void {
-    this.clearOnClick && this.clearSelectedItem();
+    if (this.clearOnClick) this.clearSelectedItem();
   }
 
   protected onInput(): void {

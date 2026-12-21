@@ -418,7 +418,7 @@ export class AppService {
   }
 
   addAlert(type: string, configuration: string, message: string): void {
-    const line = message.match(/line \[(\d+)]/);
+    const line = /line \[(\d+)]/.exec(message);
     const isValidationAlert = message.includes('Validation');
     const link = line && !isValidationAlert ? { name: configuration, '#': `L${line[1]}` } : undefined;
     const alerts = this.alerts();

@@ -10,22 +10,17 @@
       <p>
         <strong>{{ framework.name }}{{ framework.version ? ' ' + framework.version : '' }}</strong
         >: {{ instance.name }} {{ instance.version }}<br />
-        Running on <strong>{{ machineName }}</strong> using <strong>{{ applicationServer }}</strong
-        ><br />
-        Java Version: <strong>{{ javaVersion }}</strong
-        ><br />
+        Running on <strong>{{ machineName }}</strong> using <strong>{{ applicationServer }}</strong><br />
+        Java Version: <strong>{{ javaVersion }}</strong><br />
         Heap size:
-        <strong>{{ processMetrics.heapSize | humanFileSize }}</strong
-        >, total JVM memory: <strong>{{ processMetrics.totalMemory | humanFileSize }}</strong
-        ><br />
+        <strong>{{ processMetrics.heapSize | humanFileSize }}</strong>, total JVM memory:
+        <strong>{{ processMetrics.totalMemory | humanFileSize }}</strong><br />
         Free memory:
-        <strong>{{ processMetrics.freeMemory | humanFileSize }}</strong
-        >, max memory: <strong>{{ processMetrics.maxMemory | humanFileSize }}</strong
-        ><br />
+        <strong>{{ processMetrics.freeMemory | humanFileSize }}</strong>, max memory:
+        <strong>{{ processMetrics.maxMemory | humanFileSize }}</strong><br />
         Free disk space:
-        <strong>{{ fileSystem.freeSpace | humanFileSize }}</strong
-        >, total disk space: <strong>{{ fileSystem.totalSpace | humanFileSize }}</strong
-        ><br />
+        <strong>{{ fileSystem.freeSpace | humanFileSize }}</strong>, total disk space:
+        <strong>{{ fileSystem.totalSpace | humanFileSize }}</strong><br />
         Up since:
         <strong><span appToDate [time]="uptime"></span></strong> (<span appTimeSince [time]="uptime"></span>), timezone:
         <strong>{{ serverTimeService.timezone }}</strong>

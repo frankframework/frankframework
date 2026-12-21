@@ -63,10 +63,9 @@ export class FlowComponent implements OnChanges {
   }
 
   private getflowUrl(): string {
-    if (this.adapter) {
-      return `${this.appService.getServerPath()}iaf/api/configurations/${this.adapter.configuration}/adapters/${this.Misc.escapeURL(this.adapter.name)}/flow?${this.adapter.upSince}`;
-    }
-    return this.configurationFlowDiagram ?? '';
+    return this.adapter
+      ? `${this.appService.getServerPath()}iaf/api/configurations/${this.adapter.configuration}/adapters/${this.Misc.escapeURL(this.adapter.name)}/flow?${this.adapter.upSince}`
+      : (this.configurationFlowDiagram ?? '');
   }
 
   private checkLoadInline(): void {

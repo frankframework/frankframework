@@ -64,8 +64,8 @@ export class MonitorsAddEditComponent implements OnInit {
         this.router.navigate(['/monitors']);
       }
     });
-    this.route.title.subscribe((title) => {
-      this.pageTitle = title ?? '';
+    this.route.title.subscribe((title = '') => {
+      this.pageTitle = title;
     });
 
     this.monitorsService.getTrigger(this.selectedConfiguration, this.monitor, this.triggerId).subscribe({

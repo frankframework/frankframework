@@ -140,12 +140,12 @@ export class SchedulerComponent implements OnInit, OnDestroy {
         this.sortJobMessages();
 
         this.refreshing = false;
-        if (!this.initialized) {
-          for (const job of Object.keys(this.jobGroups)) {
-            this.jobShowContent[job] = true;
-          }
-          this.initialized = true;
+        if (this.initialized) return;
+
+        for (const job of Object.keys(this.jobGroups)) {
+          this.jobShowContent[job] = true;
         }
+        this.initialized = true;
       },
       5000,
     );

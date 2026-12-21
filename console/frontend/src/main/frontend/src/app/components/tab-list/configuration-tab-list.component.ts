@@ -89,8 +89,7 @@ export class ConfigurationTabListComponent extends TabListComponent implements O
     const hideConfigurations = this.getHiddenConfigurationsList();
     const configurationLengths = this.calculateConfigurationLengths(adapters);
     this.tabs = this.configurationsList.filter((configuration) => {
-      if (hideConfigurations.has(configuration)) return false;
-      return configurationLengths[configuration] > 0;
+      return !hideConfigurations.has(configuration) && configurationLengths[configuration] > 0;
     });
   }
 
@@ -107,8 +106,8 @@ export class ConfigurationTabListComponent extends TabListComponent implements O
   private getHiddenConfigurationsList(): Set<string> {
     const appConstants = this.appService.appConstants();
     const hideConfigurationsString = appConstants['application.console.status.hide'] ?? null;
-    if (hideConfigurationsString)
-      return new Set(hideConfigurationsString.split(',').map((configuration) => configuration.trim()));
-    return new Set();
+    return hideConfigurationsString
+      ? new Set(hideConfigurationsString.split(',').map((configuration) => configuration.trim()))
+      : new Set();
   }
 }

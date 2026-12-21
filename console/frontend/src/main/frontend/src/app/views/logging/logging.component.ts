@@ -97,9 +97,7 @@ export class LoggingComponent implements OnInit {
     }
   }
 
-  /**
-   * @deprecated Use the parameters instead `/logging/${directoryParameter}/${fileParameter}`
-   * */
+  /** @deprecated Use the parameters instead `/logging/${directoryParameter}/${fileParameter}` */
   handleOldUrlParameters(parameters: ParamMap): void {
     const directoryParameter = parameters.get('directory') ?? '';
     const fileParameter = parameters.get('file') ?? '';
@@ -134,11 +132,8 @@ export class LoggingComponent implements OnInit {
   }
 
   open(file: LoggingFile): void {
-    if (file.type == 'directory') {
-      this.router.navigate(['/logging', file.path]);
-    } else {
-      this.router.navigate(['/logging', this.directory, file.name]);
-    }
+    const navigatePath = file.type == 'directory' ? ['/logging', file.path] : ['/logging', this.directory, file.name];
+    this.router.navigate(navigatePath);
   }
 
   openDirectory(directory: string): void {

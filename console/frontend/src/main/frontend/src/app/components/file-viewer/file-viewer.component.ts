@@ -55,11 +55,10 @@ export class FileViewerComponent implements OnInit {
             const partialDownloadedText = (event as HttpDownloadProgressEvent).partialText;
             this.fileContents = partialDownloadedText ?? '';
           }
-          if (event.type === HttpEventType.Response) {
-            const response = event as HttpResponse<string>;
-            this.fileContents = response.body ?? '<EOF>';
-            this.loading = false;
-          }
+          if (event.type !== HttpEventType.Response) return;
+          const response = event as HttpResponse<string>;
+          this.fileContents = response.body ?? '<EOF>';
+          this.loading = false;
         },
         error: (errorData: HttpErrorResponse) => {
           let serverError: { status: string; error: string } = { status: '', error: '' };

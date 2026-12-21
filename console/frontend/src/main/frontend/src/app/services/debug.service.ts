@@ -42,11 +42,10 @@ export class DebugService {
     this.inGroup = true;
     globalThis.console.group(`${this.head()} ${title}`);
 
-    if (arguments_.length > 0) {
-      // Loop through args and close group after...
-      for (const a in arguments_) console.log(arguments_[a]);
-      this.groupEnd();
-    }
+    if (arguments_.length === 0) return;
+    // Loop through args and close group after...
+    for (const a in arguments_) console.log(arguments_[a]);
+    this.groupEnd();
   }
 
   groupEnd(): void {

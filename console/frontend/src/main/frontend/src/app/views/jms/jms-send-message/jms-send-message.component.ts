@@ -77,12 +77,14 @@ export class JmsSendMessageComponent implements OnInit {
     this.webStorageService.set<Form>('jmsSendMessage', formData);
 
     const fd = new FormData();
-    if (formData.connectionFactory && formData.connectionFactory != '')
-      fd.append('connectionFactory', formData.connectionFactory);
-    else fd.append('connectionFactory', this.connectionFactories[0]);
+    fd.append(
+      'connectionFactory',
+      formData.connectionFactory && formData.connectionFactory != ''
+        ? formData.connectionFactory
+        : this.connectionFactories[0],
+    );
     fd.append('destination', formData.destination);
-    if (formData.type && formData.type != '') fd.append('type', formData.type);
-    else fd.append('type', this.destinationTypes[0]);
+    fd.append('type', formData.type && formData.type != '' ? formData.type : this.destinationTypes[0]);
     fd.append('replyTo', formData.replyTo);
     fd.append('synchronous', formData.synchronous.toString());
     fd.append('lookupDestination', formData.lookupDestination.toString());
