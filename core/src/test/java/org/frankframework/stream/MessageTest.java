@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -1002,6 +1004,50 @@ public class MessageTest {
 		assertEquals(6L, message.size(), "size differs or could not be determined");
 		assertDoesNotThrow(message::asString);
 		assertEquals(6L, message.size(), "size differs or could not be determined");
+	}
+
+	@Test
+	public void testSmallMessageLocationInputStream() throws Exception {
+		URL url = this.getClass().getResource("/file.xml");
+		assertNotNull(url, "cannot find testfile");
+		assertTrue(Message.MESSAGE_MAX_IN_MEMORY > new File(url.toURI()).length(), "file must be smaller than MESSAGE_MAX_IN_MEMORY (128Kb)!");
+
+		File file = new File(url.toURI());
+
+		MessageContext context = new MessageContext()
+				.withLocation("bla1")
+				.withSize(123L)
+				.with("keep-me", "keep-me-value");
+
+		try (FileInputStream fis = new FileInputStream(file)) {
+			Message message = new Message(fis, context);
+			assertInstanceOf(byte[].class, message.asObject());
+			assertEquals("bla1", message.getContext().get(MessageContext.METADATA_LOCATION), "location should be original from stream");
+			assertEquals(123L, message.size(), "size is not recalculated from stream");
+			assertEquals("keep-me-value", message.getContext().get("keep-me"), "context should be preserved");
+		}
+	}
+
+	@Test
+	public void testLargeMessageLocationInputStream() throws Exception {
+		URL url = this.getClass().getResource("/Validation/Circular/zds/xsd/zkn0310_bg0310_ent_resolved2017.xsd");
+		assertNotNull(url, "cannot find testfile");
+		assertTrue(Message.MESSAGE_MAX_IN_MEMORY < new File(url.toURI()).length(), "file must be larger than MESSAGE_MAX_IN_MEMORY (128Kb)!");
+
+		File file = new File(url.toURI());
+
+		MessageContext context = new MessageContext()
+				.withLocation("bla1")
+				.withSize(123L)
+				.with("keep-me", "keep-me-value");
+
+		try (FileInputStream fis = new FileInputStream(file)) {
+			Message message = new Message(fis, context);
+			assertInstanceOf(SerializableFileReference.class, message.asObject());
+			assertNotEquals("bla1", message.getContext().get(MessageContext.METADATA_LOCATION), "location should be recalculated from stream");
+			assertEquals(new File(url.toURI()).length(), message.size(), "size should be recalculated from stream");
+			assertEquals("keep-me-value", message.getContext().get("keep-me"), "context should be preserved");
+		}
 	}
 
 	@Test

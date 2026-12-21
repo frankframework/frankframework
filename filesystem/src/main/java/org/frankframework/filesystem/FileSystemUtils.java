@@ -147,12 +147,15 @@ public class FileSystemUtils {
 		return newFile;
 	}
 
-	public static <F> MessageContext getContext(IBasicFileSystem<F> fileSystem, F file) throws FileSystemException {
+	private static <F> MessageContext getContext(IBasicFileSystem<F> fileSystem, F file) throws FileSystemException {
 		MessageContext context = new MessageContext()
 				.withName(fileSystem.getName(file))
-				.withLocation(fileSystem.getCanonicalName(file))
 				.withModificationTime(fileSystem.getModificationTime(file))
 				.withSize(fileSystem.getFileSize(file));
+
+		// Since the file is being read from any file system, we cannot provide a location, hence it's the remote location.
+		context.put("Metadata.RemoteLocation", fileSystem.getCanonicalName(file));
+
 		Map<String, Object> fileProperties = fileSystem.getAdditionalFileProperties(file);
 		fileProperties.forEach((key, value) -> {
 			if (value instanceof Serializable s) {
