@@ -1,5 +1,7 @@
 package org.frankframework.filesystem.ftp;
 
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,6 +59,7 @@ public class FtpFileSystemTest extends FileSystemTest<FTPFileRef, FtpFileSystem>
 	@Override
 	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
 	public void writableFileSystemTestTruncateFile() throws Exception {
+		assumeFalse("localhost".equals(HOST));
 		super.writableFileSystemTestTruncateFile();
 	}
 

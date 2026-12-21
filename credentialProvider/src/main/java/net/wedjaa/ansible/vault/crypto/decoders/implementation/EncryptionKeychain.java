@@ -21,83 +21,115 @@ import java.util.Arrays;
 
 import de.rtner.security.auth.spi.PBKDF2Engine;
 import de.rtner.security.auth.spi.PBKDF2Parameters;
-import lombok.Getter;
 
 import org.frankframework.util.UUIDUtil;
 
-public class EncryptionKeychain {
-	private static final String CHAR_ENCODING = "UTF-8";
+//NOSONAR
+public class EncryptionKeychain
+{
+    private static final String CHAR_ENCODING = "UTF-8";
 
-	private final String password;
-	private final int keyLength;
-	private final int ivLength;
-	private final int iterations;
-	private final String algorithm;
+    private final String password;
+    private final byte[] salt;
+    private final int keylen;
+    private final int ivlen;
+    private final int iterations;
+    private final String algo;
 
-	@Getter
-	private byte[] encryptionKey;
+    private byte [] encryptionKey;
+    private byte [] hmacKey;
+    private byte [] iv;
 
-	@Getter
-	private byte[] hmacKey;
 
-	@Getter
-	private byte[] iv;
+    public EncryptionKeychain(byte [] salt, String password, int keylen, int ivlen, int iterations, String algo)
+    {
+        this.password = password;
+        this.salt = salt;
+        this.keylen = keylen;
+        this.ivlen = ivlen;
+        this.iterations=iterations;
+        this.algo = algo;
+    }
 
-	@Getter
-	private final byte[] salt;
+    public EncryptionKeychain(int saltLen, String password, int keylen, int ivlen, int iterations, String algo)
+    {
+        this.password = password;
+        this.salt = generateSalt(saltLen);
+        this.keylen = keylen;
+        this.ivlen = ivlen;
+        this.iterations=iterations;
+        this.algo = algo;
+    }
 
-	public EncryptionKeychain(byte[] salt, String password, int keyLength, int ivLength, int iterations, String algorithm) {
-		this.password = password;
-		this.salt = salt;
-		this.keyLength = keyLength;
-		this.ivLength = ivLength;
-		this.iterations = iterations;
-		this.algorithm = algorithm;
-	}
 
-	public EncryptionKeychain(int saltLength, String password, int keyLength, int ivLength, int iterations, String algorithm) {
-		this.password = password;
-		this.salt = generateSalt(saltLength);
-		this.keyLength = keyLength;
-		this.ivLength = ivLength;
-		this.iterations = iterations;
-		this.algorithm = algorithm;
-	}
+    private byte[] createRawKey() throws IOException
+    {
+        try {
+            PBKDF2Parameters params = new PBKDF2Parameters(algo, CHAR_ENCODING, salt, iterations);
+            int keylength = ivlen + 2 * keylen;
+            PBKDF2Engine pbkdf2Engine = new PBKDF2Engine(params);
+            byte [] keys = pbkdf2Engine.deriveKey(password, keylength);
+            return keys;
+        } catch (Exception ex) {
+            throw new IOException("Cryptofailure: " + ex.getMessage());
+        }
 
-	private byte[] createRawKey() throws IOException {
-		try {
-			PBKDF2Parameters params = new PBKDF2Parameters(algorithm, CHAR_ENCODING, salt, iterations);
-			int calculatedKeyLength = ivLength + 2 * this.keyLength;
-			PBKDF2Engine pbkdf2Engine = new PBKDF2Engine(params);
-			return pbkdf2Engine.deriveKey(password, calculatedKeyLength);
-		} catch (Exception ex) {
-			throw new IOException("Cryptofailure: " + ex.getMessage());
-		}
-	}
+    }
 
-	public void createKeys() throws IOException {
-		byte[] rawKeys = createRawKey();
-		this.encryptionKey = generateEncryptionKey(rawKeys);
-		this.hmacKey = generateHMACKey(rawKeys);
-		this.iv = generateIV(rawKeys);
-	}
+    public void createKeys() throws IOException
+    {
+        byte [] rawkeys = createRawKey();
+        this.encryptionKey = getEncryptionKey(rawkeys);
+        this.hmacKey = getHMACKey(rawkeys);
+        this.iv = getIV(rawkeys);
+    }
 
-	private byte[] generateEncryptionKey(byte[] keys) {
-		return Arrays.copyOfRange(keys, 0, keyLength);
-	}
+    private byte[] getEncryptionKey(byte[] keys)
+    {
+        byte [] result = Arrays.copyOfRange(keys, 0, keylen);
+        return result;
+    }
 
-	private byte[] generateHMACKey(byte[] keys) {
-		return Arrays.copyOfRange(keys, keyLength, keyLength * 2);
-	}
+    private byte[] getHMACKey(byte[] keys)
+    {
+        byte [] result = Arrays.copyOfRange(keys, keylen, keylen*2);
+        return result;
+    }
 
-	private byte[] generateIV(byte[] keys) {
-		return Arrays.copyOfRange(keys, keyLength * 2, keyLength * 2 + ivLength);
-	}
+    private byte[] getIV(byte[] keys)
+    {
+        byte [] result = Arrays.copyOfRange(keys, keylen * 2, keylen * 2 + ivlen);
+        return result;
+    }
 
-	private byte[] generateSalt(int length) {
-		byte[] newSalt = new byte[length];
-		UUIDUtil.RANDOM.nextBytes(newSalt);
+    private byte[] generateSalt(int length)
+    {
+        byte[] salt = new byte[length];
+        UUIDUtil.RANDOM.nextBytes(salt);
+        return salt;
+    }
 
-		return newSalt;
-	}
+
+    public byte[] getSalt()
+    {
+        return salt;
+    }
+
+    public byte[] getEncryptionKey()
+    {
+        return encryptionKey;
+    }
+
+
+    public byte[] getHmacKey()
+    {
+        return hmacKey;
+    }
+
+    public byte[] getIv()
+    {
+        return iv;
+    }
+
+
 }
