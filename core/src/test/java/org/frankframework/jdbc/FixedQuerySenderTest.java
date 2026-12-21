@@ -5,6 +5,7 @@ import static org.frankframework.testutil.MatchUtils.assertXmlEquals;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
@@ -12,6 +13,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.StringReader;
+import java.sql.Connection;
+import java.sql.Statement;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,6 +86,36 @@ public class FixedQuerySenderTest {
 	private void assertColumnsReturned(Message response) throws Exception {
 		String result = response.asString();
 		assertEquals(resultColumnsReturned, result);
+	}
+
+	@DatabaseTest
+	public void testSelectStatementIsReusedUntilBlockCloses(DatabaseTestEnvironment databaseTestEnvironment) throws Exception {
+		try (Connection connection = databaseTestEnvironment.getConnection(); Statement statement = connection.createStatement()) {
+			statement.executeUpdate("INSERT INTO " + TABLE_NAME + " (tKEY, tVARCHAR) VALUES (1, 'value')");
+		}
+
+		fixedQuerySender.setQuery("SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE tKEY = ?");
+		fixedQuerySender.setQueryType(AbstractJdbcQuerySender.QueryType.SELECT);
+		fixedQuerySender.setScalar(true);
+		Parameter parameter = new Parameter();
+		parameter.setName("id");
+		parameter.setXpathExpression("item/id");
+		fixedQuerySender.addParameter(parameter);
+		fixedQuerySender.configure();
+		fixedQuerySender.start();
+
+		QueryExecutionContext block = fixedQuerySender.openBlock(session);
+		try {
+			String firstResult = fixedQuerySender.sendMessage(block, new Message("<item><id>1</id></item>"), session).getResult().asString();
+			String secondResult = fixedQuerySender.sendMessage(block, new Message("<item><id>2</id></item>"), session).getResult().asString();
+
+			assertEquals("1", firstResult);
+			assertEquals("0", secondResult);
+			assertFalse(block.getStatement().isClosed());
+		} finally {
+			fixedQuerySender.closeBlock(block, session);
+		}
+		assertTrue(block.getStatement().isClosed());
 	}
 
 	@DatabaseTest
