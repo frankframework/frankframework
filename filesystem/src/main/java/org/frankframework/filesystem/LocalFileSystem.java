@@ -56,6 +56,7 @@ import org.frankframework.core.DestinationType;
 import org.frankframework.core.HasApplicationContext;
 import org.frankframework.doc.Default;
 import org.frankframework.stream.Message;
+import org.frankframework.stream.MessageContext;
 import org.frankframework.stream.PathMessage;
 import org.frankframework.util.CloseUtils;
 import org.frankframework.util.MessageUtils;
@@ -462,6 +463,9 @@ public class LocalFileSystem extends AbstractFileSystem<Path> implements IWritab
 			Map<String, Object> result = new LinkedHashMap<>();
 			Files.readAttributes(file, attrSpec)
 					.forEach((name, value) -> result.put(name, readAttributeValue(file, name, value)));
+
+			// Since it's a local file, we can provide a location.
+			result.put(MessageContext.METADATA_LOCATION, getCanonicalName(file));
 			return result;
 		} catch (UnsupportedOperationException e) {
 			return Map.of();
