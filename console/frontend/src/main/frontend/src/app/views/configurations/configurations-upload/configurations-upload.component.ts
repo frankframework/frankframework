@@ -118,10 +118,10 @@ export class ConfigurationsUploadComponent implements OnInit, OnDestroy {
           activate_config: true,
           automatic_reload: false,
         };
-        if (this.file != null) {
-          this.fileInput.reset();
-          this.file = null;
-        }
+        if (this.file == null) return;
+
+        this.fileInput.reset();
+        this.file = null;
       },
       error: (errorData: HttpErrorResponse) => {
         this.error = errorData.error ? errorData.error.error : errorData.message;

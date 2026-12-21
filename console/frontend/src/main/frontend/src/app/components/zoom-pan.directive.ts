@@ -80,24 +80,23 @@ export class ZoomPanDirective implements OnChanges, OnDestroy {
 
     const w = this.svg.clientWidth;
     const h = this.svg.clientHeight;
-    if (w !== this.svgSize.w || h !== this.svgSize.h) {
-      let nw = w;
-      let nh = h;
-      if (this.svgSize.w !== 0 && this.viewBox.w !== 0) {
-        nw = (this.viewBox.w / this.svgSize.w) * w;
-      }
-      if (this.svgSize.h !== 0 && this.viewBox.h !== 0) {
-        nh = (this.viewBox.h / this.svgSize.h) * h;
-      }
-      this.viewBox = {
-        x: -(w / 2 - this.contentSize.w / 2),
-        y: -(h / 2 - this.contentSize.h / 2),
-        w: fixedPointFloat(nw),
-        h: fixedPointFloat(nh),
-      };
-      this.applyViewBox(this.viewBox);
-      this.svgSize = { w, h };
+    if (w === this.svgSize.w && h === this.svgSize.h) return;
+    let nw = w;
+    let nh = h;
+    if (this.svgSize.w !== 0 && this.viewBox.w !== 0) {
+      nw = (this.viewBox.w / this.svgSize.w) * w;
     }
+    if (this.svgSize.h !== 0 && this.viewBox.h !== 0) {
+      nh = (this.viewBox.h / this.svgSize.h) * h;
+    }
+    this.viewBox = {
+      x: -(w / 2 - this.contentSize.w / 2),
+      y: -(h / 2 - this.contentSize.h / 2),
+      w: fixedPointFloat(nw),
+      h: fixedPointFloat(nh),
+    };
+    this.applyViewBox(this.viewBox);
+    this.svgSize = { w, h };
   }
 
   private scale(mx: number, my: number, direction: number): void {

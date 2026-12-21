@@ -86,7 +86,7 @@
                                   appHasAccessToLink="browseMessages"
                                   class="btn btn-xs btn-default m-l-xs"
                                   type="button"
-                                  aria-label="View Messages Processed by {{ slots.receiver }}"
+                                  [attr.aria-label]="`View Messages Processed by ${slots.receiver}`"
                                   [routerLink]="[
                                     '',
                                     slots.configuration,
@@ -108,7 +108,7 @@
                                   appHasAccessToLink="browseMessages"
                                   class="btn btn-xs btn-default m-l-xs"
                                   type="button"
-                                  aria-label="View Messages in Error in {{ slots.receiver }}"
+                                  [attr.aria-label]="`View Messages in Error in ${slots.receiver}`"
                                   [routerLink]="[
                                     '',
                                     slots.configuration,
@@ -136,7 +136,7 @@
                               <button
                                 class="btn btn-xs btn-default m-l-xs"
                                 type="button"
-                                aria-label="View Messages Processed by {{ slots.pipe }}"
+                                [attr.aria-label]="`View Messages Processed by ${slots.pipe}`"
                                 [routerLink]="[
                                   '',
                                   slots.configuration,

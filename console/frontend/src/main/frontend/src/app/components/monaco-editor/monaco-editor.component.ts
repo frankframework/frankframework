@@ -52,7 +52,6 @@ export class MonacoEditorComponent implements AfterViewInit, OnChanges, OnDestro
   private readonly zone = inject(NgZone);
   private readonly appService = inject(AppService);
 
-
   constructor() {
     this.editor$ = this.editorSubject.asObservable();
   }
@@ -109,10 +108,10 @@ export class MonacoEditorComponent implements AfterViewInit, OnChanges, OnDestro
 
     const amdWindow = globalThis as unknown as AMDRequire;
     const amdLoaderSubscription = this.appService.amdLoaderReady$.subscribe(() => this.onAmdLoader(amdWindow));
-    if ((amdWindow as Partial<AMDRequire>).require) {
-      amdLoaderSubscription.unsubscribe();
-      this.onAmdLoader(amdWindow as AMDRequire);
-    }
+    if (!(amdWindow as Partial<AMDRequire>).require) return;
+
+    amdLoaderSubscription.unsubscribe();
+    this.onAmdLoader(amdWindow as AMDRequire);
   }
 
   private onAmdLoader(amdWindow: AMDRequire): void {
@@ -228,7 +227,7 @@ export class MonacoEditorComponent implements AfterViewInit, OnChanges, OnDestro
         return;
       }
       const range = fragment.replace('L', '');
-      const [startLineNumber, endLineNumber]: string[] = range.split('-');
+      const [startLineNumber, endLineNumber]: string[] = range.split('-', 2);
       this.revealLineNearTop(+startLineNumber);
       this.setPosition(+startLineNumber);
       if (endLineNumber) {

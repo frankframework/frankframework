@@ -186,12 +186,10 @@ export class SecurityItemsService {
   }
 
   getEndpointsWithRoles(): Observable<Links> {
-    if (this.endpointsWithRolesCache) {
-      return of(this.endpointsWithRolesCache);
-    }
-
-    return this.http
-      .get<Links>(`${this.appService.absoluteApiPath}?allowedRoles=true`)
-      .pipe(tap((data) => (this.endpointsWithRolesCache = data)));
+    return this.endpointsWithRolesCache
+      ? of(this.endpointsWithRolesCache)
+      : this.http
+          .get<Links>(`${this.appService.absoluteApiPath}?allowedRoles=true`)
+          .pipe(tap((data) => (this.endpointsWithRolesCache = data)));
   }
 }
