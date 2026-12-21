@@ -1,6 +1,5 @@
 package org.frankframework.filesystem.smb;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -74,15 +73,17 @@ public class Samba2FileSystemTest extends FileSystemTest<SmbFileRef, Samba2FileS
 
 	@Test
 	@Override
-	public void basicFileSystemTestCopyFile() {
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
+	public void basicFileSystemTestCopyFile() throws Exception {
 		assumeFalse("localhost".equals(host)); // Returns 'STATUS_NOT_SUPPORTED (0xc00000bb): IOCTL failed' in combination with JFileServer
-		assertDoesNotThrow(super::basicFileSystemTestCopyFile);
+		super.basicFileSystemTestCopyFile();
 	}
 
 	@Test
 	@Override
-	public void writableFileSystemTestCopyFileToNonExistentDirectoryCreateFolderTrue() {
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
+	public void writableFileSystemTestCopyFileToNonExistentDirectoryCreateFolderTrue() throws Exception {
 		assumeFalse("localhost".equals(host)); // Returns 'STATUS_NOT_SUPPORTED (0xc00000bb): IOCTL failed' in combination with JFileServer
-		assertDoesNotThrow(super::writableFileSystemTestCopyFileToNonExistentDirectoryCreateFolderTrue);
+		super.writableFileSystemTestCopyFileToNonExistentDirectoryCreateFolderTrue();
 	}
 }

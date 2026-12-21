@@ -2,7 +2,6 @@ package org.frankframework.pipes;
 
 import static org.frankframework.testutil.MatchUtils.assertXmlEquals;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -27,8 +26,9 @@ public class CsvParserPipeTest extends PipeTestBase<CsvParserPipe> {
 	}
 
 	@Test
-	public void testConfigureAndStart() {
-		assertDoesNotThrow(this::configureAndStartPipe);
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
+	public void testConfigureAndStart() throws ConfigurationException {
+		configureAndStartPipe();
 	}
 
 	@Test

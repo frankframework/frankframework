@@ -105,9 +105,10 @@ public class SqlTranslator implements ISqlTranslator {
 	 * @param str String to be compiled.
 	 * @return Output pattern.
 	 */
+	@SuppressWarnings("java:S5361") // Suppress Sonar warning about replaceAll, we _need_ a regex here instead of a string replacement.
 	protected Pattern toPattern(String str) {
 		// Make sure there are no greedy matchers.
-		String pattern = str.replace("\\.\\*", ".*?");
+		String pattern = str.replaceAll("\\.\\*", ".*?");
 		log.trace("Compiling pattern [{}]", pattern);
 		return Pattern.compile(pattern, Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 	}

@@ -1,8 +1,5 @@
 package org.frankframework.filesystem.ftp;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
-
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,10 +55,9 @@ public class FtpFileSystemTest extends FileSystemTest<FTPFileRef, FtpFileSystem>
 	// This test doesn't work with the FTP STUB, it assumes that writing to a file removes the old file, which the STUB does not do.
 	@Test
 	@Override
-	public void writableFileSystemTestTruncateFile() {
-		assumeFalse("localhost".equals(HOST));
-
-		assertDoesNotThrow(super::writableFileSystemTestTruncateFile);
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
+	public void writableFileSystemTestTruncateFile() throws Exception {
+		super.writableFileSystemTestTruncateFile();
 	}
 
 	@Override

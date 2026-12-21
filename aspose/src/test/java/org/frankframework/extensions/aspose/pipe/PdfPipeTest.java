@@ -78,10 +78,10 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 	private static final String REGEX_PATH_IGNORE = "(?<=convertedDocument=\").*?(?=\")";
 	private static final String REGEX_TIMESTAMP_IGNORE = "(?<=Timestamp:).*(?=\" n)";
 
-	// The file `Dit is een Document met verschillende fonts Word 2003` may use font's that overflow the document which might create a new page.
+	// The file `Dit is een Document met verschillende fonts Word 2003` may use fonts that overflow the document which might create a new page.
 	// This only happens when a font cannot be found (some linux distro's). The new PDF default since #10038 is 2 pages.
 	// If we encounter a single page file, it's ok, just replace the `numberOfPages` to 2 so tests will continue.
-	private static final Pattern REGEX_NUMBER_OF_PAGES = Pattern.compile("(?:documentName=\"Dit is een Document met verschillende fonts Word 2003\".* numberOfPages=\")([1-2])(?:\")");
+	private static final Pattern REGEX_NUMBER_OF_PAGES = Pattern.compile("documentName=\"Dit is een Document met verschillende fonts Word 2003.doc\".* numberOfPages=\"([1-2])\"");
 
 	private static final String[] REGEX_IGNORES = {REGEX_PATH_IGNORE, REGEX_TIMESTAMP_IGNORE};
 
@@ -527,7 +527,6 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void mailWithWordAttachment() throws Exception {
-		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		expectSuccessfulConversion("/PdfPipe/MailWithAttachments/mailWithWordAttachment.msg", "/PdfPipe/xml-results/mailWithWordAttachment.xml", "/PdfPipe/results/mailWithWordAttachment.pdf");
 		assertTrue(session.containsKey("documents"));
 		assertTrue(session.containsKey("pdfConversionResultFiles1"));
@@ -537,7 +536,6 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void mailWithAttachmentSaveSeparateFiles() throws Exception {
-		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		pipe.setSaveSeparate(true);
 
 		expectSuccessfulConversion("/PdfPipe/MailWithAttachments/mailWithWordAttachment.msg", "/PdfPipe/xml-results/mailWithWordAttachmentSaveSeparate.xml", "/PdfPipe/results/mailWithWordAttachment.pdf");
@@ -551,7 +549,6 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void mailWithAttachmentDifferentSessionKeyNames() throws Exception {
-		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		pipe.setSaveSeparate(true);
 		pipe.setConversionResultDocumentSessionKey("output");
 		pipe.setConversionResultFilesSessionKey("pdf");
@@ -568,7 +565,6 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 
 	@Test
 	public void multiThreadedMailWithWordAttachment() throws Exception {
-		assumeFalse(TestAssertions.isTestRunningOnWindows());
 		pipe.setName("multiThreadedmailWithWordAttachment");
 		pipe.setAction(DocumentAction.CONVERT);
 		pipe.addForward(new PipeForward("success", "dummy"));

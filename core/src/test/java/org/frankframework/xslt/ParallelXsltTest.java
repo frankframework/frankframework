@@ -2,7 +2,6 @@ package org.frankframework.xslt;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.ArrayList;
@@ -189,18 +188,19 @@ public class ParallelXsltTest extends XsltErrorTestBase<SenderPipe> {
 
 	@Test
 	@Override
-	public void duplicateImportErrorAlertsXslt1() {
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
+	public void duplicateImportErrorAlertsXslt1() throws Exception {
 		expectExtraParamWarning = true;
-
-		assertDoesNotThrow(super::duplicateImportErrorAlertsXslt1);
+		super.duplicateImportErrorAlertsXslt1();
 	}
 
 	@Test
 	@Override
-	public void duplicateImportErrorAlertsXslt2() {
+	@SuppressWarnings("java:S2699") // Suppress Sonar warning about missing assertions since we're overriding a method here
+	public void duplicateImportErrorAlertsXslt2() throws Exception {
 		assumeFalse(TestAssertions.isTestRunningOnGitHub()); // test fails on GitHub, with two extra alerts in logging. So be it.
 		expectExtraParamWarning = true;
-		assertDoesNotThrow(super::duplicateImportErrorAlertsXslt2);
+		super.duplicateImportErrorAlertsXslt2();
 	}
 
 	@Override
