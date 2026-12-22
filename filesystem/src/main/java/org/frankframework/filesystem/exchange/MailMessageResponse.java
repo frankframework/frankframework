@@ -112,7 +112,7 @@ public class MailMessageResponse {
 		post.setEntity(entity);
 
 		MailMessage response = client.execute(post, MailMessage.class);
-		response.setMailFolder(filePointer.getMailFolder());
+		response.setMailFolder(destinationFolder);
 		return response;
 	}
 
@@ -130,7 +130,7 @@ public class MailMessageResponse {
 		post.setEntity(entity);
 
 		MailMessage response = client.execute(post, MailMessage.class);
-		response.setMailFolder(filePointer.getMailFolder());
+		response.setMailFolder(destinationFolder);
 		return response;
 	}
 

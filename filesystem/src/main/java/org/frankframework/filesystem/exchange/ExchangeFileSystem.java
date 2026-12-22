@@ -171,7 +171,7 @@ public class ExchangeFileSystem extends AbstractFileSystem<MailItemId> implement
 				.filter(t -> rootFolder.equalsIgnoreCase(t.getName()))
 				.findFirst()
 				.orElseThrow(() -> new LifecycleException("unable to find folder [%s] in mailbox [%s]".formatted(rootFolder, mailAddress)));
-		log.trace("found id [{}] beloging to rootFolder [{}]", foundMailFolder.getId(), rootFolder);
+		log.trace("found id [{}] belonging to rootFolder [{}]", foundMailFolder.getId(), rootFolder);
 
 		if (folder.isEmpty()) {
 			return foundMailFolder;
@@ -215,7 +215,7 @@ public class ExchangeFileSystem extends AbstractFileSystem<MailItemId> implement
 	private MailFolder findSubFolder(List<MailFolder> childFolders, String childFolderName) throws FileSystemException {
 		for (MailFolder childMailFolder : childFolders) {
 			if (childFolderName.equalsIgnoreCase(childMailFolder.getName())) {
-				log.debug("found id [{}] beloging to subFolder [{}]", childMailFolder::getId, () -> childFolderName);
+				log.debug("found id [{}] belonging to subFolder [{}]", childMailFolder::getId, () -> childFolderName);
 				return childMailFolder;
 			}
 		}
