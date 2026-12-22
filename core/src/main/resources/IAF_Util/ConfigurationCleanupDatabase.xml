@@ -9,7 +9,6 @@
 		>
 			<locker
 				objectId="CleanupDatabase"
-				ignoreTableNotExist="true"
 			/>
 		</job>
 	</scheduler>
