@@ -21,7 +21,7 @@
               <div class="col-sm-9">
                 <app-combobox
                   name="configuration"
-                  id="configuration"
+                  inputId="configuration"
                   data-cy="test-pipeline__config__input"
                   [disabled]="!configurationsLoaded()"
                   [options]="configurationOptions()"
@@ -35,7 +35,7 @@
               <div class="col-sm-9">
                 <app-combobox
                   name="adapters"
-                  id="adapters"
+                  inputId="adapters"
                   data-cy="test-pipeline__adapter__input"
                   [options]="adapterOptions"
                   [disabled]="selectedConfiguration === ''"
@@ -106,7 +106,7 @@
             <div class="row form-group">
               <label class="col-sm-3 control-label label-height-30" for="upload">Upload File</label>
               <div class="col-sm-9 col-md-4">
-                <app-input-file-upload id="upload" (fileUpdated)="updateFile($event)" />
+                <app-input-file-upload inputId="upload" (fileUpdated)="updateFile($event)" />
               </div>
               <div class="hidden-xs hidden-sm col-md-1">
                 <label class="control-label label-height-30 pull-right" for="encoding1">Encoding</label>
