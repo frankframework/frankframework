@@ -50,6 +50,7 @@ import org.frankframework.core.SenderException;
 import org.frankframework.http.mime.HttpEntityFactory;
 import org.frankframework.parameters.ParameterValueList;
 import org.frankframework.stream.Message;
+import org.frankframework.stream.MessageContext;
 import org.frankframework.util.ClassUtils;
 import org.frankframework.util.XmlBuilder;
 import org.frankframework.util.XmlUtils;
@@ -185,26 +186,31 @@ public class HttpSender extends AbstractHttpSender {
 	@Override
 	protected Message extractResult(HttpResponseHandler responseHandler, PipeLineSession session) throws SenderException, IOException {
 		int statusCode = responseHandler.getStatusLine().getStatusCode();
+		boolean validStatus = validateResponseCode(statusCode);
 
-		if (!validateResponseCode(statusCode)) {
-			Message responseBody = responseHandler.getResponseMessage();
-			String body = "";
-			if(responseBody != null) {
-				try {
-					body = responseBody.asString();
-				} catch(IOException e) {
-					body = "(" + ClassUtils.nameOf(e) + "): " + e.getMessage();
-				}
-			}
+		if (!validStatus) {
 			log.warn("httpstatus [{}] reason [{}]", statusCode, responseHandler.getStatusLine().getReasonPhrase());
-			return new Message(body);
 		}
 
 		if (responseHandler.isMultipart()) {
 			return handleMultipartResponse(responseHandler, session);
-		} else {
-			return getResponseBody(responseHandler);
 		}
+
+		Message responseMessage = getResponseBody(responseHandler);
+		if (!validStatus) {
+			try {
+				String body = responseMessage != null ? responseMessage.asString() : "";
+				Message errorMessage = new Message(body);
+				if (responseMessage != null && responseMessage.getContext().containsKey(MessageContext.METADATA_MIMETYPE)) {
+					errorMessage.getContext().put(MessageContext.METADATA_MIMETYPE, responseMessage.getContext().get(MessageContext.METADATA_MIMETYPE));
+				}
+				return errorMessage;
+			} catch (IOException e) {
+				return new Message("(" + ClassUtils.nameOf(e) + "): " + e.getMessage());
+			}
+		}
+
+		return responseMessage;
 	}
 
 	public Message getResponseBody(HttpResponseHandler responseHandler) {
