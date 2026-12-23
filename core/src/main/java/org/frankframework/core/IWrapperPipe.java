@@ -34,4 +34,10 @@ public interface IWrapperPipe extends IPipe {
 	@Override
 	@Optional
 	void setName(String name);
+
+	String getOnlyIfValue();
+	void setOnlyIfValue(String onlyIfValue);
+
+	String getUnlessValue();
+	void setUnlessValue(String unlessValue);
 }

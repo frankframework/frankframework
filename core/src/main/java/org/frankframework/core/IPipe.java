@@ -136,7 +136,7 @@ public interface IPipe extends IConfigurable, IForwardTarget, FrankElement, Name
 	void setDefaultValue(String string);
 	String getDefaultValue();
 
-	/** If set <code>true</code>, the result of the pipe is replaced with the original input (i.e. the input before configured replacements of <code>getInputFromSessionKey</code>, <code>getInputFromFixedValue</code> or <code>emptyInputReplacement</code>) */
+	/** If set <code>true</code>, the result of the pipe is replaced with the original input (i.e. the input before configured replacements of <code>getInputFromSessionKey</code>, <code>getInputFromFixedValue</code> or <code>defaultValue</code>) */
 	void setPreserveInput(boolean preserveInput);
 	boolean isPreserveInput();
 
@@ -220,33 +220,17 @@ public interface IPipe extends IConfigurable, IForwardTarget, FrankElement, Name
 	/**
 	 * Called by {@link InputOutputPipeProcessor} to check if the pipe needs to be skipped.
 	 */
-	boolean skipPipe(Message input, PipeLineSession session) throws PipeRunException;
+	boolean skipPipe(Message input, PipeLineSession session);
 
 	void setSkipOnEmptyInput(boolean b);
 
-	void setIfParam(String string);
-
-	void setIfValue(String string);
-
 	void setOnlyIfSessionKey(String onlyIfSessionKey);
-
-	void setOnlyIfValue(String onlyIfValue);
 
 	void setUnlessSessionKey(String unlessSessionKey);
 
-	void setUnlessValue(String unlessValue);
-
 	boolean isSkipOnEmptyInput();
-
-	String getIfParam();
-
-	String getIfValue();
 
 	String getOnlyIfSessionKey();
 
-	String getOnlyIfValue();
-
 	String getUnlessSessionKey();
-
-	String getUnlessValue();
 }
