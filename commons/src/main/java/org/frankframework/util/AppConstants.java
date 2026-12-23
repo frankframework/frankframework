@@ -152,7 +152,8 @@ public final class AppConstants extends PropertyLoader {
 		}
 
 		Properties filteredProperties = new Properties();
-		for (String key : constants.stringPropertyNames()) {
+		// Only the names held by the instance itself: the two arguments decide whether the other sources take part.
+		for (String key : constants.ownStringPropertyNames()) {
 			if (key.startsWith(propertyPrefix)) {
 				filteredProperties.put(key, Objects.requireNonNull(constants.getResolvedProperty(key)));
 			}
