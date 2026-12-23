@@ -121,18 +121,20 @@
 				<module>WildFly</module>
 			</modules>
 		</profile>
-		<profile>
-			<id>JBoss</id>
-			<modules>
-				<module>JBoss</module>
-			</modules>
-		</profile>
+		<!-- TODO: Re-enable when JBoss 8.2 has been released and we have updated our custom builder images -->
+<!--		<profile>-->
+<!--			<id>JBoss</id>-->
+<!--			<modules>-->
+<!--				<module>JBoss</module>-->
+<!--			</modules>-->
+<!--		</profile>-->
 		<profile>
 			<id>all-as</id>
 			<modules>
 				<module>Tomcat</module>
 				<module>WildFly</module>
-				<module>JBoss</module>
+				<!-- TODO: Re-enable when JBoss 8.2 has been released and we have updated our custom builder images -->
+<!--				<module>JBoss</module>-->
 			</modules>
 		</profile>
 		<profile>
