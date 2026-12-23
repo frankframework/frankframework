@@ -197,10 +197,6 @@ public class HttpSender extends AbstractHttpSender {
 		}
 
 		Message responseMessage = getResponseBody(responseHandler);
-		if (responseMessage != null && responseHandler.getMimeType() != null) {
-			responseMessage.getContext().put(MessageContext.METADATA_MIMETYPE, responseHandler.getMimeType().toString());
-		}
-
 		if (!validStatus) {
 			try {
 				String body = responseMessage != null ? responseMessage.asString() : "";
