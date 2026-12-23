@@ -2085,8 +2085,11 @@ code {
 }
 
 .adapters .ibox-title {
+  display: block;
+  width: 100%;
+  text-align: left;
   cursor: pointer;
-  min-height: 0px;
+  min-height: 0;
   padding: 10px 15px 5px;
 }
 .adapters .ibox {

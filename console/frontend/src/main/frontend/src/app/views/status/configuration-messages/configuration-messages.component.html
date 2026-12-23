@@ -1,10 +1,11 @@
 <div class="ibox float-e-margins">
   @if (messageLog[selectedConfiguration]) {
-    <div
+    <button
       tabindex="0"
-      role="button"
       data-cy="configuration-messages__box"
       class="ibox-title pointer"
+      [attr.aria-label]="`Click to open adapter ${title} messages`"
+      [attr.aria-expanded]="msgBoxExpanded"
       [ngClass]="{
         warning: messageLog[selectedConfiguration].messageLevel === 'WARN',
         danger: messageLog[selectedConfiguration].messageLevel === 'ERROR',
@@ -19,7 +20,7 @@
           <h4>{{ title }} Messages</h4>
         </div>
       </div>
-    </div>
+    </button>
   }
   <div class="ibox-content p-w-sm" [hidden]="!msgBoxExpanded">
     <div class="row">
