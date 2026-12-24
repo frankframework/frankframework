@@ -43,14 +43,14 @@
               </div>
             </div>
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="message">Message</label>
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+              <label class="col-sm-3 control-label label-height-30">Message</label>
               <div class="col-sm-9">
                 <app-monaco-editor
-                  id="message"
                   class="form-control"
                   data-cy="test-service-listener__message__input"
                   style="height: 200px"
-                  [options]="{ language: 'text' }"
+                  [options]="{ language: 'text', ariaLabel: 'Message' }"
                   [actions]="editorActions"
                   [(value)]="form.message"
                 />
