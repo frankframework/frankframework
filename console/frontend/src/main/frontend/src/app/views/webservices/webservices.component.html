@@ -11,7 +11,7 @@
               <table class="table table-striped">
                 <thead>
                   <tr>
-                    <th>&nbsp;</th>
+                    <th>Index</th>
                     <th>Name</th>
                     <th>Method</th>
                     <th>IsView</th>
@@ -61,10 +61,10 @@
               <table class="table table-striped">
                 <thead>
                   <tr>
-                    <th>&nbsp;</th>
+                    <th>Index</th>
                     <th>URI pattern</th>
                     <th>Method(s)</th>
-                    <th>&nbsp;</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -107,6 +107,13 @@
           <div class="ibox-content">
             <div class="col-md-12">
               <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Index</th>
+                    <th>Configuration - Adapter</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
                 <tbody>
                   @for (wsdl of wsdls; track wsdl; let index = $index) {
                     <tr>

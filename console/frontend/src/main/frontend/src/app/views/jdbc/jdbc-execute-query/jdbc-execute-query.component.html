@@ -13,9 +13,14 @@
         <div class="ibox-content">
           <form role="form" appQuickSubmitForm (submit)="submit(form)">
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="datasource">Datasource</label>
+              <label class="col-sm-3 control-label label-height-30" for="jdbc-execute-datasource">Datasource</label>
               <div class="col-sm-9">
-                <select class="form-control" name="datasource" id="datasource" [(ngModel)]="form.datasource">
+                <select
+                  class="form-control"
+                  name="datasource"
+                  id="jdbc-execute-datasource"
+                  [(ngModel)]="form.datasource"
+                >
                   @for (datasource of datasources; track datasource) {
                     <option>
                       {{ datasource }}
@@ -25,9 +30,9 @@
               </div>
             </div>
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="queryType">Query Type</label>
+              <label class="col-sm-3 control-label label-height-30" for="jdbc-execute-queryType">Query Type</label>
               <div class="col-sm-9">
-                <select class="form-control" name="queryType" id="queryType" [(ngModel)]="form.queryType">
+                <select class="form-control" name="queryType" id="jdbc-execute-queryType" [(ngModel)]="form.queryType">
                   @for (queryType of queryTypes; track queryType) {
                     <option>
                       {{ queryType }}
@@ -37,9 +42,14 @@
               </div>
             </div>
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="resultType">Result format</label>
+              <label class="col-sm-3 control-label label-height-30" for="jdbc-execute-resultType">Result format</label>
               <div class="col-sm-9">
-                <select class="form-control" name="resultType" id="resultType" [(ngModel)]="form.resultType">
+                <select
+                  class="form-control"
+                  name="resultType"
+                  id="jdbc-execute-resultType"
+                  [(ngModel)]="form.resultType"
+                >
                   @for (resultType of resultTypes; track resultType; let first = $first) {
                     <option [selected]="first">
                       {{ resultType }}
@@ -65,13 +75,13 @@
               </div>
             </div>
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="query">Query</label>
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+              <label class="col-sm-3 control-label label-height-30">Query</label>
               <div class="col-sm-9">
                 <app-monaco-editor
-                  id="query"
                   class="form-control"
                   style="height: 200px"
-                  [options]="{ language: 'sql' }"
+                  [options]="{ language: 'sql', ariaLabel: 'Query' }"
                   [actions]="editorActions"
                   [(value)]="form.query"
                 />

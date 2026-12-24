@@ -1,8 +1,8 @@
 <div class="col-lg-12 tabs-container">
-  <ul class="nav nav-tabs" role="menu" data-cy="tab-list__nav-tabs">
+  <ul class="nav nav-tabs" role="tablist" aria-label="Configuration Tabs" data-cy="tab-list__nav-tabs">
     @for (tab of tabsList; track tab) {
       <li [ngClass]="{ active: selectedTab === tab }">
-        <a tabindex="0" role="button" (click)="changeTab(tab)">{{ tab }}</a>
+        <a tabindex="0" role="tab" [aria-current]="selectedTab === tab" (click)="changeTab(tab)">{{ tab }}</a>
       </li>
     }
   </ul>
