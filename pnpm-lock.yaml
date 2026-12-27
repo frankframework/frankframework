@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  diff@<9.0.0: '>=9.0.0'
+  diff@<9.0.0: '>=10.0.1'
   dompurify@<3.4.16: '>=3.5.1'
   serialize-javascript@<7.0.5: ~7.1.5
   uuid@<14.0.0: '>=14.0.3'
@@ -2439,6 +2439,9 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  diff@10.0.1:
+    resolution: {integrity: sha512-fWUzbsVHDNoW/++dd0s3nrRiidk2uU12VJYV+km5D1KrDmYeBytG2aNcdHQqB/M2dHGBtrKAV2/sFVCvk1392w==}
 
   diff@9.0.0:
     resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
@@ -6585,6 +6588,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  diff@10.0.1: {}
+
   diff@9.0.0: {}
 
   dom-serializer@2.0.0:
@@ -7522,7 +7527,7 @@ snapshots:
 
   mochawesome@8.1.1(mocha@12.0.3):
     dependencies:
-      diff: 9.0.0
+      diff: 10.0.1
       json-stringify-safe: 5.0.1
       mocha: 12.0.3
       mochawesome-report-generator: 6.3.2
