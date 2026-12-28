@@ -68,6 +68,13 @@ jobs:
         # Required for SonarCloud
         fetch-depth: 0
 
+    - name: Set up Maven wrapper distribution cache
+      if: needs.check-changes.outputs.relevant == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.m2/wrapper/dists
+        key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
     - name: Set up Maven Dependency Cache
       if: needs.check-changes.outputs.relevant == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
