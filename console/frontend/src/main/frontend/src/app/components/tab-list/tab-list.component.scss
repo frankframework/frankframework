@@ -1,0 +1,85 @@
+.tabs-container .nav-tabs > li {
+  float: left;
+  margin-bottom: -1px;
+}
+
+.tabs-container .nav-tabs {
+  border-bottom: 1px solid #e7eaec;
+}
+
+.tabs-container .tabs-left > .nav-tabs {
+  border-bottom: 0;
+}
+
+.tabs-container .tabs-right > .nav-tabs {
+  width: 20%;
+}
+
+.tabs-container .pill-content > .pill-pane {
+  display: none;
+}
+
+.tabs-container .tabs-below > .nav-tabs {
+  border-top: 1px solid #e7eaec;
+}
+
+.tabs-container .tabs-below > .nav-tabs > li {
+  margin-top: -1px;
+  margin-bottom: 0;
+}
+
+.tabs-container .tabs-below > .nav-tabs > li > a {
+  -webkit-border-radius: 0 0 4px 4px;
+  -moz-border-radius: 0 0 4px 4px;
+  border-radius: 0 0 4px 4px;
+}
+
+.tabs-container .tabs-below > .nav-tabs > li > a:focus {
+  border-top-color: #e7eaec;
+  border-bottom-color: transparent;
+}
+
+.tabs-container .tabs-right > .nav-tabs > li {
+  float: none;
+}
+
+.tabs-container .tabs-right > .nav-tabs > li > a {
+  min-width: 74px;
+  margin-right: 0;
+  margin-bottom: 3px;
+}
+
+.tabs-container .tabs-left > .nav-tabs {
+  float: left;
+  margin-right: 19px;
+}
+
+.tabs-container .tabs-left > .nav-tabs > li > a {
+  margin-right: -1px;
+  -webkit-border-radius: 4px 0 0 4px;
+  -moz-border-radius: 4px 0 0 4px;
+  border-radius: 4px 0 0 4px;
+}
+
+.tabs-container .tabs-right > .nav-tabs {
+  float: right;
+  margin-left: 19px;
+}
+
+.tabs-container .tabs-right > .nav-tabs > li > a {
+  margin-left: -1px;
+  -webkit-border-radius: 0 4px 4px 0;
+  -moz-border-radius: 0 4px 4px 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.nav-tabs > li > div {
+  color: #a7b1c2;
+  font-weight: 600;
+  padding: 10px 20px 10px 25px;
+}
+
+.nav-tabs > li > div:focus {
+  background-color: #e6e6e6;
+  color: #676a6c;
+}

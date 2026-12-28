@@ -71,3 +71,225 @@ li > button {
 .navbar-spacer {
   height: 60px;
 }
+
+.navbar-default {
+  background-color: transparent;
+  border-color: #2f4050;
+}
+
+.nav-header {
+  padding: 33px 25px;
+  background: url('assets/css/patterns/header-profile.png') no-repeat;
+}
+
+.pace-done .nav-header {
+  transition: all 0.4s;
+}
+
+.nav-header a {
+  color: #dfe4ed;
+}
+
+.arrow {
+  float: right;
+}
+
+.nav-second-level li a {
+  padding: 7px 10px 7px 10px;
+  padding-left: 52px;
+}
+
+.nav-second-level li:last-child {
+  margin-bottom: 10px;
+}
+
+.mini-navbar .nav-second-level li a {
+  padding: 10px 10px 10px 15px;
+}
+
+.mini-navbar .nav-second-level {
+  position: absolute;
+  left: 70px;
+  top: 0;
+  background-color: #2f4050;
+  padding: 10px 10px 10px 10px;
+  font-size: 12px;
+}
+
+.canvas-menu.mini-navbar .nav-second-level {
+  background: #293846;
+}
+
+.navbar-default .special_link a {
+  background: #1ab394;
+  color: white;
+}
+
+.navbar-default .special_link a:hover {
+  background: #17987e !important;
+  color: white;
+}
+
+.navbar-default .landing_link a {
+  background: #1cc09f;
+  color: white;
+}
+
+.navbar-default .landing_link a:hover {
+  background: #1ab394 !important;
+  color: white;
+}
+
+.profile-element {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.profile-element p {
+  margin-bottom: 0px;
+}
+
+.profile-element span {
+  font-weight: normal;
+}
+
+.logo-element {
+  display: none;
+  height: 60px;
+  padding: 15px;
+  text-align: center;
+}
+
+.logo-element img {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.canvas-menu.mini-navbar .nav-second-level li a {
+  padding: 10px 10px 10px 15px;
+}
+
+.canvas-menu.mini-navbar .nav-second-level {
+  position: relative;
+  padding: 0;
+  font-size: 13px;
+}
+
+.fixed-sidebar.mini-navbar .nav-second-level li a {
+  padding: 7px 10px 7px 52px;
+}
+
+.canvas-menu.mini-navbar .nav-second-level {
+  left: 0;
+}
+
+.metismenu .plus-times {
+  float: right;
+}
+
+.metismenu .arrow {
+  float: right;
+  line-height: 1.42857;
+}
+
+.metismenu .glyphicon.arrow:before {
+  content: '\e079';
+}
+
+.metismenu .ion.arrow:before {
+  content: '\f3d2';
+}
+
+.metismenu .collapsing {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+  -webkit-transition-timing-function: ease;
+  transition-timing-function: ease;
+  -webkit-transition-duration: 0.35s;
+  transition-duration: 0.35s;
+  -webkit-transition-property: height, visibility;
+  transition-property: height, visibility;
+}
+
+.metismenu .fa-dashboard {
+  color: #8bc34a;
+}
+
+.metismenu .fa-cogs {
+  color: #00abff;
+}
+
+.metismenu .fa-life-ring {
+  color: #fe41ff;
+}
+
+.metismenu .fa-th-large {
+  color: #8bc34a;
+}
+
+.metismenu .fa-flask {
+  color: #00e5ff;
+}
+
+.metismenu .fa-paper-plane-o {
+  color: #fe41ff;
+}
+
+.metismenu .fa-calendar {
+  color: #ffc107;
+}
+
+.metismenu .fa-language {
+  color: #8bc34a;
+}
+
+.metismenu .fa-cubes {
+  color: #00abff;
+}
+
+.metismenu .fa-lock {
+  color: #ffc107;
+}
+
+.metismenu .fa-clone {
+  color: #fe41ff;
+}
+
+.metismenu .fa-bug {
+  color: #8bc34a;
+}
+
+.metismenu .fa-info-circle {
+  color: #fff;
+}
+
+.metismenu .fa-book {
+  color: #8bc34a;
+}
+
+.metismenu .fa-commenting-o {
+  color: #00e5ff;
+}
+
+.metismenu .fa-comments {
+  color: #ffc107;
+}
+
+.metismenu .fa-github {
+  color: #fff;
+}
+
+.metismenu .fa-backward {
+  color: #fe41ff;
+}
+
+.metismenu .fa-sitemap {
+  color: #00abff;
+}
+
+.metismenu .fa-flag {
+  color: #fe41ff;
+}

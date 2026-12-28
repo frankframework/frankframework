@@ -11,3 +11,33 @@ tr.hasErrors {
   color: #ed5565;
   font-weight: bold;
 }
+
+.ibox-left {
+  float: left;
+  margin-right: 30px;
+  width: 280px;
+}
+
+.ibox-right {
+  float: right;
+  margin-left: 40px;
+  width: 260px;
+}
+
+.ibox-grid {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  display: inline;
+}
+
+.ibox-grid .ibox-right {
+  display: inline-block;
+  text-align: center;
+  padding: 6px 16px;
+}
+
+.fa-size-up {
+  margin-top: 3px;
+  font-size: 16px;
+}
