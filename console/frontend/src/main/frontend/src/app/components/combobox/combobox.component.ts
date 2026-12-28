@@ -35,7 +35,7 @@ export class ComboboxComponent implements OnInit, OnChanges {
   @Input({ required: true }) options!: Option[];
   @Input() required = true;
   @Input() name = '';
-  @Input() id = '';
+  @Input() inputId = '';
   @Input() disabled = false;
   @Input() selectedOption?: string;
   @Input() clearOnClick = false;

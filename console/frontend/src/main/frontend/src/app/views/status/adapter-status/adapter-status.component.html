@@ -1,15 +1,17 @@
+@let shouldShowContent = showContent(adapter);
 <div class="ibox float-e-margins" [id]="adapter.name">
-  <div
+  <button
     tabindex="0"
-    role="button"
     class="ibox-title"
     title="Click to open"
     data-cy="adapter-status__box"
+    [attr.aria-label]="`Click to open adapter ${adapter.name}`"
+    [attr.aria-expanded]="shouldShowContent"
     [ngClass]="adapter.status === 'warning' ? 'warning' : adapter.status === 'stopped' ? 'danger' : 'primary'"
-    (click)="adapterShowContent[adapter.configuration + '/' + adapter.name] = !showContent(adapter)"
+    (click)="adapterShowContent[adapter.configuration + '/' + adapter.name] = !shouldShowContent"
   >
     <div class="ibox-tools pull-right">
-      <a> <fa-icon [icon]="showContent(adapter) ? faChevronUp : faChevronDown" /></a>
+      <a aria-hidden="true"><fa-icon [icon]="shouldShowContent ? faChevronUp : faChevronDown" /></a>
     </div>
     <div class="row almost-full-width">
       <div class="col-lg-6 col-md-12 clear">
@@ -48,7 +50,7 @@
               <span>| {{ adapter.messagesInError }} <fa-icon aria-hidden="true" [icon]="faExclamationTriangle" /></span>
             }
           </div>
-          @if (!showContent(adapter)) {
+          @if (!shouldShowContent) {
             <div class="col-sm-2" title="Adapter Store">
               @if ((adapter.messageLogMessageCount ?? 0) > 0) {
                 <span
@@ -90,8 +92,8 @@
         </div>
       </div>
     </div>
-  </div>
-  @if (showContent(adapter)) {
+  </button>
+  @if (shouldShowContent) {
     <div class="ibox-content p-md">
       <div class="row">
         <div class="col-md-6">

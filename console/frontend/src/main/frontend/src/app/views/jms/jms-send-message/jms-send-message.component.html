@@ -13,14 +13,14 @@
         <div class="ibox-content">
           <form role="form" appQuickSubmitForm (submit)="submit(form)">
             <div class="row form-group">
-              <label class="col-sm-5 col-md-3 control-label label-height-30" for="connectionFactory"
+              <label class="col-sm-5 col-md-3 control-label label-height-30" for="jms-send-connectionFactory"
                 >Select a Connection Factory</label
               >
               <div class="col-sm-7 col-md-9">
                 <select
                   class="form-control"
                   name="connectionFactory"
-                  id="connectionFactory"
+                  id="jms-send-connectionFactory"
                   [(ngModel)]="form.connectionFactory"
                 >
                   @for (connectionFactory of connectionFactories; track connectionFactory; let first = $first) {
@@ -125,13 +125,13 @@
               </div>
             </div>
             <div class="row form-group">
-              <label for="message" class="col-sm-5 col-md-3 control-label label-height-30">Message</label>
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+              <label class="col-sm-5 col-md-3 control-label label-height-30">Message</label>
               <div class="col-sm-9">
                 <app-monaco-editor
-                  id="message"
                   class="form-control"
                   style="height: 200px"
-                  [options]="{ language: 'text' }"
+                  [options]="{ language: 'text', ariaLabel: 'Message' }"
                   [actions]="editorActions"
                   [(value)]="form.message"
                 />
@@ -140,7 +140,7 @@
             <div class="row form-group">
               <label class="col-sm-5 col-md-3 control-label label-height-30" for="upload">Upload File</label>
               <div class="col-sm-7 col-md-5">
-                <app-input-file-upload id="upload" (fileUpdated)="file = $event" />
+                <app-input-file-upload inputId="upload" (fileUpdated)="file = $event" />
               </div>
               <div class="hidden-xs hidden-sm col-md-1">
                 <label class="control-label label-height-30 pull-right" for="encoding1">Encoding</label>

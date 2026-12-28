@@ -10,6 +10,7 @@ import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDe
 export class InputFileUploadComponent {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   @Output() fileUpdated = new EventEmitter<File | null>();
+  @Input() inputId = 'input-file-upload';
   @Input() accept?: string;
   @Input() title?: string;
 

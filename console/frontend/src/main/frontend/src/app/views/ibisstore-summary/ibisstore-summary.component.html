@@ -13,9 +13,9 @@
         <div class="ibox-content">
           <form role="form" appQuickSubmitForm (submit)="submit(form)">
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="datasource">Datasource</label>
+              <label class="col-sm-3 control-label label-height-30" for="summary-datasource">Datasource</label>
               <div class="col-sm-9">
-                <select class="form-control" name="datasource" id="datasource" [(ngModel)]="form.datasource">
+                <select class="form-control" name="datasource" id="summary-datasource" [(ngModel)]="form.datasource">
                   @for (datasource of datasources; track datasource) {
                     <option [value]="datasource">
                       {{ datasource }}
