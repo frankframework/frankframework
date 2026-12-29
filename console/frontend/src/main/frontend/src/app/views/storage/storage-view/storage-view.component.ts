@@ -75,14 +75,8 @@ export class StorageViewComponent implements OnInit {
       },
       error: (errorData: HttpErrorResponse) => {
         const error = errorData.error ? errorData.error.error : errorData.message;
-        if (errorData.status == 500) {
-          this.SweetAlert.warning(
-            'An error occured while opening the message',
-            `message id [${this.message.id}] error [${error}]`,
-          );
-        } else {
-          this.SweetAlert.warning('Message not found', `message id [${this.message.id}] error [${error}]`);
-        }
+        const errorTitle = errorData.status == 500 ? 'An error occured while opening the message' : 'Message not found';
+        this.SweetAlert.warning(errorTitle, `message id [${this.message.id}] error [${error}]`);
         this.goBack();
       },
     });

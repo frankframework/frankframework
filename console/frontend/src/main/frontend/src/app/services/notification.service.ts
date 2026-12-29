@@ -32,13 +32,18 @@ export class NotificationService {
     return this._count.asReadonly();
   }
 
-  add(icon: IconDefinition, title: string, message?: string | boolean, function_?: () => void): void {
+  add(
+    icon: IconDefinition,
+    title: string,
+    message?: string | boolean,
+    function_: (() => void) | boolean = false,
+  ): void {
     const newNotification: Notification = {
       id: -1,
       icon: icon,
       title: title,
       message: message ?? false,
-      fn: function_ ?? false,
+      fn: function_,
       time: Date.now(),
     };
     this._list.set([newNotification, ...this.list()]);

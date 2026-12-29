@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -88,10 +90,10 @@ public class MessageTest {
 	private static final String CDATA_END = TEST_CDATA ? "]]>" : "";
 	public static String testString = "<root><sub>abc&amp;&lt;&gt;</sub><sub>" + CDATA_START + "<a>a&amp;b</a>" + CDATA_END + "</sub><data attr=\"één €\">één €</data></root>";
 	public static String testStringFile = "/Message/testString.txt";
-	private static final String characterWire76 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300034c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000e777261707065645265717565737471007e00027870707400743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7078";
-	private static final String binaryWire76 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300034c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000e777261707065645265717565737471007e000278707400055554462d38757200025b42acf317f8060854e00200007870000000743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7078";
-	private static final String characterWire77 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300044c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000c72657175657374436c6173737400114c6a6176612f6c616e672f436c6173733b4c00107265736f7572636573546f436c6f736574000f4c6a6176612f7574696c2f5365743b7870707400743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e767200106a6176612e6c616e672e537472696e67a0f0a4387a3bb34202000078707078";
-	private static final String binaryWire77 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300044c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000c72657175657374436c6173737400114c6a6176612f6c616e672f436c6173733b4c00107265736f7572636573546f436c6f736574000f4c6a6176612f7574696c2f5365743b78707400055554462d38757200025b42acf317f8060854e00200007870000000743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7671007e00077078";
+	private static final String CHARACTER_WIRE_76 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300034c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000e777261707065645265717565737471007e00027870707400743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7078";
+	private static final String BINARY_WIRE_76 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300034c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000e777261707065645265717565737471007e000278707400055554462d38757200025b42acf317f8060854e00200007870000000743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7078";
+	private static final String CHARACTER_WIRE_77 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300044c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000c72657175657374436c6173737400114c6a6176612f6c616e672f436c6173733b4c00107265736f7572636573546f436c6f736574000f4c6a6176612f7574696c2f5365743b7870707400743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e767200106a6176612e6c616e672e537472696e67a0f0a4387a3bb34202000078707078";
+	private static final String BINARY_WIRE_77 = "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300044c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000c72657175657374436c6173737400114c6a6176612f6c616e672f436c6173733b4c00107265736f7572636573546f436c6f736574000f4c6a6176612f7574696c2f5365743b78707400055554462d38757200025b42acf317f8060854e00200007870000000743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7671007e00077078";
 	private static final String[][] characterWires = {
 			{"7.6", "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300034c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000e777261707065645265717565737471007e00027870707400743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e7078"},
 			{"7.7", "aced0005737200256e6c2e6e6e2e616461707465726672616d65776f726b2e73747265616d2e4d65737361676506139a66311e9c450300044c0007636861727365747400124c6a6176612f6c616e672f537472696e673b4c0007726571756573747400124c6a6176612f6c616e672f4f626a6563743b4c000c72657175657374436c6173737400114c6a6176612f6c616e672f436c6173733b4c00107265736f7572636573546f436c6f736574000f4c6a6176612f7574696c2f5365743b7870707400743c726f6f743e3c7375623e61626326616d703b266c743b2667743b3c2f7375623e3c7375623e3c215b43444154415b3c613e6126616d703b623c2f613e5d5d3e3c2f7375623e3c6461746120617474723d22c3a9c3a96e20e282ac223ec3a9c3a96e20e282ac3c2f646174613e3c2f726f6f743e767200106a6176612e6c616e672e537472696e67a0f0a4387a3bb34202000078707078"},
@@ -859,7 +861,7 @@ public class MessageTest {
 //		byte[] wire = serializationTester.serialize(in);
 //		System.out.println("Character: "+Hex.encodeHexString(wire));
 
-		byte[] wire = Hex.decodeHex(characterWire76);
+		byte[] wire = Hex.decodeHex(CHARACTER_WIRE_76);
 		Message out = serializationTester.deserialize(wire);
 
 		assertFalse(out.isBinary());
@@ -873,7 +875,7 @@ public class MessageTest {
 //		byte[] wire = serializationTester.serialize(in);
 //		System.out.println("Bytes: "+Hex.encodeHexString(wire));
 
-		byte[] wire = Hex.decodeHex(binaryWire76);
+		byte[] wire = Hex.decodeHex(BINARY_WIRE_76);
 		Message out = serializationTester.deserialize(wire);
 
 		assertEquals(StandardCharsets.UTF_8.name(), out.getCharset());
@@ -887,7 +889,7 @@ public class MessageTest {
 //		byte[] wire = serializationTester.serialize(in);
 //		System.out.println("Character: "+Hex.encodeHexString(wire));
 
-		byte[] wire = Hex.decodeHex(characterWire77);
+		byte[] wire = Hex.decodeHex(CHARACTER_WIRE_77);
 		Message out = serializationTester.deserialize(wire);
 
 		assertFalse(out.isBinary());
@@ -901,7 +903,7 @@ public class MessageTest {
 //		byte[] wire = serializationTester.serialize(in);
 //		System.out.println("Bytes: "+Hex.encodeHexString(wire));
 
-		byte[] wire = Hex.decodeHex(binaryWire77);
+		byte[] wire = Hex.decodeHex(BINARY_WIRE_77);
 		Message out = serializationTester.deserialize(wire);
 
 		assertEquals(StandardCharsets.UTF_8.name(), out.getCharset());
@@ -1002,6 +1004,50 @@ public class MessageTest {
 		assertEquals(6L, message.size(), "size differs or could not be determined");
 		assertDoesNotThrow(message::asString);
 		assertEquals(6L, message.size(), "size differs or could not be determined");
+	}
+
+	@Test
+	public void testSmallMessageLocationInputStream() throws Exception {
+		URL url = this.getClass().getResource("/file.xml");
+		assertNotNull(url, "cannot find testfile");
+		assertTrue(Message.MESSAGE_MAX_IN_MEMORY > new File(url.toURI()).length(), "file must be smaller than MESSAGE_MAX_IN_MEMORY (128Kb)!");
+
+		File file = new File(url.toURI());
+
+		MessageContext context = new MessageContext()
+				.withLocation("bla1")
+				.withSize(123L)
+				.with("keep-me", "keep-me-value");
+
+		try (FileInputStream fis = new FileInputStream(file)) {
+			Message message = new Message(fis, context);
+			assertInstanceOf(byte[].class, message.asObject());
+			assertEquals("bla1", message.getContext().get(MessageContext.METADATA_LOCATION), "location should be original from stream");
+			assertEquals(123L, message.size(), "size is not recalculated from stream");
+			assertEquals("keep-me-value", message.getContext().get("keep-me"), "context should be preserved");
+		}
+	}
+
+	@Test
+	public void testLargeMessageLocationInputStream() throws Exception {
+		URL url = this.getClass().getResource("/Validation/Circular/zds/xsd/zkn0310_bg0310_ent_resolved2017.xsd");
+		assertNotNull(url, "cannot find testfile");
+		assertTrue(Message.MESSAGE_MAX_IN_MEMORY < new File(url.toURI()).length(), "file must be larger than MESSAGE_MAX_IN_MEMORY (128Kb)!");
+
+		File file = new File(url.toURI());
+
+		MessageContext context = new MessageContext()
+				.withLocation("bla1")
+				.withSize(123L)
+				.with("keep-me", "keep-me-value");
+
+		try (FileInputStream fis = new FileInputStream(file)) {
+			Message message = new Message(fis, context);
+			assertInstanceOf(SerializableFileReference.class, message.asObject());
+			assertNotEquals("bla1", message.getContext().get(MessageContext.METADATA_LOCATION), "location should be recalculated from stream");
+			assertEquals(new File(url.toURI()).length(), message.size(), "size should be recalculated from stream");
+			assertEquals("keep-me-value", message.getContext().get("keep-me"), "context should be preserved");
+		}
 	}
 
 	@Test

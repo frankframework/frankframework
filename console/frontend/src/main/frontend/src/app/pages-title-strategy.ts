@@ -10,10 +10,10 @@ export class PagesTitleStrategy extends TitleStrategy {
 
   override updateTitle(routerState: RouterStateSnapshot): void {
     const title = this.buildTitle(routerState);
-    if (title !== undefined) {
-      const dtapStage = this.appService.dtapStage();
-      const instanceName = this.appService.instanceName();
-      this.title.setTitle(`${dtapStage}-${instanceName} | ${title}`);
-    }
+    if (!title) return;
+
+    const dtapStage = this.appService.dtapStage();
+    const instanceName = this.appService.instanceName();
+    this.title.setTitle(`${dtapStage}-${instanceName} | ${title}`);
   }
 }

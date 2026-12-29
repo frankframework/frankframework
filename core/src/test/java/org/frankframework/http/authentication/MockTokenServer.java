@@ -16,8 +16,8 @@ public class MockTokenServer {
 	public static final String SCENARIO_CONNECTION_RESET = "Connection Reset";
 	public static final String SCENARIO_STATE_RESET_CONNECTION = "Reset Connection";
 
-	public static final String accessTokenResponseValid = "{\"access_token\":\""+VALID_TOKEN+"\",	\"refresh_expires_in\":0,\"scope\":\"profile email\",\"not-before-policy\":0,\"token_type\":\"Bearer\",\"expires_in\":300}";
-	public static final String accessTokenResponseExpired = "{\"access_token\":\""+EXPIRED_TOKEN+"\",\"refresh_expires_in\":0,\"scope\":\"profile email\",\"not-before-policy\":0,\"token_type\":\"Bearer\",\"expires_in\":0}";
+	public static final String ACCESS_TOKEN_RESPONSE_VALID = "{\"access_token\":\""+VALID_TOKEN+"\",	\"refresh_expires_in\":0,\"scope\":\"profile email\",\"not-before-policy\":0,\"token_type\":\"Bearer\",\"expires_in\":300}";
+	public static final String ACCESS_TOKEN_RESPONSE_EXPIRED = "{\"access_token\":\""+EXPIRED_TOKEN+"\",\"refresh_expires_in\":0,\"scope\":\"profile email\",\"not-before-policy\":0,\"token_type\":\"Bearer\",\"expires_in\":0}";
 
 	public static final String PATH = "/token";
 	public static final String EXPIRED_PATH = "/firstExpired";
@@ -31,25 +31,25 @@ public class MockTokenServer {
 					.willReturn(aResponse()
 						.withStatus(200)
 						.withHeader("Content-Type", "application/json")
-						.withBody(accessTokenResponseValid)));
+						.withBody(ACCESS_TOKEN_RESPONSE_VALID)));
 		extension.stubFor(any(urlPathMatching(EXPIRED_PATH))
 					.willReturn(aResponse()
 						.withStatus(200)
 						.withHeader("Content-Type", "application/json")
-						.withBody(accessTokenResponseValid)));
+						.withBody(ACCESS_TOKEN_RESPONSE_VALID)));
 		extension.stubFor(any(urlPathMatching(EXPIRED_PATH)).inScenario("expiration")
 					.whenScenarioStateIs(Scenario.STARTED)
 					.willSetStateTo("valid")
 					.willReturn(aResponse()
 						.withStatus(200)
 						.withHeader("Content-Type", "application/json")
-						.withBody(accessTokenResponseExpired)));
+						.withBody(ACCESS_TOKEN_RESPONSE_EXPIRED)));
 		extension.stubFor(any(urlPathMatching(DELAYED_PATH))
 				.willReturn(aResponse()
 						.withFixedDelay(5000)
 						.withStatus(200)
 						.withHeader("Content-Type", "application/json")
-						.withBody(accessTokenResponseValid)));
+						.withBody(ACCESS_TOKEN_RESPONSE_VALID)));
 		extension.stubFor(any(urlPathMatching(PATH)).inScenario(SCENARIO_CONNECTION_RESET)
 					.whenScenarioStateIs(SCENARIO_STATE_RESET_CONNECTION)
 					.willSetStateTo(Scenario.STARTED)

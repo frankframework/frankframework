@@ -21,8 +21,10 @@ public class MockFileSystemWithAttachmentsTest extends FileSystemWithAttachments
 
 	@Override
 	@Test
+	@Disabled
 	public void basicFileSystemTestListDirsAndOrFolders() {
 		// Folder structure not correctly implemented in MockFileSystem. Mock tests are deleted in the near future, because they're not needed anymore.
+		// test is ignored1
 	}
 
 	@Test

@@ -42,11 +42,11 @@ export class ServerTimeService {
     return formatDate(zonedTime, this.dateFormat, this.locale, this.timezone);
   }
 
-  setServerTime(serverTime: number, timezone?: string, timezoneOffset?: number): void {
+  setServerTime(serverTime: number, timezone?: string, timezoneOffset = 0): void {
     this.baseTime = new Date(serverTime);
     this.currentTime = new Date(serverTime);
     this.timezone = timezone;
-    this.serverTimezoneOffset = timezoneOffset ?? 0;
+    this.serverTimezoneOffset = timezoneOffset;
     this.previousLocalTime = Date.now();
 
     if (this.timeUpdateIntervalId > -1) globalThis.clearInterval(this.timeUpdateIntervalId);

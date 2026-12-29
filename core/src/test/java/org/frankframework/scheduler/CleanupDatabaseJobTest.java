@@ -32,13 +32,13 @@ import org.frankframework.util.Locker;
 import org.frankframework.util.TimeProvider;
 
 @WithLiquibase(tableName = "IBISLOCK") // Lock table must exist
-@WithLiquibase(tableName = CleanupDatabaseJobTest.txStorageTableName) // Actual JdbcTXStorage table
+@WithLiquibase(tableName = CleanupDatabaseJobTest.TX_STORAGE_TABLE_NAME) // Actual JdbcTXStorage table
 public class CleanupDatabaseJobTest {
 
 	private CleanupDatabaseJob jobDef;
 	private JdbcTransactionalStorage storage;
 	private final String cleanupJobName = "CleanupDB";
-	protected static final String txStorageTableName = "NOT_IBISLOCK_TABLE";
+	protected static final String TX_STORAGE_TABLE_NAME = "NOT_IBISLOCK_TABLE";
 
 	@BeforeEach
 	public void setUp(DatabaseTestEnvironment database) throws Exception {
@@ -47,8 +47,8 @@ public class CleanupDatabaseJobTest {
 		storage.setName("test-cleanupDB");
 		storage.setType("A");
 		storage.setSlotId("dummySlotId");
-		storage.setTableName(txStorageTableName);
-		storage.setSequenceName("SEQ_"+txStorageTableName);
+		storage.setTableName(TX_STORAGE_TABLE_NAME);
+		storage.setSequenceName("SEQ_"+ TX_STORAGE_TABLE_NAME);
 		storage.setDatasourceName(database.getDataSourceName());
 
 		if (configuration.getScheduledJob("MockJob") == null) {
@@ -149,7 +149,7 @@ public class CleanupDatabaseJobTest {
 			sb.append(") SELECT * FROM valuesTable");
 		}
 
-		String query ="INSERT INTO "+txStorageTableName+" (" +
+		String query ="INSERT INTO "+ TX_STORAGE_TABLE_NAME +" (" +
 				(dbmsSupport.autoIncrementKeyMustBeInserted() ? storage.getKeyField()+"," : "")
 				+ storage.getTypeField() + ","
 				+ storage.getSlotIdField() + ","
@@ -172,7 +172,7 @@ public class CleanupDatabaseJobTest {
 
 	private int getCount(DatabaseTestEnvironment database) throws SQLException, JdbcException {
 		try(Connection connection = database.getConnection()) {
-			return JdbcTestUtil.executeIntQuery(connection, "SELECT count(*) from "+txStorageTableName);
+			return JdbcTestUtil.executeIntQuery(connection, "SELECT count(*) from "+ TX_STORAGE_TABLE_NAME);
 		}
 	}
 

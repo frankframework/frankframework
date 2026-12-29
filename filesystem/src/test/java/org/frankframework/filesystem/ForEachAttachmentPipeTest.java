@@ -1,5 +1,6 @@
 package org.frankframework.filesystem;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -49,14 +50,9 @@ public abstract class ForEachAttachmentPipeTest<P extends ForEachAttachmentPipe<
 	}
 
 	@Test
-	public void forEachAttachmentPipeTestConfigure() throws Exception {
-		pipe.configure();
-	}
-
-	@Test
-	public void forEachAttachmentPipeTestOpen() throws Exception {
-		pipe.configure();
-		pipe.start();
+	public void forEachAttachmentPipeTestOpen() {
+		assertDoesNotThrow(pipe::configure);
+		assertDoesNotThrow(pipe::start);
 	}
 
 	@Test

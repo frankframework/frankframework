@@ -9,9 +9,7 @@ export class FormatStatKeysPipe implements PipeTransform {
   private differs = inject(KeyValueDiffers);
 
   transform(input: Record<string, string>): string[] {
-    if (!input || (!(input instanceof Map) && typeof input !== 'object')) {
-      return [];
-    }
+    if (!input) return [];
     if (!this.differ) {
       // make a differ for whatever type we've been passed in
       // eslint-disable-next-line unicorn/no-array-callback-reference

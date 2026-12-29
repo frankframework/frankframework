@@ -33,6 +33,7 @@ public class SmbFileRef {
 	/**
 	 * Create a new file reference, strips the folder of the filename when present
 	 */
+	@SuppressWarnings("java:S2637") // this.filename will always be set by setName()
 	public SmbFileRef(@NonNull String path) {
 		setName(path);
 	}
@@ -41,6 +42,7 @@ public class SmbFileRef {
 	 * @param name A canonical name might be provided, strip the path when present and only use the actual file name.
 	 * @param folder The directory the file. This always has precedence over the canonical path provided by the name.
 	 */
+	@SuppressWarnings("java:S2637") // this.filename will always be set by setName()
 	public SmbFileRef(@NonNull String name, @Nullable String folder) {
 		setName(name);
 		setFolder(folder);

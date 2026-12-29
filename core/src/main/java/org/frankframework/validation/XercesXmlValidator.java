@@ -15,7 +15,6 @@
 */
 package org.frankframework.validation;
 
-
 import static org.apache.xerces.parsers.XMLGrammarCachingConfiguration.BIG_PRIME;
 
 import java.io.IOException;
@@ -62,7 +61,6 @@ import org.frankframework.core.PipeRunException;
 import org.frankframework.lifecycle.LifecycleException;
 import org.frankframework.util.AppConstants;
 
-
 /**
  * Xerces based XML validator.
  *
@@ -102,9 +100,9 @@ public class XercesXmlValidator extends AbstractXmlValidator {
 
 	protected static final String XML_SCHEMA_VERSION_PROPERTY = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
 
-	private static final int maxInitialised = AppConstants.getInstance().getInt("xmlValidator.maxInitialised", -1);
-	private static final boolean sharedSymbolTable = AppConstants.getInstance().getBoolean("xmlValidator.sharedSymbolTable", false);
-	private static final int sharedSymbolTableSize = AppConstants.getInstance().getInt("xmlValidator.sharedSymbolTable.size", BIG_PRIME);
+	private static final int MAX_INITIALISED = AppConstants.getInstance().getInt("xmlValidator.maxInitialised", -1);
+	private static final boolean SHARED_SYMBOL_TABLE = AppConstants.getInstance().getBoolean("xmlValidator.sharedSymbolTable", false);
+	private static final int SHARED_SYMBOL_TABLE_SIZE = AppConstants.getInstance().getInt("xmlValidator.sharedSymbolTable.size", BIG_PRIME);
 	private final int entityExpansionLimit = AppConstants.getInstance().getInt("xmlValidator.entityExpansionLimit", 100000);
 
 	private static final AtomicLong counter = new AtomicLong();
@@ -113,9 +111,9 @@ public class XercesXmlValidator extends AbstractXmlValidator {
 
 	private static EhCache<PreparseResult> cache;
 	static {
-		if (maxInitialised != -1) {
+		if (MAX_INITIALISED != -1) {
 			cache = new EhCache<>();
-			cache.setMaxElementsInMemory(maxInitialised);
+			cache.setMaxElementsInMemory(MAX_INITIALISED);
 			cache.setEternal(true);
 			try {
 				cache.setName("XercesXmlValidator");
@@ -169,7 +167,7 @@ public class XercesXmlValidator extends AbstractXmlValidator {
 	}
 
 	private static class SymbolTableSingletonHelper {
-		private static final SymbolTable INSTANCE = new SymbolTable(sharedSymbolTableSize);
+		private static final SymbolTable INSTANCE = new SymbolTable(SHARED_SYMBOL_TABLE_SIZE);
 	}
 
 	public static SymbolTable getSymbolTableInstance() {
@@ -177,7 +175,7 @@ public class XercesXmlValidator extends AbstractXmlValidator {
 	}
 
 	private SymbolTable getSymbolTable() {
-		if (sharedSymbolTable) {
+		if (SHARED_SYMBOL_TABLE) {
 			return getSymbolTableInstance();
 		}
 		return new SymbolTable(BIG_PRIME);

@@ -111,10 +111,10 @@ export class WebsocketService {
 
   unsubscribe(channel: string): void {
     const subscription = this.stompSubscriptions.get(channel);
-    if (subscription) {
-      subscription.unsubscribe();
-      this.stompSubscriptions.delete(channel);
-    }
+    if (!subscription) return;
+
+    subscription.unsubscribe();
+    this.stompSubscriptions.delete(channel);
   }
 
   private enableSockJs(): void {

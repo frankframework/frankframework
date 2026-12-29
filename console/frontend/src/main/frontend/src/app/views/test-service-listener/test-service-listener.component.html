@@ -16,7 +16,7 @@
                 <app-combobox
                   data-cy="test-service-listener__service__input"
                   name="service"
-                  id="service"
+                  inputId="service"
                   [options]="services"
                   [(selectedOption)]="form.service"
                 />
@@ -25,7 +25,7 @@
             <div class="row form-group">
               <label for="upload" class="col-sm-3 control-label label-height-30">Upload File</label>
               <div class="col-sm-9 col-md-4">
-                <app-input-file-upload id="upload" (fileUpdated)="updateFile($event)" />
+                <app-input-file-upload inputId="upload" (fileUpdated)="updateFile($event)" />
               </div>
               <div class="hidden-xs hidden-sm col-md-1">
                 <label class="control-label label-height-30 pull-right" for="encoding1">Encoding</label>
@@ -43,14 +43,14 @@
               </div>
             </div>
             <div class="row form-group">
-              <label class="col-sm-3 control-label label-height-30" for="message">Message</label>
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+              <label class="col-sm-3 control-label label-height-30">Message</label>
               <div class="col-sm-9">
                 <app-monaco-editor
-                  id="message"
                   class="form-control"
                   data-cy="test-service-listener__message__input"
                   style="height: 200px"
-                  [options]="{ language: 'text' }"
+                  [options]="{ language: 'text', ariaLabel: 'Message' }"
                   [actions]="editorActions"
                   [(value)]="form.message"
                 />

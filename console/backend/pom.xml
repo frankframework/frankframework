@@ -17,6 +17,7 @@
 			<dependency>
 				<groupId>io.micrometer</groupId>
 				<artifactId>micrometer-commons</artifactId>
+				<version>${micrometer.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

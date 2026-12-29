@@ -16,8 +16,8 @@ import org.frankframework.testutil.TestAppender;
 
 class LogSenderTest extends SenderTestBase<LogSender> {
 
-	private static final String input = "Message2Log";
-	private static final Message message = new Message(input);
+	private static final String INPUT = "Message2Log";
+	private static final Message MESSAGE = new Message(INPUT);
 
 	@Override
 	public LogSender createSender() {
@@ -32,9 +32,9 @@ class LogSenderTest extends SenderTestBase<LogSender> {
 		sender.start();
 
 		try (TestAppender appender = TestAppender.newBuilder().useIbisPatternLayout("%level: %m").build()) {
-			String result = sender.sendMessageOrThrow(message, session).asString();
+			String result = sender.sendMessageOrThrow(MESSAGE, session).asString();
 
-			assertEquals(input, result);
+			assertEquals(INPUT, result);
 			List<String> logEvents = appender.getLogLines();
 			assertEquals(1, logEvents.size(), "found messages "+logEvents);
 			assertEquals(level+": Message2Log", logEvents.getFirst());
@@ -55,9 +55,9 @@ class LogSenderTest extends SenderTestBase<LogSender> {
 		sender.start();
 
 		try (TestAppender appender = TestAppender.newBuilder().minLogLevel(Level.INFO).useIbisPatternLayout("%level: %m").build()) {
-			String result = sender.sendMessageOrThrow(message, session).asString();
+			String result = sender.sendMessageOrThrow(MESSAGE, session).asString();
 
-			assertEquals(input, result);
+			assertEquals(INPUT, result);
 			List<String> logEvents = appender.getLogLines();
 			assertEquals(1, logEvents.size(), "found messages "+logEvents);
 			assertEquals(level+": Message2Log", logEvents.getFirst());
@@ -72,9 +72,9 @@ class LogSenderTest extends SenderTestBase<LogSender> {
 		sender.start();
 
 		try (TestAppender appender = TestAppender.newBuilder().minLogLevel(Level.INFO).useIbisPatternLayout("%level: %m").build()) {
-			String result = sender.sendMessageOrThrow(message, session).asString();
+			String result = sender.sendMessageOrThrow(MESSAGE, session).asString();
 
-			assertEquals(input, result);
+			assertEquals(INPUT, result);
 			List<String> logEvents = appender.getLogLines();
 			assertEquals(1, logEvents.size(), "found messages "+logEvents);
 			assertEquals("WARN: Message2Log", logEvents.getFirst());
@@ -89,9 +89,9 @@ class LogSenderTest extends SenderTestBase<LogSender> {
 		sender.start();
 
 		try (TestAppender appender = TestAppender.newBuilder().minLogLevel(Level.DEBUG).useIbisPatternLayout("%level: %m").build()) {
-			String result = sender.sendMessageOrThrow(message, session).asString();
+			String result = sender.sendMessageOrThrow(MESSAGE, session).asString();
 
-			assertEquals(input, result);
+			assertEquals(INPUT, result);
 			List<String> logEvents = appender.getLogLines();
 			assertEquals(3, logEvents.size(), "found messages "+logEvents);
 			assertEquals("DEBUG: Calculating value for Parameter [logLevel]", logEvents.getFirst());
@@ -110,9 +110,9 @@ class LogSenderTest extends SenderTestBase<LogSender> {
 		sender.start();
 
 		try (TestAppender appender = TestAppender.newBuilder().minLogLevel(Level.INFO).useIbisPatternLayout("%level: %m").build()) {
-			String result = sender.sendMessageOrThrow(message, session).asString();
+			String result = sender.sendMessageOrThrow(MESSAGE, session).asString();
 
-			assertEquals(input, result);
+			assertEquals(INPUT, result);
 			List<String> logEvents = appender.getLogLines();
 			assertEquals(3, logEvents.size(), "found messages "+logEvents);
 			assertEquals("INFO: Message2Log", logEvents.getFirst());
