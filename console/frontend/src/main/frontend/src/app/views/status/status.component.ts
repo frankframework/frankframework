@@ -95,8 +95,9 @@ export class StatusComponent implements OnInit, OnDestroy {
   });
   protected freeDiskSpacePercentage: Signal<number | null> = computed(() => {
     const serverInfo = this.serverInfo();
-    if (serverInfo) return Math.round((serverInfo.fileSystem.freeSpace / serverInfo.fileSystem.totalSpace) * 1000) / 10;
-    return null;
+    return serverInfo
+      ? Math.round((serverInfo.fileSystem.freeSpace / serverInfo.fileSystem.totalSpace) * 1000) / 10
+      : null;
   });
 
   protected serverInfo: Signal<ServerInfo | null>;

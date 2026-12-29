@@ -552,7 +552,7 @@
 		<dependency>
 			<groupId>jakarta.xml.bind</groupId>
 			<artifactId>jakarta.xml.bind-api</artifactId>
-			<version>4.0.5</version>
+			<version>4.0.6</version>
 		</dependency>
 		<dependency>
 			<groupId>com.sun.xml.messaging.saaj</groupId>
@@ -758,7 +758,7 @@
 		<dependency>
 			<groupId>org.wiremock</groupId>
 			<artifactId>wiremock-standalone</artifactId>
-			<version>3.13.2</version>
+			<version>3.13.3</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -843,7 +843,7 @@
 		<dependency>
 			<groupId>com.unboundid</groupId>
 			<artifactId>unboundid-ldapsdk</artifactId>
-			<version>7.0.6</version>
+			<version>7.0.7</version>
 			<scope>test</scope>
 		</dependency>
 

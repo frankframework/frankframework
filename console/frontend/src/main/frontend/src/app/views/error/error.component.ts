@@ -55,10 +55,10 @@ export class ErrorComponent implements OnInit, OnDestroy {
 
     this.interval = globalThis.setInterval(() => {
       this.cooldownCounter--;
-      if (this.cooldownCounter < 1) {
-        clearInterval(this.interval);
-        this.checkState();
-      }
+      if (this.cooldownCounter > 0) return;
+
+      clearInterval(this.interval);
+      this.checkState();
     }, 1000);
   }
 

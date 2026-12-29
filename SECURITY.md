@@ -40,8 +40,9 @@ This applies to the following features:
 | Version | Supported          | Security Fixes*            | Minimal JRE | Released     |
 |---------|--------------------|----------------------------|-------------|--------------|
 | latest  | :white_check_mark: | :white_check_mark:         | Java SE 21  |              |
-| 10.3.x  | :white_check_mark: | :white_check_mark:         | Java SE 21  | Oct 16, 2026 |
-| 10.2.x  | :x:                | :white_check_mark:         | Java SE 21  | Jul 17, 2026 |
+| 10.4.x  | :white_check_mark: | :white_check_mark:         | Java SE 21  | Dec 22, 2026 |
+| 10.3.x  | :x:                | :white_check_mark:         | Java SE 21  | Oct 16, 2026 |
+| 10.2.x  | :x:                | :x:                        | Java SE 21  | Jul 17, 2026 |
 | 10.1.x  | :x:                | :x:                        | Java SE 21  | Apr 23, 2026 |
 | 10.0.x  | :white_check_mark: | :white_check_mark:         | Java SE 21  | Feb 10, 2026 |
 | 9.4.x   | :x:                | :x:                        | Java SE 17  | Dec 29, 2025 |

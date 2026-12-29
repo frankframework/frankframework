@@ -1,6 +1,5 @@
 package org.frankframework.filesystem.ftp;
 
-
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,29 +15,25 @@ import org.frankframework.testutil.junit.LocalFileSystemMock;
 @Tag("slow")
 public class FtpFileSystemListenerTest extends WritableFileSystemListenerTest<FTPFileRef, FtpFileSystem> {
 
-	private static final String username = "frankframework";
-	private static final String password = "pass_123";
-	private static final String host = "localhost";
-	private int port = 21;
-	private final String remoteDirectory = "/home";
+	private static final String USERNAME = "frankframework";
+	private static final String PASSWORD = "pass_123";
+	private static final String HOST = "localhost";
 
 	@LocalFileSystemMock
 	private static LocalFileServer fs;
-
+	private final String remoteDirectory = "/home";
+	private int port = 21;
 
 	@BeforeAll
 	public static void setUpOnce() throws Exception {
-		if ("localhost".equals(host)) {
-			fs.startServer(LocalFileServer.FileSystemType.FTP);
-		}
+		fs.startServer(LocalFileServer.FileSystemType.FTP);
 	}
 
 	@Override
 	@BeforeEach
 	public void setUp() throws Exception {
-		if ("localhost".equals(host)) {
-			port = fs.getPort();
-		}
+		port = fs.getPort();
+
 		super.setUp();
 	}
 
@@ -52,9 +47,9 @@ public class FtpFileSystemListenerTest extends WritableFileSystemListenerTest<FT
 	@Override
 	public FtpFileSystemListener createFileSystemListener() {
 		FtpFileSystemListener listener = new FtpFileSystemListener();
-		listener.setHost(host);
-		listener.setUsername(username);
-		listener.setPassword(password);
+		listener.setHost(HOST);
+		listener.setUsername(USERNAME);
+		listener.setPassword(PASSWORD);
 		listener.setRemoteDirectory(remoteDirectory);
 		listener.setPort(port);
 
@@ -63,9 +58,6 @@ public class FtpFileSystemListenerTest extends WritableFileSystemListenerTest<FT
 
 	@Override
 	protected IFileSystemTestHelper getFileSystemTestHelper() {
-		if ("localhost".equals(host)) {
-			return new LocalFileSystemTestHelper(fs.getTestDirectory());
-		}
-		return new FtpFileSystemTestHelper(username, password, host, remoteDirectory, port);
+		return new LocalFileSystemTestHelper(fs.getTestDirectory());
 	}
 }

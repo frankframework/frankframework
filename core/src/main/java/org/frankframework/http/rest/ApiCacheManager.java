@@ -25,9 +25,9 @@ public class ApiCacheManager {
 
 	private static IApiCache cache = null;
 	private static final AppConstants appConstants = AppConstants.getInstance();
-	private static final String etagCacheType = appConstants.getProperty("etag.cache.type", "ehcache");
-	private static final String instanceName = appConstants.getProperty("instance.name");
-	private static final String dtapStage = appConstants.getProperty("dtap.stage");
+	private static final String ETAG_CACHE_TYPE = appConstants.getProperty("etag.cache.type", "ehcache");
+	private static final String INSTANCE_NAME = appConstants.getProperty("instance.name");
+	private static final String DTAP_STAGE = appConstants.getProperty("dtap.stage");
 
 	/**
 	 * Get the etagCache, defaults to EhCache when no type has been specified.
@@ -35,7 +35,7 @@ public class ApiCacheManager {
 	 */
 	public static synchronized IApiCache getInstance() {
 		if( cache == null ) {
-			if("memcached".equalsIgnoreCase(etagCacheType)) {
+			if("memcached".equalsIgnoreCase(ETAG_CACHE_TYPE)) {
 				cache = new ApiMemcached();
 			}
 			else {
@@ -50,7 +50,7 @@ public class ApiCacheManager {
 	 * @return cachePrefix 'instanceName_dtapStage_'
 	 */
 	public static String buildCacheKey(String uriPattern) {
-		return instanceName + "_" + dtapStage.toUpperCase() + "_" + uriPattern;
+		return INSTANCE_NAME + "_" + DTAP_STAGE.toUpperCase() + "_" + uriPattern;
 	}
 
 	public static @Nullable String getParentCacheKey(ApiListener listener, String uri, HttpMethod method) {

@@ -41,7 +41,7 @@ import org.frankframework.util.FileUtils;
 @TopicSelector(BusTopic.FILE_VIEWER)
 public class FileViewer extends BusEndpointBase {
 
-	public static final String permissionRules = AppConstants.getInstance().getProperty("FileViewer.permission.rules");
+	public static final String PERMISSION_RULES = AppConstants.getInstance().getProperty("FileViewer.permission.rules");
 
 	@ActionSelector(BusAction.GET)
 	@RolesAllowed({"IbisObserver", "IbisDataAdmin", "IbisAdmin", "IbisTester"})
@@ -52,7 +52,7 @@ public class FileViewer extends BusEndpointBase {
 
 		if (fileName == null || resultType == null) {
 			throw new BusException("fileName or type not specified");
-		} else if (!FileUtils.readAllowed(permissionRules, fileName, BusMessageUtils::hasRole)) {
+		} else if (!FileUtils.readAllowed(PERMISSION_RULES, fileName, BusMessageUtils::hasRole)) {
 			throw new BusException("not allowed", 403);
 		}
 

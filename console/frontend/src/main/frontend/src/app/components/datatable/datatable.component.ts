@@ -131,8 +131,7 @@ export class DatatableComponent<T> implements OnInit, AfterViewInit, OnDestroy {
   protected onColumnSort(event: SortEvent): void {
     if (this.datasource.options.serverSide) {
       this.datasource.updateTable((renderedData) => {
-        if (event.direction === 'NONE') return null;
-        return basicAnyValueTableSort(renderedData, this.sortableHeaders, event);
+        return event.direction === 'NONE' ? null : basicAnyValueTableSort(renderedData, this.sortableHeaders, event);
       });
       return;
     }

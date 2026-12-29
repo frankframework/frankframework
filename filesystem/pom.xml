@@ -59,7 +59,7 @@
 		<dependency>
 			<groupId>com.microsoft.graph</groupId>
 			<artifactId>microsoft-graph</artifactId>
-			<version>6.75.0</version>
+			<version>6.76.0</version>
 			<scope>test</scope>
 			<exclusions>
 				<exclusion>
@@ -71,7 +71,7 @@
 		<dependency>
 			<groupId>com.azure</groupId>
 			<artifactId>azure-identity</artifactId>
-			<version>1.19.0</version>
+			<version>1.19.1</version>
 			<scope>test</scope>
 			<exclusions>
 				<exclusion>
@@ -91,13 +91,13 @@
 		<dependency>
 			<groupId>org.apache.sshd</groupId>
 			<artifactId>sshd-sftp</artifactId>
-			<version>2.20.1</version>
+			<version>2.21.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.filesys</groupId>
 			<artifactId>jfileserver</artifactId>
-			<version>1.4.4</version>
+			<version>1.4.5</version>
 			<scope>test</scope>
 			<exclusions>
 				<exclusion>

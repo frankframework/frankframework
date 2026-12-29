@@ -131,7 +131,7 @@ export class PagesNavigationComponent implements OnChanges, AfterViewInit {
     const expanded = Array.isArray(routeState)
       ? routeState.some((routePartial) => currentUrl.includes(routePartial))
       : currentUrl.includes(routeState);
-    if (this.initializing && expanded && templateInfo) {
+    if (expanded && templateInfo && this.initializing) {
       this.expandedItem = templateInfo;
     }
     return expanded;

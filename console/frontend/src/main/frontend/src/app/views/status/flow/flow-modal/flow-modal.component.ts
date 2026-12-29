@@ -74,17 +74,17 @@ export class FlowModalComponent {
   openNewTab(): void {
     const newTab = window.open('about:blank');
 
-    if (newTab && this.flowSvg) {
-      const svgBox = this.flowSvg.dataset;
-      const width = +(svgBox['contentWidth'] ?? '0');
-      const height = +(svgBox['contentHeight'] ?? '0');
-      const svg = this.cloneSvg(this.flowSvg, width, height);
+    if (!newTab || !this.flowSvg) return;
 
-      setTimeout(() => {
-        newTab.document.body.innerHTML = svg.outerHTML;
-        newTab.document.title = `${this.flowName} Flow`;
-      }, 50);
-    }
+    const svgBox = this.flowSvg.dataset;
+    const width = +(svgBox['contentWidth'] ?? '0');
+    const height = +(svgBox['contentHeight'] ?? '0');
+    const svg = this.cloneSvg(this.flowSvg, width, height);
+
+    setTimeout(() => {
+      newTab.document.body.innerHTML = svg.outerHTML;
+      newTab.document.title = `${this.flowName} Flow`;
+    }, 50);
   }
 
   updateZoom(scale: number): void {
@@ -97,6 +97,7 @@ export class FlowModalComponent {
         (blob) => {
           if (blob != null) {
             resolve(blob);
+            return;
           }
           reject("Couldn't create blob from canvas");
         },

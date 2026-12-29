@@ -837,6 +837,33 @@ public class ReceiverTest {
 	}
 
 	@Test
+	public void testManualRetryWithNonStandardErrorStorageAndCustomListener() throws Exception {
+		// Arrange
+		configuration = buildNarayanaTransactionManagerConfiguration();
+		Adapter adapter = setupAdapter();
+		final String testMessage = "\"<msg attr=\"\"an attribute\"\"/>\",\"ANY-KEY-VALUE\"";
+		ITransactionalStorage errorStorage = setupErrorStorage();
+		MockPushingListenerWithCustomMessageType listener = new MockPushingListenerWithCustomMessageType();
+		Receiver<?> receiver = setupReceiverWithListener(adapter, listener, errorStorage);
+
+		RawMessageWrapper<Serializable> messageWrapper = new RawMessageWrapper<>(testMessage, "1", "1");
+		doReturn(messageWrapper).when(errorStorage).consumeMessage(eq("1"), any(PipeLineSession.class));
+
+		PipeLineResult plr = new PipeLineResult();
+		plr.setResult(Message.asMessage("dummy"));
+		doReturn(plr).when(adapter).processMessageWithReceiver(any(), any(), any());
+
+		// start adapter
+		configuration.configure();
+
+		// Act
+		assertDoesNotThrow(()-> receiver.retryMessage("1"));
+
+		// Assert
+		configuration.getIbisManager().handleAction(Action.STOPADAPTER, configuration.getName(), adapter.getName(), receiver.getName(), null, true);
+	}
+
+	@Test
 	public void testManualRetryWithErrorStorageThrowsError() throws Exception {
 		// Arrange
 		configuration = buildNarayanaTransactionManagerConfiguration();

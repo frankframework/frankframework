@@ -119,7 +119,7 @@ public class CompositeSenderTest extends SenderTestBase<CompositeSender> {
 			PipeLineResult plr = new PipeLineResult();
 			plr.setResult(i.getArgument(0));
 			PipeLineSession session = i.getArgument(1);
-			assertEquals(testCorrelationId, session.getCorrelationId());
+			assertEquals(TEST_CORRELATION_ID, session.getCorrelationId());
 			plr.setState(ExitState.SUCCESS);
 			return plr;
 		}).when(frankPlugin).process(any(Message.class), any(PipeLineSession.class));
@@ -152,7 +152,7 @@ public class CompositeSenderTest extends SenderTestBase<CompositeSender> {
 			PipeLineResult plr = new PipeLineResult();
 			plr.setResult(i.getArgument(0));
 			PipeLineSession session = i.getArgument(1);
-			assertEquals(testCorrelationId, session.getCorrelationId());
+			assertEquals(TEST_CORRELATION_ID, session.getCorrelationId());
 			assertEquals("value", session.getString("test"));
 			plr.setState(ExitState.SUCCESS);
 			return plr;

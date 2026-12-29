@@ -570,7 +570,8 @@ public abstract class AbstractJdbcQuerySender<H> extends AbstractJdbcSender<H> {
 	}
 
 	private SenderResult executeSelectQuery(PreparedStatement statement, @Nullable Path blobOrClobFilename) throws SenderException {
-		try (statement) {
+		// Don't close statement here in a try-with-resources, it's closed in `#closeStatementSet`
+		try {
 			if (getMaxRows()>0) {
 				statement.setMaxRows(getMaxRows()+ ( getStartRow()>1 ? getStartRow()-1 : 0));
 			}

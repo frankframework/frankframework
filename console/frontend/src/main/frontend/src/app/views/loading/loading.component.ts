@@ -21,6 +21,7 @@ export class LoadingComponent implements OnInit {
       },
       error: (response: HttpErrorResponse) => {
         if (response.status == 401) return;
+        // eslint-disable-next-line unicorn/prefer-ternary
         if (response.status == 503) {
           this.router.navigate(['/status']);
         } else {

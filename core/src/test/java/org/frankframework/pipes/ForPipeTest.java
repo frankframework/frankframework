@@ -1,6 +1,7 @@
 package org.frankframework.pipes;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,12 +37,12 @@ public class ForPipeTest extends PipeTestBase<ForPipe> {
 	}
 
 	@Test
-	void assertForwardsSet() throws ConfigurationException {
+	void assertForwardsSet() {
 		pipe.addForward(new PipeForward("continue", null));
 		pipe.addForward(new PipeForward("stop", null));
 		pipe.setStopAt(10);
 
-		configureAndStartPipe();
+		assertDoesNotThrow(this::configureAndStartPipe);
 	}
 
 	@Test

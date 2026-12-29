@@ -147,7 +147,7 @@ public class MailSender3Test extends SenderTestBase<MailSender> {
 		sender.start();
 
 		String result = sender.sendMessageOrThrow(new Message("<dummy><a>s</a></dummy>"), session).asString();
-		assertEquals(testMessageId, result);
+		assertEquals(TEST_MESSAGE_ID, result);
 	}
 
 	@Test
@@ -258,7 +258,7 @@ public class MailSender3Test extends SenderTestBase<MailSender> {
 		sender.start();
 
 		String result = sender.sendMessageOrThrow(null, session).asString();
-		assertEquals(testMessageId, result);
+		assertEquals(TEST_MESSAGE_ID, result);
 	}
 
 	@Test
@@ -304,7 +304,7 @@ public class MailSender3Test extends SenderTestBase<MailSender> {
 		sender.start();
 
 		String result = sender.sendMessageOrThrow(null, session).asString();
-		assertEquals(testMessageId, result);
+		assertEquals(TEST_MESSAGE_ID, result);
 	}
 
 	public void sendMailXml(String filePath) throws Exception {
@@ -312,6 +312,6 @@ public class MailSender3Test extends SenderTestBase<MailSender> {
 		sender.start();
 		Message sampleMailXML = MessageTestUtils.getMessage(filePath);
 		String result = sender.sendMessageOrThrow(sampleMailXML, session).asString();
-		assertEquals(testMessageId, result);
+		assertEquals(TEST_MESSAGE_ID, result);
 	}
 }

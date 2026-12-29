@@ -63,6 +63,7 @@ public class AmazonS3FileSystemTest extends FileSystemTest<S3FileRef, AmazonS3Fi
 	}
 
 	@Test
+	@SuppressWarnings("java:S2093") // we specifically don't want to use try with resources here.
 	public void writableFileSystemTestRenameToOtherFolderWithBucketNamePrefix() throws Exception {
 		String destinationFile = "fileRenamed.txt";
 		String bucketName = "other-bucket123";
@@ -74,6 +75,7 @@ public class AmazonS3FileSystemTest extends FileSystemTest<S3FileRef, AmazonS3Fi
 
 		AmazonS3FileSystemTestHelper awsHelper = (AmazonS3FileSystemTestHelper) helper;
 		S3Client s3Client = awsHelper.getS3Client();
+
 		try {
 			s3Client.createBucket(CreateBucketRequest.builder().bucket(bucketName).build());
 
