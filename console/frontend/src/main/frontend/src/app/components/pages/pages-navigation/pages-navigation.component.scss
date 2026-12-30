@@ -95,8 +95,7 @@ li > button {
 }
 
 .nav-second-level li a {
-  padding: 7px 10px 7px 10px;
-  padding-left: 52px;
+  padding: 7px 10px 7px 52px;
 }
 
 .nav-second-level li:last-child {
@@ -112,12 +111,8 @@ li > button {
   left: 70px;
   top: 0;
   background-color: #2f4050;
-  padding: 10px 10px 10px 10px;
+  padding: 10px;
   font-size: 12px;
-}
-
-.canvas-menu.mini-navbar .nav-second-level {
-  background: #293846;
 }
 
 .navbar-default .special_link a {
@@ -175,14 +170,12 @@ li > button {
   position: relative;
   padding: 0;
   font-size: 13px;
+  left: 0;
+  background: #293846;
 }
 
 .fixed-sidebar.mini-navbar .nav-second-level li a {
   padding: 7px 10px 7px 52px;
-}
-
-.canvas-menu.mini-navbar .nav-second-level {
-  left: 0;
 }
 
 .metismenu .plus-times {

@@ -14,6 +14,7 @@
   border: 1px solid #e7eaec;
   border-bottom-color: transparent;
   background-color: #fff;
+  cursor: pointer;
 }
 .tabs-container .nav-tabs > li {
   float: left;
@@ -22,21 +23,8 @@
 .tabs-container .tab-pane .panel-body {
   border-top: none;
 }
-.tabs-container .nav-tabs > li.active > a,
-.tabs-container .nav-tabs > li.active > a:hover,
-.tabs-container .nav-tabs > li.active > a:focus,
-.tabs-container .nav-tabs > li.active > div,
-.tabs-container .nav-tabs > li.active > div:hover,
-.tabs-container .nav-tabs > li.active > div:focus {
-  border: 1px solid #e7eaec;
-  border-bottom-color: transparent;
-  cursor: pointer;
-}
 .tabs-container .nav-tabs {
   border-bottom: 1px solid #e7eaec;
-}
-.tabs-container .tab-pane .panel-body {
-  border-top: none;
 }
 .tabs-container .tabs-left .tab-pane .panel-body,
 .tabs-container .tabs-right .tab-pane .panel-body {
@@ -49,14 +37,12 @@
 }
 .tabs-container .tabs-left .panel-body {
   position: static;
+  width: 80%;
+  margin-left: 20%;
 }
 .tabs-container .tabs-left > .nav-tabs,
 .tabs-container .tabs-right > .nav-tabs {
   width: 20%;
-}
-.tabs-container .tabs-left .panel-body {
-  width: 80%;
-  margin-left: 20%;
 }
 .tabs-container .tabs-right .panel-body {
   width: 80%;

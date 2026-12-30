@@ -58,6 +58,7 @@
 .navbar-top-links .dropdown-alerts {
   width: 340px;
   min-width: 0;
+  margin-left: -123px;
 }
 
 .navbar-top-links .dropdown-messages {
@@ -68,17 +69,13 @@
   margin-left: -59px;
 }
 
-.navbar-top-links .dropdown-alerts {
-  margin-left: -123px;
-}
-
 .navbar-top-links .dropdown-user {
   right: 0;
   left: auto;
 }
 
 .dropdown-alerts {
-  padding: 10px 10px 10px 10px;
+  padding: 10px;
 }
 
 .dropdown-alerts li a {
