@@ -310,7 +310,7 @@ public abstract class AbstractResponseValidatorWrapper<V extends AbstractValidat
 	}
 
 	@Override
-	public boolean skipPipe(Message input, PipeLineSession session) throws PipeRunException {
+	public boolean skipPipe(Message input, PipeLineSession session) {
 		return owner.skipPipe(input, session);
 	}
 
@@ -320,23 +320,8 @@ public abstract class AbstractResponseValidatorWrapper<V extends AbstractValidat
 	}
 
 	@Override
-	public void setIfParam(String string) {
-		owner.setIfParam(string);
-	}
-
-	@Override
-	public void setIfValue(String string) {
-		owner.setIfValue(string);
-	}
-
-	@Override
 	public void setOnlyIfSessionKey(String onlyIfSessionKey) {
 		owner.setOnlyIfSessionKey(onlyIfSessionKey);
-	}
-
-	@Override
-	public void setOnlyIfValue(String onlyIfValue) {
-		owner.setOnlyIfValue(onlyIfValue);
 	}
 
 	@Override
@@ -345,23 +330,8 @@ public abstract class AbstractResponseValidatorWrapper<V extends AbstractValidat
 	}
 
 	@Override
-	public void setUnlessValue(String unlessValue) {
-		owner.setUnlessValue(unlessValue);
-	}
-
-	@Override
 	public boolean isSkipOnEmptyInput() {
 		return owner.isSkipOnEmptyInput();
-	}
-
-	@Override
-	public String getIfParam() {
-		return owner.getIfParam();
-	}
-
-	@Override
-	public String getIfValue() {
-		return owner.getIfValue();
 	}
 
 	@Override
@@ -370,17 +340,7 @@ public abstract class AbstractResponseValidatorWrapper<V extends AbstractValidat
 	}
 
 	@Override
-	public String getOnlyIfValue() {
-		return owner.getOnlyIfValue();
-	}
-
-	@Override
 	public String getUnlessSessionKey() {
 		return owner.getUnlessSessionKey();
-	}
-
-	@Override
-	public String getUnlessValue() {
-		return owner.getUnlessValue();
 	}
 }

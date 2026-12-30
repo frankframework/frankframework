@@ -30,7 +30,6 @@ import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
-import org.frankframework.parameters.Parameter;
 import org.frankframework.pipes.EchoPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.stream.SerializableFileReference;
@@ -485,28 +484,6 @@ public class InputOutputPipeProcessorTest {
 		// Assert
 		assertEquals("tralala", prr.getResult().asString());
 		assertTrue(pipeExecuted.get(), "Pipe should have been executed but isn't");
-	}
-
-	@Test
-	public void testSkipIfParameter() throws Exception {
-		// Arrange
-		pipe.setIfParam("my-param");
-		Parameter param = new Parameter("my-param", "the-value");
-		pipe.addParameter(param);
-		pipe.configure();
-		pipe.start();
-
-		Message input = new Message(INPUT_MESSAGE_TEXT);
-
-		// This should be true, b/c input message is empty
-		assertTrue(pipe.skipPipe(input, session));
-
-		// Act
-		PipeRunResult prr = processor.processPipe(pipeLine, pipe, input, session);
-
-		// Assert
-		assertEquals(INPUT_MESSAGE_TEXT, prr.getResult().asString());
-		assertFalse(pipeExecuted.get(), "Pipe executed but should not have been");
 	}
 
 	@Test

@@ -376,7 +376,7 @@ public class PipeLineSession extends NestedLookupMap<Object> implements AutoClos
 		} else if (obj instanceof Number || obj instanceof Boolean) {
 			return obj.toString();
 		} else if (obj instanceof Message message) {
-			return message.asString();
+			return message.isNull() ? null : message.asString();
 		} else if (obj instanceof Enum<?> enumObj) {
 			return enumObj.name();
 		} else {

@@ -36,12 +36,10 @@ import org.frankframework.configuration.ConfigurationWarnings;
 import org.frankframework.core.Adapter;
 import org.frankframework.core.IPipe;
 import org.frankframework.core.IWithParameters;
-import org.frankframework.core.ParameterException;
 import org.frankframework.core.PipeForward;
 import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineExit;
 import org.frankframework.core.PipeLineSession;
-import org.frankframework.core.PipeRunException;
 import org.frankframework.core.TransactionAttributes;
 import org.frankframework.doc.Forward;
 import org.frankframework.doc.Mandatory;
@@ -49,7 +47,6 @@ import org.frankframework.monitoring.EventPublisher;
 import org.frankframework.monitoring.EventThrowing;
 import org.frankframework.parameters.IParameter;
 import org.frankframework.parameters.ParameterList;
-import org.frankframework.parameters.ParameterValue;
 import org.frankframework.processors.InputOutputPipeProcessor;
 import org.frankframework.stream.Message;
 import org.frankframework.util.AppConstants;
@@ -123,13 +120,8 @@ public abstract class AbstractPipe extends TransactionAttributes implements IPip
 	private @Getter @Setter PipeLine pipeLine;
 	private @Getter String defaultValue = null;
 	private @Getter boolean skipOnEmptyInput = false;
-	private @Getter String ifParam = null;
-	private @Getter String ifValue = null;
 	private @Getter String onlyIfSessionKey;
-	private @Getter String onlyIfValue;
 	private @Getter String unlessSessionKey;
-	private @Getter String unlessValue;
-	private IParameter ifParameter = null;
 
 	/**
 	 * <code>configure()</code> is called after the {@link PipeLine Pipeline} is registered
@@ -166,13 +158,6 @@ public abstract class AbstractPipe extends TransactionAttributes implements IPip
 
 		if (getLocker() != null) {
 			getLocker().configure();
-		}
-
-		if (StringUtils.isNotEmpty(getIfParam())) {
-			ifParameter = getParameterList().findParameter(getIfParam());
-			if (ifParameter==null) {
-				ConfigurationWarnings.add(this, log, "ifParam ["+getIfParam()+"] not found");
-			}
 		}
 	}
 
@@ -466,40 +451,16 @@ public abstract class AbstractPipe extends TransactionAttributes implements IPip
 	 * Called by {@link InputOutputPipeProcessor} to check if the pipe needs to be skipped.
 	 */
 	@Override
-	public boolean skipPipe(Message input, PipeLineSession session) throws PipeRunException {
+	public boolean skipPipe(Message input, PipeLineSession session) {
 		if (isSkipOnEmptyInput() && Message.isEmpty(input)) {
 			log.debug("skip pipe processing: empty input");
 			return true;
 		}
 		if (StringUtils.isNotEmpty(getOnlyIfSessionKey())) {
-			String onlyIfActualValue = session.getString(getOnlyIfSessionKey());
-			if (onlyIfActualValue==null || StringUtils.isNotEmpty(getOnlyIfValue()) && !getOnlyIfValue().equals(onlyIfActualValue)) {
-				log.debug("skip pipe processing: onlyIfSessionKey [{}] value [{}] not found or not equal to value [{}]", getOnlyIfSessionKey(), onlyIfActualValue, getOnlyIfValue());
-				return true;
-			}
+			return session.getString(getOnlyIfSessionKey()) == null;
 		}
 		if (StringUtils.isNotEmpty(getUnlessSessionKey())) {
-			String unlessActualValue = session.getString(getUnlessSessionKey());
-			if (unlessActualValue!=null && (StringUtils.isEmpty(getUnlessValue()) || getUnlessValue().equals(unlessActualValue))) {
-				log.debug("skip pipe processing: unlessSessionKey [{}] value [{}] not found or equal to value [{}]", getUnlessSessionKey(), unlessActualValue, getUnlessValue());
-				return true;
-			}
-		}
-		try {
-			if (ifParameter != null) {
-				ParameterValue paramValue = ifParameter.getValue(input, session);
-				if (getIfValue() == null) {
-					boolean paramValueIsNotNull = paramValue.getValue() != null;
-					log.debug("skip pipe processing: ifValue not set and ifParameter value [{}] not null", paramValue::getValue);
-					return paramValueIsNotNull;
-				}
-
-				boolean ifValueNotEqualToIfParam = !getIfValue().equalsIgnoreCase(paramValue.asStringValue());
-				log.debug("skip pipe processing: ifValue value [{}] not equal to ifParameter value [{}]", this::getIfValue, paramValue::getValue);
-				return ifValueNotEqualToIfParam;
-			}
-		} catch (ParameterException e) {
-			throw new PipeRunException(this, "Cannot evaluate ifParam", e);
+			return session.getString(getUnlessSessionKey()) != null;
 		}
 		return false;
 	}
@@ -513,34 +474,10 @@ public abstract class AbstractPipe extends TransactionAttributes implements IPip
 		this.skipOnEmptyInput = skipOnEmptyInput;
 	}
 
-	/** If set, this pipe is only executed when the value of the parameter with the name <code>ifParam</code> equals <code>ifValue</code>. Otherwise, this pipe is skipped. */
-	@Deprecated(forRemoval = true)
-	@ConfigurationWarning("Use the IfPipe and/or SwitchPipe instead of IfParam to control application flow")
-	@Override
-	public void setIfParam(String ifParam) {
-		this.ifParam = ifParam;
-	}
-
-	/** See {@code ifParam} */
-	@Override
-	@Deprecated(forRemoval = true)
-	@ConfigurationWarning("Use the IfPipe and/or SwitchPipe instead of IfValue to control application flow")
-	public void setIfValue(String ifValue) {
-		this.ifValue = ifValue;
-	}
-
 	/** Key of the session variable to check if the action must be executed. The pipe is only executed if the session variable exists and is not null. */
 	@Override
 	public void setOnlyIfSessionKey(String onlyIfSessionKey) {
 		this.onlyIfSessionKey = onlyIfSessionKey;
-	}
-
-	/** Value of session variable 'onlyIfSessionKey' to check if the action must be executed. The pipe is only executed if the session variable has the specified value. */
-	@Override
-	@Deprecated(forRemoval = true)
-	@ConfigurationWarning("Use the IfPipe and/or SwitchPipe instead of OnlyIfValue to control application flow")
-	public void setOnlyIfValue(String onlyIfValue) {
-		this.onlyIfValue = onlyIfValue;
 	}
 
 	/** Key of the session variable to check if the action must be executed. The pipe is not executed if the session variable exists and is not null. */
@@ -549,18 +486,9 @@ public abstract class AbstractPipe extends TransactionAttributes implements IPip
 		this.unlessSessionKey = unlessSessionKey;
 	}
 
-	/** Value of session variable 'unlessSessionKey' to check if the action must be executed. The pipe is not executed if the session variable has the specified value. */
-	@Override
-	@Deprecated(forRemoval = true)
-	@ConfigurationWarning("Use the IfPipe and/or SwitchPipe instead of unlessValue to control application flow")
-	public void setUnlessValue(String unlessValue) {
-		this.unlessValue = unlessValue;
-	}
-
 	@Deprecated
 	@ConfigurationWarning("Attribute has been renamed to 'defaultValue'")
 	@Override
 	public void setEmptyInputReplacement(String emptyInputReplacement) {
 		setDefaultValue(emptyInputReplacement);
-	}
-}
+	}}

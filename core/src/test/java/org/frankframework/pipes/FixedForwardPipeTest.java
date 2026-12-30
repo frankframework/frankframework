@@ -16,7 +16,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunResult;
-import org.frankframework.parameters.Parameter;
 import org.frankframework.stream.Message;
 
 public class FixedForwardPipeTest extends PipeTestBase<FixedForwardPipe> {
@@ -49,36 +48,17 @@ public class FixedForwardPipeTest extends PipeTestBase<FixedForwardPipe> {
 
 	public static Stream<Arguments> testSkipOnOnlyIfSessionKey() {
 		return Stream.of(
-				arguments("a", "a", false),
-				arguments("a", Message.asMessage("a"), false),
-				arguments("a", "b", true),
-				arguments("a", null, true),
-				arguments("a", Message.nullMessage(), true),
-				arguments("a", "null", true),
-				arguments("a", Message.asMessage("null"), true),
-				arguments(null, null, true),
-				arguments(null, "null", true),
-				arguments(null, "a", false),
-				arguments("true", "true", false),
-				arguments("true", Message.asMessage("true"), false),
-				arguments("true", "false", true),
-				arguments("true", Message.asMessage("false"), true),
-				arguments("true", true, false),
-				arguments("true", Message.asMessage(true), false),
-				arguments("true", false, true),
-				arguments("true", Message.asMessage(false), true),
-				arguments("1", 1, false),
-				arguments("1", Message.asMessage(1), false),
-				arguments("1", 2, true),
-				arguments("1", Message.asMessage(2), true)
+				arguments(Message.nullMessage(), true),
+				arguments(null, true),
+				arguments("null", true),
+				arguments("a", false)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource
-	public void testSkipOnOnlyIfSessionKey(String onlyIfValue, Object sessionKeyValue, boolean expected) throws Exception {
+	public void testSkipOnOnlyIfSessionKey(Object sessionKeyValue, boolean expected) throws Exception {
 		pipe.setOnlyIfSessionKey("onlyIfSessionKey");
-		pipe.setOnlyIfValue(onlyIfValue);
 		configureAndStartPipe();
 		if (sessionKeyValue!=null) {
 			if ("null".equals(sessionKeyValue)) {
@@ -92,32 +72,17 @@ public class FixedForwardPipeTest extends PipeTestBase<FixedForwardPipe> {
 
 	public static Stream<Arguments> testSkipOnUnlessSessionKey() {
 		return Stream.of(
-				arguments("a", "a", true),
-				arguments("a", Message.asMessage("a"), true),
-				arguments("a", "b", false),
-				arguments("a", null, false),
-				arguments("a", Message.nullMessage(), false),
-				arguments("a", "null", false),
-				arguments("a", Message.asMessage("null"), false),
-				arguments(null, null, false),
-				arguments(null, "null", false),
-				arguments(null, "a", true),
-				arguments("true", true, true),
-				arguments("true", Message.asMessage(true), true),
-				arguments("true", false, false),
-				arguments("true", Message.asMessage(false), false),
-				arguments("1", 1, true),
-				arguments("1", Message.asMessage(1), true),
-				arguments("1", 2, false),
-				arguments("1", Message.asMessage(2), false)
+				arguments(Message.nullMessage(), false),
+				arguments(null, false),
+				arguments("null", false),
+				arguments("a", true)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource
-	public void testSkipOnUnlessSessionKey(String unlessValue, Object sessionKeyValue, boolean expected) throws Exception {
+	public void testSkipOnUnlessSessionKey(Object sessionKeyValue, boolean expected) throws Exception {
 		pipe.setUnlessSessionKey("unlessSessionKey");
-		pipe.setUnlessValue(unlessValue);
 		configureAndStartPipe();
 		if (sessionKeyValue!=null) {
 			if ("null".equals(sessionKeyValue)) {
@@ -125,48 +90,6 @@ public class FixedForwardPipeTest extends PipeTestBase<FixedForwardPipe> {
 			}
 			session.put("unlessSessionKey", sessionKeyValue);
 		}
-		assertEquals(expected, pipe.skipPipe(null, session));
-	}
-
-	public static Stream<Arguments> testSkipOnIfParam() {
-		return Stream.of(
-				arguments("a", "a", false),
-				arguments("a", Message.asMessage("a"), false),
-				arguments("a", "b", true),
-				arguments("a", null, true),
-				arguments("a", Message.nullMessage(), true),
-				arguments("a", "null", true),
-				arguments("a", Message.asMessage("null"), true),
-				arguments(null, null, false),
-				arguments(null, "null", true),
-				arguments(null, "a", true),
-				arguments("true", "true", false),
-				arguments("true", Message.asMessage("true"), false),
-				arguments("true", "false", true),
-				arguments("true", Message.asMessage("false"), true),
-				arguments("true", true, false),
-				arguments("true", Message.asMessage(true), false),
-				arguments("true", false, true),
-				arguments("true", Message.asMessage(false), true),
-				arguments("1", 1, false),
-				arguments("1", Message.asMessage(1), false),
-				arguments("1", 2, true),
-				arguments("1", Message.asMessage(2), true)
-		);
-	}
-
-	@ParameterizedTest
-	@MethodSource
-	public void testSkipOnIfParam(String ifValue, Object paramValue, boolean expected) throws Exception {
-		// We get the param-value via the session key so that we test with non-string values in the parameter
-		pipe.setIfParam("param");
-		pipe.setIfValue(ifValue);
-		Parameter param = new Parameter();
-		param.setName("param");
-		param.setSessionKey("paramSessionKey");
-		session.put("paramSessionKey", paramValue);
-		pipe.addParameter(param);
-		configureAndStartPipe();
 		assertEquals(expected, pipe.skipPipe(null, session));
 	}
 }

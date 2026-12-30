@@ -3,14 +3,8 @@ package org.frankframework.processors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.stream.Stream;
-
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
-import org.frankframework.parameters.Parameter;
 import org.frankframework.pipes.EchoPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.stream.MessageContext;
@@ -31,39 +25,6 @@ public class TrackPreviousPipeInMetadataProcessorTest extends PipeProcessorTestB
 		assertTrue(result.getContext().containsKey(MessageContext.CONTEXT_PREVIOUS_PIPE));
 		assertEquals("Echo pipe", result.getContext().get(MessageContext.CONTEXT_PREVIOUS_PIPE));
 		assertEquals(INPUT_MESSAGE_TEXT, result.asString());
-	}
-
-	public static Stream<Arguments> conditionalIfParamArguments() {
-		return Stream.of(
-				// ifValue, expectedPreviousPipeValue
-				Arguments.of("echo1", "echo2"),
-				Arguments.of("blabla", "echo1"),
-				Arguments.of("echo2", "echo1")
-		);
-	}
-
-	@MethodSource("conditionalIfParamArguments")
-	@ParameterizedTest
-	void testConditionalIfParamTrue(String ifValue, String expectedPreviousPipeValue) throws Exception {
-		createPipe(EchoPipe.class, "echo1", "echo2");
-
-		Parameter parameter = new Parameter();
-		parameter.setName("paramInput");
-		parameter.setContextKey(MessageContext.CONTEXT_PREVIOUS_PIPE);
-		parameter.configure();
-
-		createPipe(EchoPipe.class, "echo2", "exit", echoPipe -> {
-			// Provide parameter with value of context key for last pipe
-			echoPipe.addParameter(parameter);
-
-			echoPipe.setIfParam("paramInput");
-			echoPipe.setIfValue(ifValue);
-		});
-
-		Message result = processPipeLine(new Message(INPUT_MESSAGE_TEXT));
-
-		// assert here that the previous pipe value equals expectedPreviousPipeValue
-		assertEquals(expectedPreviousPipeValue, result.getContext().get(MessageContext.CONTEXT_PREVIOUS_PIPE));
 	}
 
 	@Test

@@ -29,6 +29,7 @@ import lombok.Getter;
 import org.frankframework.configuration.ConfigurationException;
 import org.frankframework.configuration.ConfigurationWarnings;
 import org.frankframework.configuration.SuppressKey;
+import org.frankframework.core.AbstractWrapperPipe;
 import org.frankframework.core.IWrapperPipe;
 import org.frankframework.core.PipeLine;
 import org.frankframework.core.PipeLineSession;
@@ -36,7 +37,6 @@ import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
 import org.frankframework.doc.Default;
 import org.frankframework.parameters.ParameterValueList;
-import org.frankframework.pipes.FixedForwardPipe;
 import org.frankframework.stream.Message;
 import org.frankframework.util.CredentialFactory;
 import org.frankframework.util.TransformerPool;
@@ -49,7 +49,7 @@ import org.frankframework.util.XmlUtils;
  * @author Peter Leeuwenburgh
  * @ff.parameters Any parameters defined on the pipe will be applied to the created transformer.
  */
-public class SoapWrapperPipe extends FixedForwardPipe implements IWrapperPipe {
+public class SoapWrapperPipe extends AbstractWrapperPipe implements IWrapperPipe {
 	protected static final String DEFAULT_SOAP_HEADER_SESSION_KEY = "soapHeader";
 	protected static final String DEFAULT_SOAP_NAMESPACE_SESSION_KEY = "soapNamespace";
 	protected static final SoapVersion DEFAULT_SOAP_VERSION_FOR_WRAPPING = SoapVersion.SOAP11;

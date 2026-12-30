@@ -5,14 +5,14 @@ import java.io.IOException;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
 
+import org.frankframework.core.AbstractWrapperPipe;
 import org.frankframework.core.IWrapperPipe;
 import org.frankframework.core.PipeLineSession;
 import org.frankframework.core.PipeRunException;
 import org.frankframework.core.PipeRunResult;
-import org.frankframework.pipes.AbstractPipe;
 import org.frankframework.stream.Message;
 
-public class TestDummyWrapper extends AbstractPipe implements IWrapperPipe {
+public class TestDummyWrapper extends AbstractWrapperPipe implements IWrapperPipe {
 
 	private final String[] failOnValues;
 
