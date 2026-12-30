@@ -27,6 +27,7 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.BeanUtils;
 
@@ -104,16 +105,8 @@ public class MailMessageResponse {
 		if (!composedUrl.equals(generatedUrl)) {
 			throw new IOException("url mismatch");
 		}
-		URI uri = URI.create(generatedUrl + "/move");
 
-		String content = "{\"destinationId\":\"%s\"}".formatted(destinationFolder.getId());
-		HttpPost post = new HttpPost(uri);
-		HttpEntity entity = new StringEntity(content, ContentType.APPLICATION_JSON);
-		post.setEntity(entity);
-
-		MailMessage response = client.execute(post, MailMessage.class);
-		response.setMailFolder(destinationFolder);
-		return response;
+		return moveOrCopyInternal(client, destinationFolder, URI.create(generatedUrl + "/move"));
 	}
 
 	public static MailMessage copy(GraphClient client, MailMessage filePointer, MailFolder destinationFolder) throws IOException {
@@ -122,8 +115,12 @@ public class MailMessageResponse {
 		if (!composedUrl.equals(generatedUrl)) {
 			throw new IOException("url mismatch");
 		}
-		URI uri = URI.create(generatedUrl + "/copy");
 
+		return moveOrCopyInternal(client, destinationFolder, URI.create(generatedUrl + "/copy"));
+	}
+
+	@NonNull
+	private static MailMessage moveOrCopyInternal(GraphClient client, MailFolder destinationFolder, URI uri) throws IOException {
 		String content = "{\"destinationId\":\"%s\"}".formatted(destinationFolder.getId());
 		HttpPost post = new HttpPost(uri);
 		HttpEntity entity = new StringEntity(content, ContentType.APPLICATION_JSON);
@@ -131,6 +128,7 @@ public class MailMessageResponse {
 
 		MailMessage response = client.execute(post, MailMessage.class);
 		response.setMailFolder(destinationFolder);
+
 		return response;
 	}
 
