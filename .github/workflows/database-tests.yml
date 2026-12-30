@@ -91,6 +91,13 @@ jobs:
 #        # Required for SonarCloud
 #        fetch-depth: 0
 
+    # Cached in full-maven-build.yml.
+    - name: Load Maven wrapper distribution
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.m2/wrapper/dists
+        key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
     - name: Load Maven Dependency Cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
