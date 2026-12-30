@@ -23,3 +23,103 @@
 .count-info > fa-icon {
   margin: 0;
 }
+
+.navbar-top-links li {
+  display: inline-block !important;
+  vertical-align: middle;
+}
+
+.navbar-top-links li:last-child {
+  margin-right: 40px;
+}
+
+.navbar-top-links li a {
+  padding: 20px 10px;
+  min-height: 50px;
+}
+
+.navbar-top-links .dropdown-menu li {
+  display: block !important;
+}
+
+.navbar-top-links .dropdown-menu li:last-child {
+  margin-right: 0;
+}
+
+.navbar-top-links .dropdown-menu li a {
+  padding: 3px 8px;
+  min-height: 0;
+}
+
+.navbar-top-links .dropdown-menu li a div {
+  white-space: normal;
+}
+
+.navbar-top-links .dropdown-alerts {
+  width: 340px;
+  min-width: 0;
+  margin-left: -123px;
+}
+
+.navbar-top-links .dropdown-messages {
+  margin-left: 5px;
+}
+
+.navbar-top-links .dropdown-tasks {
+  margin-left: -59px;
+}
+
+.navbar-top-links .dropdown-user {
+  right: 0;
+  left: auto;
+}
+
+.dropdown-alerts {
+  padding: 10px;
+}
+
+.dropdown-alerts li a {
+  font-size: 12px;
+}
+
+.dropdown-alerts li em {
+  font-size: 10px;
+}
+
+.navbar-static-top {
+  background: #f3f3f4;
+}
+
+.top-navigation .navbar-right {
+  margin-right: 10px;
+}
+
+.top-navigation .navbar-top-links li:last-child {
+  margin-right: 0;
+}
+
+.navbar-header .iaf-info {
+  line-height: 60px;
+  margin: 20px;
+  font-size: 18px;
+}
+
+.text-muted {
+  color: #888888;
+}
+
+.m-r-sm {
+  margin-right: 10px;
+}
+
+app-hamburger {
+  display: none;
+  padding: 2px 6px;
+  margin-left: 20px;
+  vertical-align: unset;
+  margin-top: 17px;
+
+  @media (max-width: 798px) {
+    display: inline-block;
+  }
+}

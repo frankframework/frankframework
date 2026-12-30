@@ -2,3 +2,19 @@
   width: 100%;
   text-align: start;
 }
+
+.table-nohead > tbody > tr:first-child > td {
+  border-top: none;
+}
+
+.m-b-none {
+  margin-bottom: 0;
+}
+
+.table-nohead > tbody > tr:first-child > td {
+  border-top: none;
+}
+
+.m-b-none {
+  margin-bottom: 0;
+}

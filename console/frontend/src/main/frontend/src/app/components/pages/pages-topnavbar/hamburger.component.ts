@@ -5,7 +5,8 @@ import { faBars } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-hamburger',
-  template: '<a class="hamburger btn btn-primary" tabindex="0" (click)="toggle()"><fa-icon [icon]="faBars" /></a>',
+  template:
+    '<button class="hamburger btn btn-primary" tabindex="0" (click)="toggle()"><fa-icon [icon]="faBars" /></button>',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FaIconComponent],
