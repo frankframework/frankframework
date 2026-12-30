@@ -617,7 +617,9 @@ public class JdbcUtil {
 				if (message.requiresStream()) {
 					statement.setBinaryStream(parameterIndex, message.asInputStream());
 				} else {
-					statement.setBytes(parameterIndex, message.asByteArray());
+					// Make sure we're backwards compatible by using a null value instead of an empty byte array.
+					byte[] byteArray = (message.isNull()) ? null : message.asByteArray();
+					statement.setBytes(parameterIndex, byteArray);
 				}
 				break;
 			}
@@ -626,13 +628,18 @@ public class JdbcUtil {
 				if (message.requiresStream()) {
 					statement.setCharacterStream(parameterIndex, message.asReader());
 				} else {
-					statement.setString(parameterIndex, message.asString());
+					// Make sure we're backwards compatible by using a null value instead of an empty String.
+					String parameter = (message.isNull()) ? null : message.asString();
+					statement.setString(parameterIndex, parameter);
 				}
 				break;
 			}
 			default:
 				Message message = Message.asMessage(value);
-				setParameter(statement, parameterIndex, message.asString(), parameterTypeMatchSupported);
+
+				// Make sure we're backwards compatible by using a null value instead of an empty String.
+				String parameter = (message.isNull()) ? null : message.asString();
+				setParameter(statement, parameterIndex, parameter, parameterTypeMatchSupported);
 		}
 	}
 
