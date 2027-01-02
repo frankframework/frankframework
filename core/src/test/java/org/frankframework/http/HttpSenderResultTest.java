@@ -45,6 +45,7 @@ import org.apache.http.impl.io.EmptyInputStream;
 import org.apache.http.protocol.HttpContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.util.MimeType;
 
 import lombok.extern.log4j.Log4j2;
 
@@ -191,6 +192,22 @@ public class HttpSenderResultTest {
 		// Assert
 		assertFalse(result.isSuccess());
 		assertEquals("<dummy result/>", result.getResult().asString());
+	}
+
+	@Test
+	public void simpleMockedHttpGetResponse404RetainsMimeType() throws Exception {
+		HttpSender sender = createHttpSender(new ByteArrayInputStream("<error/>".getBytes()), "application/xml", 404);
+		PipeLineSession session = new PipeLineSession();
+
+		sender.setMethodType(HttpMethod.GET);
+		sender.configure();
+		sender.start();
+
+		SenderResult result = sender.sendMessage(new Message(""), session);
+
+		assertFalse(result.isSuccess());
+		assertEquals("<error/>", result.getResult().asString());
+		assertEquals(MimeType.valueOf("application/xml"), result.getResult().getContext().getMimeType());
 	}
 
 	@Test
