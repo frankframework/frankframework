@@ -22,11 +22,13 @@ import java.io.Reader;
 import java.io.Serial;
 import java.net.URL;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.MissingResourceException;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.Set;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -114,6 +116,41 @@ public class PropertyLoader extends Properties {
 	@Nullable
 	public String getUnresolvedProperty(String key) {
 		return super.getProperty(key);
+	}
+
+	/**
+	 * Returns the names of all properties that can be resolved through this instance. Besides the properties
+	 * it holds itself, those are the system properties and the environment variables, since
+	 * {@link #getProperty(String)} and {@link #containsKey(Object)} look at those too.
+	 * <p>
+	 * The methods that describe the contents of the map itself, such as {@link #keySet()}, {@link #keys()} and
+	 * {@link #entrySet()}, are deliberately left as they are and only cover what this instance holds.
+	 * </p>
+	 *
+	 * @see #ownStringPropertyNames()
+	 */
+	@Override
+	public Set<String> stringPropertyNames() {
+		Set<String> names = new HashSet<>(ownStringPropertyNames());
+		try {
+			names.addAll(System.getProperties().stringPropertyNames());
+		} catch (Throwable e) { // MS-Java throws com.ms.security.SecurityExceptionEx
+			log.warn("unable to list the system properties: {}", e::getMessage);
+		}
+		try {
+			names.addAll(System.getenv().keySet());
+		} catch (Throwable e) {
+			log.warn("unable to list the environment variables: {}", e::getMessage);
+		}
+		return Collections.unmodifiableSet(names);
+	}
+
+	/**
+	 * Returns the names of the properties this instance holds itself, including its defaults,
+	 * without those of the system properties and the environment variables.
+	 */
+	protected Set<String> ownStringPropertyNames() {
+		return super.stringPropertyNames();
 	}
 
 	@Override

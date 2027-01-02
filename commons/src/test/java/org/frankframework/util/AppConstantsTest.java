@@ -213,6 +213,19 @@ public class AppConstantsTest {
 		assertEquals("3", propertiesStartingWithConfigurations.getProperty("test.basekey.prop3"));
 	}
 
+	@Test
+	public void subAppConstantsLeaveOutSystemPropertiesWhenAskedTo() {
+		System.setProperty("test.basekey.fromSystemProperty", "value");
+		try {
+			Properties withoutSystemProperties = AppConstants.getAppConstants("test.basekey", false, false);
+
+			assertEquals("3", withoutSystemProperties.getProperty("test.basekey.prop3"));
+			assertFalse(withoutSystemProperties.containsKey("test.basekey.fromSystemProperty"));
+		} finally {
+			System.clearProperty("test.basekey.fromSystemProperty");
+		}
+	}
+
 	private class ClassLoaderMock extends ClassLoader {
 		private final boolean simulateReload;
 
