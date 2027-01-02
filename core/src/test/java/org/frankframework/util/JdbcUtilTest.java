@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import java.io.ByteArrayInputStream;
 import java.io.StringReader;
@@ -15,6 +17,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.SQLWarning;
+import java.sql.Types;
 import java.util.Date;
 import java.util.List;
 
@@ -27,6 +30,7 @@ import org.frankframework.core.PipeLineSession;
 import org.frankframework.dbms.Dbms;
 import org.frankframework.dbms.IDbmsSupport;
 import org.frankframework.parameters.DateParameter.DateFormatType;
+import org.frankframework.parameters.Parameter;
 import org.frankframework.parameters.ParameterList;
 import org.frankframework.parameters.ParameterType;
 import org.frankframework.parameters.ParameterValueList;
@@ -302,6 +306,87 @@ public class JdbcUtilTest {
 			// Act // Assert
 			assertDoesNotThrow(() -> JdbcUtil.setParameter(statement, 1, "1", dbmsSupport.isParameterTypeMatchSupported()));
 			assertDoesNotThrow((ThrowingSupplier<Boolean>) statement::execute);
+		}
+	}
+
+	@DatabaseTest
+	void verifyNullStringParameterActuallyTranslatesToNull() throws Exception {
+		Parameter missingXPath = new Parameter();
+		missingXPath.setName("missing");
+		missingXPath.setXpathExpression("/root/missing");
+
+		Parameter emptyValue = new Parameter();
+		emptyValue.setName("empty");
+		emptyValue.setValue("");
+
+		ParameterList parameters = new ParameterList();
+		parameters.add(missingXPath);
+		parameters.add(emptyValue);
+		parameters.configure();
+
+		ParameterValueList values = parameters.getValues(new Message("<root/>"), new PipeLineSession());
+
+		try (PreparedStatement statement = mock(PreparedStatement.class)) {
+			JdbcUtil.applyParameters(dbmsSupport, statement, values);
+
+			verify(statement).setString(2, "");
+			verify(statement).setNull(1, Types.VARCHAR);
+		}
+	}
+
+	@DatabaseTest
+	void verifyNullBinaryParameterActuallyTranslatesToNull() throws Exception {
+		Parameter missingXPath = new Parameter();
+		missingXPath.setName("missing");
+		missingXPath.setType(ParameterType.BINARY);
+		missingXPath.setXpathExpression("/root/missing");
+
+		Parameter emptyValue = new Parameter();
+		emptyValue.setName("empty");
+		emptyValue.setType(ParameterType.BINARY);
+		emptyValue.setSessionKey("emptyBytes");
+
+		ParameterList parameters = new ParameterList();
+		parameters.add(missingXPath);
+		parameters.add(emptyValue);
+		parameters.configure();
+
+		PipeLineSession session = new PipeLineSession();
+		session.put("emptyBytes", new byte[0]);
+
+		ParameterValueList values = parameters.getValues(new Message("<root/>"), session);
+
+		try (PreparedStatement statement = mock(PreparedStatement.class)) {
+			JdbcUtil.applyParameters(dbmsSupport, statement, values);
+
+			verify(statement).setBytes(2, new byte[0]);
+			verify(statement).setBytes(1, null);
+		}
+	}
+
+	@DatabaseTest
+	void verifyNullCharacterParameterActuallyTranslatesToNull() throws Exception {
+		Parameter missingXPath = new Parameter();
+		missingXPath.setName("missing");
+		missingXPath.setType(ParameterType.CHARACTER);
+		missingXPath.setXpathExpression("/root/missing");
+
+		Parameter emptyValue = new Parameter();
+		emptyValue.setName("empty");
+		emptyValue.setType(ParameterType.CHARACTER);
+		emptyValue.setValue("");
+
+		ParameterList parameters = new ParameterList();
+		parameters.add(missingXPath);
+		parameters.add(emptyValue);
+		parameters.configure();
+		ParameterValueList values = parameters.getValues(new Message("<root/>"), new PipeLineSession());
+
+		try (PreparedStatement statement = mock(PreparedStatement.class)) {
+			JdbcUtil.applyParameters(dbmsSupport, statement, values);
+
+			verify(statement).setString(2, "");
+			verify(statement).setString(1, null);
 		}
 	}
 
