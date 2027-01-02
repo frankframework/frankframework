@@ -67,12 +67,13 @@
 	<scm>
 		<connection>scm:git:https://github.com/frankframework/frankframework.git</connection>
 		<developerConnection>scm:git:https://github.com/frankframework/frankframework.git</developerConnection>
-		<tag>HEAD</tag>
+		<tag>${scm.tag.name}</tag>
 		<url>https://github.com/frankframework/frankframework</url>
 	</scm>
 
 	<properties>
 		<revision>11.0.0-SNAPSHOT</revision>
+		<scm.tag.name>HEAD</scm.tag.name>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<!-- NB: We need to stay on target JDK21 as long as the JBoss / WildFly images we build for our Larva tests do not support JDK25 -->
 		<maven.compiler.target>21</maven.compiler.target>
@@ -1490,6 +1491,18 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>flatten-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<!-- Only resolve the scm element in the parent pom, modules inherit it from there -->
+						<id>flatten</id>
+						<inherited>false</inherited>
+						<configuration>
+							<pomElements>
+								<scm>resolve</scm>
+							</pomElements>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>com.diffplug.spotless</groupId>
@@ -1542,6 +1555,9 @@
 	<profiles>
 		<profile>
 			<id>ossrh</id>
+			<properties>
+				<scm.tag.name>v${revision}</scm.tag.name>
+			</properties>
 			<build>
 				<plugins>
 					<plugin>
