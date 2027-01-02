@@ -663,4 +663,17 @@ public class PdfPipeTest extends PipeTestBase<PdfPipe> {
 		assertFalse(session.containsKey("pdfConversionResultFiles2"));
 		assertFalse(session.containsKey("pdfConversionResultFiles3"));
 	}
+
+	@Test
+	@DisplayName("Expect a zero byte PDF doesn't break the complete conversion")
+	public void corruptAttachment() throws Exception {
+		pipe.setAction(DocumentAction.CONVERT);
+		pipe.configure();
+		pipe.start();
+
+		Message input = MessageTestUtils.getBinaryMessage("/PdfPipe/MailWithAttachments/msg-corrupt-pdf.msg", false);
+		PipeRunResult pipeRunResult = pipe.doPipe(input, session);
+		assertTrue(session.containsKey("documents"));
+		assertTrue(pipeRunResult.getResult().asString().contains("Reden: bestandstype wordt niet ondersteund"));
+	}
 }

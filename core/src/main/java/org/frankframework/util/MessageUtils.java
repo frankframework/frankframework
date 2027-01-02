@@ -311,7 +311,7 @@ public class MessageUtils {
 	 *    When there is no filename for the Message and Apache TIKA deduces mime type {@literal text/plain}, a heuristic is
 	 *    applied. If the message starts with {@literal '<'} the mime type {@literal application/xml} is returned.
 	 *    If the message starts with {@literal '['} or '&#123;' the mime type {@literal application/json} is returned.
-	 *    Otherwise it will be {@literal text/plain} as Apache TIKA returned.
+	 *    Otherwise, it will be {@literal text/plain} as Apache TIKA returned.
 	 * </p>
 	 * @ff.note This might be a resource intensive operation, the first kilobytes of the message are potentially being read and stored in memory.
 	 */

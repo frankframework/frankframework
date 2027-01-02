@@ -88,8 +88,10 @@ public class CisConversionService {
 		}
 
 		MimeType mimeType = MessageUtils.computeMimeType(message, filename);
+
 		if (mimeType == null) {
-			throw new IllegalStateException("Het omzetten naar pdf is mislukt. Neem contact op met de functioneel beheerder");
+			log.info("Could not determine media type for filename [{}], defaulting to application/octet-stream", filename);
+			mimeType = MimeType.valueOf(MediaType.APPLICATION_OCTET_STREAM_VALUE);
 		}
 
 		return new MediaType(mimeType.getType(), mimeType.getSubtype()); // Strip all parameters
